@@ -86,28 +86,42 @@ if (Test-Path $obsData) {
 # 3. Create Desktop Shortcuts
 $desktop = [System.Environment]::GetFolderPath('Desktop')
 if (Test-Path $desktop) {
-    # Clean up legacy desktop shortcuts so the desktop remains clean and un-duplicated
-    $legacyShortcuts = @(
-        (Join-Path $desktop 'VakyaCast Bible Lower-Third.lnk'),
+    # Clean up stale/old desktop shortcuts (.url files, outdated names, port labels)
+    $staleShortcuts = @(
+        (Join-Path $desktop 'VakyaCast LT Control Studio.url'),
         (Join-Path $desktop 'VakyaCast Control Panel.url'),
-        (Join-Path $desktop 'VakyaCast Lower-Thirds.lnk')
+        (Join-Path $desktop 'VakyaCast Lower-Thirds.lnk'),
+        (Join-Path $desktop 'VakyaCast HTTP Bridge (Port 8765).lnk')
     )
-    foreach ($oldLnk in $legacyShortcuts) {
+    foreach ($oldLnk in $staleShortcuts) {
         if (Test-Path $oldLnk) {
             Remove-Item -Path $oldLnk -Force -ErrorAction SilentlyContinue
-            Write-Host ('  [+] Removed legacy shortcut: ' + (Split-Path $oldLnk -Leaf))
+            Write-Host ('  [+] Removed stale shortcut: ' + (Split-Path $oldLnk -Leaf))
         }
     }
 
-    $studioUrlPath = Join-Path $desktop 'VakyaCast LT Control Studio.url'
-    $urlContent = "[InternetShortcut]`r`nURL=file:///C:/OBS-VakyaCast/bible_lower_third_studio.html`r`n"
-    [System.IO.File]::WriteAllText($studioUrlPath, $urlContent, (New-Object System.Text.UTF8Encoding($false)))
-
     $wsh = New-Object -ComObject WScript.Shell
-    $bridgeLnk = $wsh.CreateShortcut((Join-Path $desktop 'VakyaCast HTTP Bridge (Port 8765).lnk'))
+
+    # 1. VakyaCast Bible Lower-Third (.lnk)
+    $bibleLnk = $wsh.CreateShortcut((Join-Path $desktop 'VakyaCast Bible Lower-Third.lnk'))
+    $bibleLnk.TargetPath = 'C:\OBS-VakyaCast\bible_lower_third_studio.html'
+    $bibleLnk.WorkingDirectory = 'C:\OBS-VakyaCast'
+    $bibleLnk.Description = 'VakyaCast Bible Lower-Third Studio'
+    $bibleLnk.Save()
+
+    # 2. VakyaCast Control Studio (.lnk)
+    $studioLnk = $wsh.CreateShortcut((Join-Path $desktop 'VakyaCast Control Studio.lnk'))
+    $studioLnk.TargetPath = 'C:\OBS-VakyaCast\bible_lower_third_studio.html'
+    $studioLnk.WorkingDirectory = 'C:\OBS-VakyaCast'
+    $studioLnk.Description = 'VakyaCast Broadcast Control Studio (Bible, Lyrics & Media)'
+    $studioLnk.Save()
+
+    # 3. VakyaCast HTTP Bridge (.lnk)
+    $bridgeLnk = $wsh.CreateShortcut((Join-Path $desktop 'VakyaCast HTTP Bridge.lnk'))
     $bridgeLnk.TargetPath = 'C:\OBS-VakyaCast\Start-Browser-To-OBS-Bridge.bat'
     $bridgeLnk.WorkingDirectory = 'C:\OBS-VakyaCast'
     $bridgeLnk.Description = 'Start VakyaCast Cross-Browser HTTP Bridge'
     $bridgeLnk.Save()
-    Write-Host '  [+] Desktop Shortcuts created.'
+
+    Write-Host '  [+] Desktop Shortcuts created cleanly.'
 }
