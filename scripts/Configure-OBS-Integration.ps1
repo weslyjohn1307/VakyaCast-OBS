@@ -86,6 +86,19 @@ if (Test-Path $obsData) {
 # 3. Create Desktop Shortcuts
 $desktop = [System.Environment]::GetFolderPath('Desktop')
 if (Test-Path $desktop) {
+    # Clean up legacy desktop shortcuts so the desktop remains clean and un-duplicated
+    $legacyShortcuts = @(
+        (Join-Path $desktop 'VakyaCast Bible Lower-Third.lnk'),
+        (Join-Path $desktop 'VakyaCast Control Panel.url'),
+        (Join-Path $desktop 'VakyaCast Lower-Thirds.lnk')
+    )
+    foreach ($oldLnk in $legacyShortcuts) {
+        if (Test-Path $oldLnk) {
+            Remove-Item -Path $oldLnk -Force -ErrorAction SilentlyContinue
+            Write-Host ('  [+] Removed legacy shortcut: ' + (Split-Path $oldLnk -Leaf))
+        }
+    }
+
     $studioUrlPath = Join-Path $desktop 'VakyaCast LT Control Studio.url'
     $urlContent = "[InternetShortcut]`r`nURL=file:///C:/OBS-VakyaCast/bible_lower_third_studio.html`r`n"
     [System.IO.File]::WriteAllText($studioUrlPath, $urlContent, (New-Object System.Text.UTF8Encoding($false)))
