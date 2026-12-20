@@ -523,11 +523,11 @@
       box-shadow: 0 0 18px rgba(251, 191, 36, 0.28);
     }
     .lt-hl-cyan {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.3), rgba(99, 102, 241, 0.25)) no-repeat left center;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.38), rgba(14, 165, 233, 0.30)) no-repeat left center;
       background-size: 100% 100%;
-      color: #7dd3fc !important;
+      color: #bae6fd !important;
       border-bottom: 2px solid #38bdf8;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.32);
     }
     .lt-hl-emerald {
       background: linear-gradient(90deg, rgba(16, 185, 129, 0.32), rgba(5, 150, 105, 0.25)) no-repeat left center;
@@ -648,7 +648,7 @@
   <div id="appRoot" class="flex-1 flex flex-col min-h-screen">
 
     <!-- TOP HEADER / CALM BROADCAST TALLY BAR -->
-    <header class="bg-[#0b0b0e]/95 border-b border-white/[0.08] px-3 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30 backdrop-blur-md">
+    <header class="bg-[#0b0b0e]/95 border-b border-white/[0.08] px-3 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-50 backdrop-blur-md">
       <div class="flex items-center gap-2.5">
         <div class="flex items-center gap-2">
           <div class="w-7 h-7 rounded-md bg-white/[0.06] border border-white/10 flex items-center justify-center text-zinc-100 shrink-0">
@@ -1119,7 +1119,7 @@
             </div>
             <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-zinc-400">
               <input id="chkAppendClauseLetter" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700 accent-white" />
-              <span>Append <span class="text-zinc-200 font-medium">15:4a</span> suffix</span>
+              <span>Append clause suffix (<span class="text-zinc-200 font-medium">a/b/c</span>)</span>
             </label>
           </div>
 
@@ -3148,6 +3148,7 @@
       titlePhase: 'idle',               // 'idle' | 'opening' | 'holding' | 'closing' (runtime only, never auto-live on boot)
       _mtPreviewActive: false,          // Runtime flag for off-air Studio Monitor rehearsal
       titlePlayNonce: 0,                // Increments on each Play/Replay trigger for synced OBS playback
+      titleCloseAt: 0,                  // Epoch ms auto-close deadline so throttled background tabs still auto-close Output!
       // Worship Lyrics Workspace State (Strictly Separated from Bible & Media — Zero Clash!)
       lyricsIsLive: false,
       lyricsClearText: false,           // Interlude mode: keeps Sanctuary motion backdrop alive while fading text out
@@ -6419,6 +6420,7 @@
         titleScalePercent: state.titleScalePercent,
         titlePhase: state.titlePhase || 'idle',
         titlePlayNonce: state.titlePlayNonce || 0,
+        titleCloseAt: state.titleCloseAt || 0,
         lyricsIsLive: Boolean(state.lyricsIsLive),
         lyricsClearText: Boolean(state.lyricsClearText),
         lyricsMode: state.lyricsMode,
@@ -7474,9 +7476,9 @@
 
       const tl = gsap.timeline();
       if (mode === 'sanctuary_dissolve') {
-        if (refEl) tl.fromTo(refEl, { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.38, ease: 'power2.out', clearProps: 'transform' }, 0);
-        if (divEl) tl.fromTo(divEl, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.42, ease: 'power2.out' }, 0.06);
-        if (verseEl) tl.fromTo(verseEl, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.44, ease: 'power2.out', clearProps: 'transform' }, 0.10);
+        if (refEl) tl.fromTo(refEl, { opacity: 0, scale: 0.99 }, { opacity: 1, scale: 1, duration: 0.22, ease: 'power2.out', clearProps: 'transform' }, 0);
+        if (divEl) tl.fromTo(divEl, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.22, ease: 'power2.out' }, 0.03);
+        if (verseEl) tl.fromTo(verseEl, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.24, ease: 'power2.out', clearProps: 'transform' }, 0.05);
       } else if (mode === 'editorial_wipe') {
         // Vertical -0.35em bleed guarantees Telugu ottulu & dirgham are NEVER clipped even mid-wipe
         if (refEl) tl.fromTo(refEl, { opacity: 0, clipPath: 'inset(-0.35em 100% -0.35em 0)' }, { opacity: 1, clipPath: 'inset(-0.35em -0.1em -0.35em -0.1em)', duration: 0.44, ease: 'power3.out', clearProps: 'clipPath' }, 0);
@@ -7552,7 +7554,14 @@
 
       // Offline CSS fallback if GSAP CDN is unavailable inside offline OBS
       if (typeof gsap === 'undefined') {
-        if (phase === 'closing') {
+        if (phase === 'holding') {
+        // Safety guarantee: on HOLD every single node MUST be 100% opaque & unclipped!
+        gsap.set(mtRoot, { opacity: 1, visibility: 'visible' });
+        gsap.set(targets, { opacity: 1, clearProps: 'transform,clipPath' });
+        return;
+      }
+
+      if (phase === 'closing') {
           mtRoot.classList.remove('mt-visible');
           mtRoot.classList.add('mt-hidden');
           setTimeout(() => { if (onCompleteCb) onCompleteCb(); }, 380);
@@ -7570,6 +7579,13 @@
       const isCard = mtRoot.getAttribute('data-mt-format') === 'center_card';
       const tl = gsap.timeline({ onComplete: () => { if (onCompleteCb) onCompleteCb(); } });
       mtActiveTimelines.set(mtRoot, tl);
+
+      if (phase === 'holding') {
+        // Safety guarantee: on HOLD every single node MUST be 100% opaque & unclipped!
+        gsap.set(mtRoot, { opacity: 1, visibility: 'visible' });
+        gsap.set(targets, { opacity: 1, clearProps: 'transform,clipPath' });
+        return;
+      }
 
       if (phase === 'closing') {
         // Reverse Closure Choreography (~0.85s) — graceful broadcast exit
@@ -7638,6 +7654,7 @@
     function stopMessageTitleHard() {
       clearMessageTitleTimers();
       state.titlePhase = 'idle';
+      state.titleCloseAt = 0;
       state._mtPreviewActive = false;
       setTitleProgressBar(0, false);
     }
@@ -7658,6 +7675,10 @@
       }
       state.titlePhase = 'opening';
       state.titlePlayNonce = (state.titlePlayNonce || 0) + 1;
+      const holdMsForDeadline = (state.titleHoldMode || 'auto') === 'auto'
+        ? Math.max(3, parseInt(state.titleHoldSeconds, 10) || 8) * 1000
+        : 0;
+      state.titleCloseAt = holdMsForDeadline ? (Date.now() + 1150 + holdMsForDeadline) : 0;
       setTitleProgressBar(0, true);
       renderAll();
 
@@ -7667,12 +7688,11 @@
         state.titlePhase = 'holding';
         if (!isPreviewOnly) broadcastStateToOverlays();
         if (typeof syncUiControlsFromState === 'function') syncUiControlsFromState();
-        if ((state.titleHoldMode || 'auto') === 'auto') {
-          const holdMs = Math.max(3, parseInt(state.titleHoldSeconds, 10) || 8) * 1000;
-          startTitleHoldCountdownBar(holdMs);
+        if (holdMsForDeadline > 0) {
+          startTitleHoldCountdownBar(holdMsForDeadline);
           mtHoldTimerId = setTimeout(() => {
             if (state.titlePhase === 'holding') closeMessageTitleSequence(false);
-          }, holdMs);
+          }, holdMsForDeadline);
         } else {
           setTitleProgressBar(100, true);
         }
@@ -7694,6 +7714,7 @@
         return;
       }
       state.titlePhase = 'closing';
+      state.titleCloseAt = 0;
       setTitleProgressBar(100, false);
       renderStagePreview();
       broadcastStateToOverlays();
@@ -7830,8 +7851,11 @@
       }
     }
 
+    const overlayFirstPaintDone = new WeakSet();
     function updateStageContainer(container, isFullOverlay) {
       if (!container) return;
+      const isFirstOverlayPaint = Boolean(isFullOverlay && !overlayFirstPaintDone.has(container));
+      if (isFullOverlay) overlayFirstPaintDone.add(container);
       // Preview Monitor (!isFullOverlay) shows STAGED verse/highlights/clauses immediately (even while off-air or while another verse is live).
       // Pure OBS Overlay (isFullOverlay) ALWAYS renders the strict ON-AIR state (getLiveRenderState()).
       const renderSrc = isFullOverlay ? getLiveRenderState() : getPreviewRenderState();
@@ -7925,6 +7949,10 @@
             existingMt.className = nextMt.className;
             mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'opening' });
             playMessageTitleGsapMotion(existingMt, 'opening', renderSrc.titleMotion || 'broadcast_mask');
+          } else if (curPhase === 'holding' && meta.phase !== 'holding') {
+            existingMt.className = nextMt.className;
+            mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'holding' });
+            playMessageTitleGsapMotion(existingMt, 'holding', renderSrc.titleMotion || 'broadcast_mask');
           } else if (curPhase === 'closing' && meta.phase !== 'closing') {
             mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'closing' });
             playMessageTitleGsapMotion(existingMt, 'closing', renderSrc.titleMotion || 'broadcast_mask');
@@ -7955,6 +7983,9 @@
         if (curPhase === 'opening' && curNonce !== meta.nonce) {
           mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'opening' });
           playMessageTitleGsapMotion(mtRoot, 'opening', renderSrc.titleMotion || 'broadcast_mask');
+        } else if (curPhase === 'holding') {
+          mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'holding' });
+          playMessageTitleGsapMotion(mtRoot, 'holding', renderSrc.titleMotion || 'broadcast_mask');
         } else if (curPhase === 'closing' && meta.phase !== 'closing') {
           mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'closing' });
           playMessageTitleGsapMotion(mtRoot, 'closing', renderSrc.titleMotion || 'broadcast_mask');
@@ -7968,7 +7999,7 @@
         if (fsRoot) {
           syncSanctuaryShaderCanvas(fsRoot, renderSrc);
           syncSanctuaryVideoPlayback(fsRoot);
-          if (fsRoot.classList.contains('fs-visible')) {
+          if (fsRoot.classList.contains('fs-visible') && !isFirstOverlayPaint) {
             playFullScreenGsapMotion(fsRoot, state.animStyle);
           }
         }
@@ -8385,15 +8416,17 @@
     }
 
     function hideLowerThird() {
-      const wasSceneOverlay = state.isLive && state.presentationMode === 'scene_overlay';
+      const wasLiveBible = Boolean(state.isLive);
+      const wasSceneOverlay = wasLiveBible && state.presentationMode === 'scene_overlay';
       state.isLive = false;
+      state.liveProgram = null;
       clearAutoHideTimers();
       renderAll();
       if (wasSceneOverlay && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
         const camScene = (state.obsCameraScene || 'Center Stage').trim();
         if (camScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(camScene);
       }
-      showToast('Bible Hidden (OFF AIR)');
+      if (wasLiveBible) showToast('Bible Hidden (OFF AIR)');
     }
 
     function toggleLiveState() {
@@ -8677,7 +8710,11 @@
             if (e.shiftKey) {
               addCurrentToQueue();
             } else {
-              presentLive();
+              // Preview-First Safety: Quick Search Enter stages in Preview cleanly!
+              setNavStep('read');
+              renderAll();
+              showToast(`Staged in Preview: ${getFormattedCitation()} (Press Enter or Go Live to Air)`);
+              quickInput.blur();
             }
           } else if (e.key === 'Escape') {
             e.preventDefault();
@@ -9751,7 +9788,10 @@
       }
       // Auto-scan portable ./backgrounds/ folder on boot when media backdrop mode is active
       setTimeout(() => { if (state.fsBackdropSource === 'media') refreshBridgeBackgroundsList(); }, 600);
-      document.getElementById('btnRefreshBridgeBgs')?.addEventListener('click', refreshBridgeBackgroundsList);
+      document.getElementById('btnRefreshBridgeBgs')?.addEventListener('click', () => {
+        state.fsBackdropSource = 'media';
+        refreshBridgeBackgroundsList();
+      });
 
       document.getElementById('inputFsCustomBgFile')?.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
@@ -10597,8 +10637,9 @@
         if (!picked) return;
         state.mediaImageSrc = picked.url;
         const curTitle = (state.mediaTitle || '').trim();
+        const isFreshSearchPick = Boolean(lastSearchQueryUsed && lastSearchQueryUsed.toLowerCase() !== curTitle.toLowerCase());
         const isDefaultOrBlankTitle = !curTitle || curTitle === 'William Carey' || curTitle === SERMON_MEDIA_PRESETS[0]?.title || curTitle === lastSearchQueryUsed;
-        const shouldFillBio = forceBio || (picked.source === 'Wiki' && picked.title && isDefaultOrBlankTitle);
+        const shouldFillBio = forceBio || (picked.title && (isDefaultOrBlankTitle || isFreshSearchPick));
         if (shouldFillBio && picked.title) {
           state.mediaTitle = picked.title;
           const tEl = document.getElementById('mediaTitleInput');
@@ -10909,7 +10950,7 @@
         }
         const pk = SEASONAL_PACK_PRESETS[packKey];
         if (!pk) return;
-        const shouldLinkBg = state.themeLinkShader !== false;
+        const shouldLinkBg = state.themeLinkShader !== false || packKey === 'xmas_ivory';
         applyGlobalTheme(pk.theme, { forcePair: shouldLinkBg, updateMotif: true, skipToast: true });
         if (shouldLinkBg) {
           state.fsBackdropSource = pk.fsBackdropSource;
@@ -12284,6 +12325,25 @@
       if (payload.titleScalePercent !== undefined) state.titleScalePercent = payload.titleScalePercent;
       if (payload.titlePhase !== undefined) state.titlePhase = payload.titlePhase;
       if (payload.titlePlayNonce !== undefined) state.titlePlayNonce = payload.titlePlayNonce;
+      if (payload.titleCloseAt !== undefined) state.titleCloseAt = payload.titleCloseAt;
+      // Overlay self-close safety net (even if Control tab is throttled in background!)
+      const isOvPage = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase() === 'overlay';
+      if (isOvPage && state.mediaType === 'title' && state.titleCloseAt > 0 && state.mediaIsLive) {
+        const msLeft = state.titleCloseAt - Date.now();
+        if (window._ovMtAutoCloseTimer) clearTimeout(window._ovMtAutoCloseTimer);
+        window._ovMtAutoCloseTimer = setTimeout(() => {
+          if (state.mediaType === 'title' && state.titleCloseAt > 0 && Date.now() >= state.titleCloseAt - 100) {
+            state.titlePhase = 'closing';
+            renderStagePreview();
+            setTimeout(() => {
+              state.titlePhase = 'idle';
+              state.mediaIsLive = false;
+              state.titleCloseAt = 0;
+              renderStagePreview();
+            }, 860);
+          }
+        }, Math.max(0, msLeft));
+      }
       state.lyricsIsLive = Boolean(payload.lyricsIsLive);
       state.lyricsClearText = Boolean(payload.lyricsClearText);
       state.lyricsMode = payload.lyricsMode || state.lyricsMode || 'full_screen';
