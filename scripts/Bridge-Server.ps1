@@ -106,20 +106,47 @@ while ($l.IsListening) {
         }
         $res.ContentType = $mime
         $res.Headers.Add('Accept-Ranges', 'bytes')
-        $bytes = [System.IO.File]::ReadAllBytes($file)
-        $total = $bytes.Length
-        $rangeHdr = $req.Headers['Range']
-        if ($rangeHdr -and $rangeHdr -match 'bytes=(\d+)-(\d*)') {
-            $start = [int]$matches[1]
-            $end = if ($matches[2]) { [Math]::Min([int]$matches[2], $total - 1) } else { $total - 1 }
-            $len = $end - $start + 1
-            $res.StatusCode = 206
-            $res.Headers.Add('Content-Range', "bytes $start-$end/$total")
-            $res.ContentLength64 = $len
-            $res.OutputStream.Write($bytes, $start, $len)
-        } else {
-            $res.ContentLength64 = $total
-            $res.OutputStream.Write($bytes, 0, $total)
+        $res.Headers.Add('Cache-Control', 'no-cache')
+        $fs = $null
+        try {
+            $fs = [System.IO.File]::Open($file, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+            $total = $fs.Length
+            $rangeHdr = $req.Headers['Range']
+            $chunkCap = 4194304 # 4 MB max chunk per HTTP 206 response (prevents RAM spikes & stalls on large loop videos)
+            if ($rangeHdr -and $rangeHdr -match 'bytes=(\d+)-(\d*)') {
+                $start = [int64]$matches[1]
+                $reqEnd = if ($matches[2]) { [Math]::Min([int64]$matches[2], $total - 1) } else { $total - 1 }
+                $end = [Math]::Min($reqEnd, $start + $chunkCap - 1)
+                if ($start -ge $total -or $start -lt 0) {
+                    $res.StatusCode = 416
+                    $res.Headers.Add('Content-Range', "bytes */$total")
+                } else {
+                    $len = $end - $start + 1
+                    $res.StatusCode = 206
+                    $res.Headers.Add('Content-Range', "bytes $start-$end/$total")
+                    $res.ContentLength64 = $len
+                    $fs.Seek($start, [System.IO.SeekOrigin]::Begin) | Out-Null
+                    $buf = New-Object byte[] 65536
+                    $remaining = $len
+                    while ($remaining -gt 0) {
+                        $toRead = [Math]::Min($buf.Length, $remaining)
+                        $read = $fs.Read($buf, 0, $toRead)
+                        if ($read -le 0) { break }
+                        $res.OutputStream.Write($buf, 0, $read)
+                        $remaining -= $read
+                    }
+                }
+            } else {
+                $res.ContentLength64 = $total
+                $buf = New-Object byte[] 65536
+                while (($read = $fs.Read($buf, 0, $buf.Length)) -gt 0) {
+                    $res.OutputStream.Write($buf, 0, $read)
+                }
+            }
+        } catch {
+            # Client aborted range seek (normal during video loop/scrub) — ignore cleanly
+        } finally {
+            if ($fs) { $fs.Dispose() }
         }
     } else {
         $res.StatusCode = 404

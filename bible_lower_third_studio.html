@@ -5206,11 +5206,36 @@
       }
     }
 
+    function resolveSanctuaryBgUrl(rawUrl) {
+      const u = String(rawUrl || '').trim();
+      if (!u) return '';
+      if (/^(blob:|data:|https?:\/\/|file:\/\/)/i.test(u)) return u;
+      if (u.startsWith('/backgrounds/')) {
+        const base = window.location.port === '8765' ? window.location.origin : 'http://127.0.0.1:8765';
+        return base + u;
+      }
+      return u;
+    }
+
     function syncSanctuaryVideoPlayback(fsRoot) {
       if (!fsRoot) return;
       const vid = fsRoot.querySelector('video.fs-bg-video');
       if (!vid) return;
       const isActive = fsRoot.classList.contains('fs-visible') || Boolean(fsRoot.closest('#previewLowerThirdMount'));
+      if (!vid.dataset.vcBound) {
+        vid.dataset.vcBound = '1';
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.loop = true;
+        vid.addEventListener('canplay', () => {
+          const stillActive = fsRoot.classList.contains('fs-visible') || Boolean(fsRoot.closest('#previewLowerThirdMount'));
+          if (stillActive && vid.paused) vid.play().catch(() => {});
+        });
+        vid.addEventListener('error', () => {
+          // Graceful visual fallback: hide broken video tag so shader/gradient fallback underneath remains crisp
+          vid.style.display = 'none';
+        });
+      }
       if (isActive) {
         if (vid.paused) vid.play().catch(() => {});
       } else {
@@ -5244,12 +5269,12 @@
         : `background: radial-gradient(ellipse at center, ${scrimRgba} 0%, rgba(2,4,10,${Math.min(0.92, dimmer + 0.22).toFixed(3)}) 100%);`;
 
       if (src === 'media' && renderState.fsCustomBgUrl) {
-        const mediaUrl = renderState.fsCustomBgUrl;
+        const mediaUrl = resolveSanctuaryBgUrl(renderState.fsCustomBgUrl);
         const isVid = renderState.fsCustomBgKind === 'video' || /\.(mp4|webm)(\?|$)/i.test(mediaUrl);
         const filterStyle = blurPx > 0 ? `filter: blur(${blurPx}px); transform: scale(1.06);` : '';
         const bgKey = `media|${mediaUrl}|${isVid ? 'v' : 'i'}|${blurPx}|${dimmer}|${texKey}|${texOp}`;
         const mediaEl = isVid
-          ? `<video class="fs-bg-video absolute inset-0 w-full h-full object-cover" src="${escapeHtml(mediaUrl)}" autoplay loop muted playsinline style="${filterStyle}" onerror="this.style.display='none'"></video>`
+          ? `<video class="fs-bg-video absolute inset-0 w-full h-full object-cover" src="${escapeHtml(mediaUrl)}" autoplay loop muted playsinline preload="auto" style="${filterStyle}"></video>`
           : `<img class="absolute inset-0 w-full h-full object-cover" src="${escapeHtml(mediaUrl)}" alt="" style="${filterStyle}" onerror="this.style.display='none'" />`;
         return `
           <div class="fs-backdrop-layer" data-bg-key="${escapeHtml(bgKey)}" style="background: ${preset.cssFallback};">
@@ -5274,7 +5299,8 @@
     }
 
     function buildFullScreenBibleMarkup(renderState, isFullOverlay, theme, fontStack, fontWeight, mainCitation, englishParallel, showSub, mediaMarkup) {
-      const visibilityClass = renderState.isLive ? 'fs-visible' : 'fs-hidden';
+      const isBiblePreviewGhost = !isFullOverlay && !renderState.isLive && !renderState.mediaIsLive && !renderState.lyricsIsLive && document.body.dataset.workspace === 'bible';
+      const visibilityClass = (renderState.isLive || isBiblePreviewGhost) ? 'fs-visible' : 'fs-hidden';
       const animClass = `fs-anim-${renderState.animStyle || 'ae_stagger'}`;
       const ltMode = renderState.ltDisplayMode || 'ref_te';
       const fsLayout = renderState.fsLayout || 'centered';
@@ -5934,6 +5960,8 @@
       const posClass = getAnchorPositionClasses(renderState.position);
       const animClass = `lt-anim-${renderState.animStyle || 'ae_stagger'}`;
       const visibilityClass = renderState.isLive ? 'lt-visible' : 'lt-hidden';
+      const isBibleLtPreview = !isFullOverlay && !renderState.isLive && !renderState.mediaIsLive && !renderState.lyricsIsLive && document.body.dataset.workspace === 'bible';
+      const ltPreviewVisClass = isBibleLtPreview ? 'lt-visible' : visibilityClass;
       const fontStack = resolveBroadcastFontStack(renderState);
       const fontWeight = renderState.fontWeight || '800';
 
@@ -6015,13 +6043,20 @@
         const teHtml = styleFullScreenVerseNumbers(teProcessed.html, theme.badgeColor);
         const enHtml = styleFullScreenVerseNumbers(enProcessed.html, theme.badgeColor);
         const dualEnColor = isLightCanvas ? '#1e293b' : '#f1f5f9';
-        const contentKey = [renderState.bookId, renderState.chapter, renderState.verseStart, renderState.verseEnd, renderState.wholeChapter, ltMode, bLayout, panelW, renderState.theme, renderState.seasonalMotif].join('|');
+        const contentKey = [
+          renderState.bookId, renderState.chapter, renderState.verseStart, renderState.verseEnd,
+          renderState.wholeChapter, ltMode, bLayout, panelW, renderState.theme, renderState.seasonalMotif,
+          renderState.workbenchActionMode, renderState.highlightColor,
+          (renderState.selectedTeWordIndices || []).join(','),
+          (renderState.selectedEnWordIndices || []).join(','),
+          renderState.activeClauseIndex, renderState.appendClauseLetter
+        ].join('|');
         const ovStarInline = renderState.seasonalMotif === 'bethlehem_star' ? getSeasonalMotifSvg('bethlehem_star', 18, theme.badgeColor) : '';
 
         return `
           ${mediaMarkup}
           <div
-            class="fs-wrapper ${animClass} ${lightClass} ${visibilityClass} absolute top-0 bottom-0 ${isLeftPanel ? 'left-0' : 'right-0'} z-10 flex flex-col justify-center items-start text-left pointer-events-none"
+            class="fs-wrapper ${animClass} ${lightClass} ${(renderState.isLive || isBibleLtPreview) ? 'fs-visible' : 'fs-hidden'} absolute top-0 bottom-0 ${isLeftPanel ? 'left-0' : 'right-0'} z-10 flex flex-col justify-center items-start text-left pointer-events-none"
             data-fs-root="1"
             style="width: ${panelW}%; ${panelBg} ${edgeBorder} padding: 5% 4.5%; font-family: ${fontStack}; box-shadow: 0 0 48px rgba(0,0,0,0.65);"
           >
@@ -6089,7 +6124,7 @@
           ${mediaMarkup}
           <div class="absolute ${posClass} z-30 transition-all duration-300" style="transform: ${renderState.position === 'bottom-center' ? `translateX(-50%) scale(${effectiveScale})` : `scale(${effectiveScale})`}; transform-origin: ${renderState.position.includes('right') ? 'bottom right' : renderState.position === 'bottom-center' ? 'bottom center' : 'bottom left'};">
             <div
-              class="lt-wrapper ${ltLightClass} ${animClass} ${visibilityClass} relative overflow-hidden rounded-lg backdrop-blur-md flex items-stretch"
+              class="lt-wrapper ${ltLightClass} ${animClass} ${ltPreviewVisClass} relative overflow-hidden rounded-lg backdrop-blur-md flex items-stretch"
               style="background: ${theme.cardBg}; border: 1px solid ${theme.borderColor}; box-shadow: ${theme.shadow}; font-family: ${fontStack};"
             >
               <div class="lt-accent-bar lt-stage-bar w-1 shrink-0" style="background: ${theme.accentBar};"></div>
@@ -6147,7 +6182,7 @@
         ${mediaMarkup}
         <div class="absolute ${posClass} z-30 transition-all duration-300 w-[90%] max-w-[980px]" style="${collisionWidthStyle} transform: ${renderState.position === 'bottom-center' ? `translateX(-50%) scale(${effectiveScale})` : `scale(${effectiveScale})`}; transform-origin: ${renderState.position.includes('right') ? 'bottom right' : renderState.position === 'bottom-center' ? 'bottom center' : 'bottom left'};">
           <div
-            class="lt-wrapper ${ltLightClass} ${animClass} ${visibilityClass} relative overflow-hidden rounded-lg backdrop-blur-md flex flex-col"
+            class="lt-wrapper ${ltLightClass} ${animClass} ${ltPreviewVisClass} relative overflow-hidden rounded-lg backdrop-blur-md flex flex-col"
             style="background: ${theme.cardBg}; border: 1px solid ${theme.borderColor}; box-shadow: ${theme.shadow}; font-family: ${fontStack};"
           >
             <!-- Top Reference Header Bar -->
@@ -6227,8 +6262,22 @@
       if (isPureOverlay || !state.isLive || !state.liveProgram) {
         return state;
       }
-      // Merge active ON-AIR verse snapshot with live style/theme/layout/media controls
-      return Object.assign({}, state, state.liveProgram);
+      // Merge active ON-AIR verse snapshot with live style/theme/layout/media controls.
+      // CRITICAL FIX: If the operator is editing Highlights or Clauses on the SAME verse that is ON AIR,
+      // apply those live immediately instead of freezing the stale snapshot!
+      const merged = Object.assign({}, state, state.liveProgram);
+      if (isStagedMatchingLive()) {
+        merged.selectedTeWordIndices = Array.isArray(state.selectedTeWordIndices) ? state.selectedTeWordIndices.slice() : [];
+        merged.selectedEnWordIndices = Array.isArray(state.selectedEnWordIndices) ? state.selectedEnWordIndices.slice() : [];
+        merged.activeClauseIndex = typeof state.activeClauseIndex === 'number' ? state.activeClauseIndex : -1;
+      }
+      return merged;
+    }
+
+    function getPreviewRenderState() {
+      // Studio Preview ALWAYS shows the operator's currently STAGED verse, highlights, clauses, theme & mode!
+      // On-Air OBS Overlay (?mode=overlay) continues to receive strictly getLiveRenderState().
+      return state;
     }
 
     function loadPersistedHistory() {
@@ -6863,6 +6912,12 @@
         state[arrKey] = current.sort((a, b) => a - b);
       }
 
+      // Sync highlights into active liveProgram when highlighting the same ON-AIR verse
+      if (state.isLive && state.liveProgram && isStagedMatchingLive()) {
+        state.liveProgram[arrKey] = state[arrKey].slice();
+        state.liveProgram.activeClauseIndex = -1;
+      }
+
       if (state.ltDisplayMode === 'ref_only') {
         state.ltDisplayMode = langKey === 'en' ? 'ref_en' : 'ref_te';
       }
@@ -6901,6 +6956,11 @@
       }
       state.selectedEnWordIndices = enIndices;
 
+      if (state.isLive && state.liveProgram && isStagedMatchingLive()) {
+        state.liveProgram.activeClauseIndex = state.activeClauseIndex;
+        state.liveProgram.selectedTeWordIndices = state.selectedTeWordIndices.slice();
+        state.liveProgram.selectedEnWordIndices = state.selectedEnWordIndices.slice();
+      }
       if (state.ltDisplayMode === 'ref_only') {
         state.ltDisplayMode = 'ref_te';
       }
@@ -7732,12 +7792,15 @@
 
     function updateStageContainer(container, isFullOverlay) {
       if (!container) return;
-      const renderSrc = getLiveRenderState();
+      // Preview Monitor (!isFullOverlay) shows STAGED verse/highlights/clauses immediately (even while off-air or while another verse is live).
+      // Pure OBS Overlay (isFullOverlay) ALWAYS renders the strict ON-AIR state (getLiveRenderState()).
+      const renderSrc = isFullOverlay ? getLiveRenderState() : getPreviewRenderState();
       const html = buildLowerThirdMarkup(renderSrc, isFullOverlay);
       const lyricsActive = Boolean(renderSrc.lyricsIsLive) || (!isFullOverlay && document.body.dataset.workspace === 'lyrics' && !renderSrc.isLive && !renderSrc.mediaIsLive);
-      const isFullScreen = lyricsActive
+      const isTitleActive = renderSrc.mediaType === 'title' && (Boolean(renderSrc.mediaIsLive) || (!isFullOverlay && document.body.dataset.workspace === 'media' && !renderSrc.isLive && !renderSrc.lyricsIsLive));
+      const isFullScreen = !isTitleActive && (lyricsActive
         ? ((renderSrc.lyricsMode || 'full_screen') === 'full_screen' || (renderSrc.lyricsMode || 'full_screen') === 'scene_overlay')
-        : ((state.presentationMode || 'lower_third') === 'full_screen' || (state.presentationMode || 'lower_third') === 'scene_overlay');
+        : ((renderSrc.presentationMode || 'lower_third') === 'full_screen' || (renderSrc.presentationMode || 'lower_third') === 'scene_overlay'));
       const existingFs = isFullScreen ? container.querySelector('.fs-wrapper[data-fs-root="1"]') : null;
 
       if (isFullScreen && existingFs) {
@@ -7794,7 +7857,7 @@
           }
 
           autoFitFullScreenStage(container);
-          syncSanctuaryShaderCanvas(existingFs, state);
+          syncSanctuaryShaderCanvas(existingFs, renderSrc);
           syncSanctuaryVideoPlayback(existingFs);
           const nowVisible = existingFs.classList.contains('fs-visible');
           if (nowVisible && (!wasVisible || contentChanged)) {
@@ -7858,7 +7921,7 @@
         autoFitFullScreenStage(container);
         const fsRoot = container.querySelector('.fs-wrapper[data-fs-root="1"]');
         if (fsRoot) {
-          syncSanctuaryShaderCanvas(fsRoot, state);
+          syncSanctuaryShaderCanvas(fsRoot, renderSrc);
           syncSanctuaryVideoPlayback(fsRoot);
           if (fsRoot.classList.contains('fs-visible')) {
             playFullScreenGsapMotion(fsRoot, state.animStyle);
@@ -9574,43 +9637,62 @@
       async function refreshBridgeBackgroundsList() {
         const listEl = document.getElementById('fsBgMediaList');
         if (!listEl) return;
-        const apiBase = window.location.port === '8765' ? window.location.origin : 'http://localhost:8765';
-        try {
-          const res = await fetch(apiBase + '/backgrounds-list', { cache: 'no-store' });
-          if (!res.ok) throw new Error('offline');
-          const items = await res.json();
-          if (!Array.isArray(items) || !items.length) {
-            listEl.innerHTML = '<span class="text-zinc-500">Drop .mp4 / .webm / .jpg into ./backgrounds/ or click Upload above.</span>';
-            return;
-          }
-          listEl.innerHTML = items.map((it) => `
-            <button type="button" data-bg-url="${escapeHtml(apiBase + it.url)}" data-bg-kind="${escapeHtml(it.kind)}" class="fs-bridge-bg-chip px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/[0.15] border border-white/10 text-zinc-200 truncate max-w-[160px] transition" title="${escapeHtml(it.name)}">
+        const candidates = window.location.port === '8765'
+          ? [window.location.origin]
+          : ['http://127.0.0.1:8765', 'http://localhost:8765'];
+        let apiBase = candidates[0];
+        let items = null;
+        for (const base of candidates) {
+          try {
+            const res = await fetch(base + '/backgrounds-list', { cache: 'no-store' });
+            if (res.ok) {
+              apiBase = base;
+              items = await res.json();
+              break;
+            }
+          } catch (_) {}
+        }
+        if (!Array.isArray(items)) {
+          listEl.innerHTML = '<span class="text-zinc-500">Bridge offline — use Upload Image / MP4 / WebM (saved offline), or start HTTP Bridge to auto-load ./backgrounds/.</span>';
+          return;
+        }
+        if (!items.length) {
+          listEl.innerHTML = '<span class="text-zinc-500">Drop .mp4 / .webm / .jpg into C:\\OBS-VakyaCast\\backgrounds\\ then click Refresh.</span>';
+          return;
+        }
+        listEl.innerHTML = items.map((it) => {
+          const relUrl = String(it.url || '');
+          const isActiveBg = state.fsCustomBgUrl === relUrl || state.fsCustomBgUrl === (apiBase + relUrl);
+          return `
+            <button type="button" data-bg-rel="${escapeHtml(relUrl)}" data-bg-url="${escapeHtml(apiBase + relUrl)}" data-bg-kind="${escapeHtml(it.kind)}" class="fs-bridge-bg-chip px-2 py-0.5 rounded ${isActiveBg ? 'bg-white text-zinc-950 border-white font-semibold' : 'bg-white/[0.06] hover:bg-white/[0.15] border-white/10 text-zinc-200'} border truncate max-w-[165px] transition" title="${escapeHtml(it.name)} (portable across Bridge & OBS)">
               ${it.kind === 'video' ? '▶ ' : '▣ '}${escapeHtml(it.name)}
             </button>
-          `).join('');
-          listEl.querySelectorAll('.fs-bridge-bg-chip').forEach(chip => {
-            chip.addEventListener('click', async () => {
-              state.fsCustomBgUrl = chip.getAttribute('data-bg-url') || '';
-              state.fsCustomBgKind = chip.getAttribute('data-bg-kind') || 'image';
-              state.fsBackdropSource = 'media';
-              if (state.fsCustomBgKind === 'image') {
-                const lum = await sampleImageLuminance(state.fsCustomBgUrl);
-                state.fsCustomBgLum = lum;
-                if (lum > 0.35 && state.fsDimmer < 55) state.fsDimmer = 58;
-              } else {
-                state.fsCustomBgLum = 0.25;
-                if (state.fsDimmer < 40) state.fsDimmer = 45;
-              }
-              syncUiControlsFromState();
-              renderAll();
-              scheduleSavePreferences();
-              showToast(`Backdrop: ${chip.textContent.trim()}`);
-            });
+          `;
+        }).join('');
+        listEl.querySelectorAll('.fs-bridge-bg-chip').forEach(chip => {
+          chip.addEventListener('click', async () => {
+            // Store portable relative /backgrounds/... path so reopening via localhost, 127.0.0.1, OR file:// works seamlessly!
+            state.fsCustomBgUrl = chip.getAttribute('data-bg-rel') || chip.getAttribute('data-bg-url') || '';
+            state.fsCustomBgKind = chip.getAttribute('data-bg-kind') || 'image';
+            state.fsBackdropSource = 'media';
+            if (state.fsCustomBgKind === 'image') {
+              const lum = await sampleImageLuminance(resolveSanctuaryBgUrl(state.fsCustomBgUrl));
+              state.fsCustomBgLum = lum;
+              if (lum > 0.35 && state.fsDimmer < 55) state.fsDimmer = 58;
+            } else {
+              state.fsCustomBgLum = 0.25;
+              if (state.fsDimmer < 40) state.fsDimmer = 45;
+            }
+            syncUiControlsFromState();
+            renderAll();
+            scheduleSavePreferences();
+            refreshBridgeBackgroundsList();
+            showToast(`Backdrop: ${chip.textContent.trim()}`);
           });
-        } catch (_) {
-          listEl.innerHTML = '<span class="text-zinc-500">Standalone mode — use Upload Image / MP4 / WebM above (saved offline).</span>';
-        }
+        });
       }
+      // Auto-scan portable ./backgrounds/ folder on boot when media backdrop mode is active
+      setTimeout(() => { if (state.fsBackdropSource === 'media') refreshBridgeBackgroundsList(); }, 600);
       document.getElementById('btnRefreshBridgeBgs')?.addEventListener('click', refreshBridgeBackgroundsList);
 
       document.getElementById('inputFsCustomBgFile')?.addEventListener('change', async (e) => {
