@@ -1358,6 +1358,40 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-zinc-200 shrink-0"></span>
                   <span class="font-semibold text-slate-200 truncate">Swiss Grid</span>
                 </button>
+                <button type="button" data-theme="xmas_bethlehem" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: linear-gradient(135deg, #0f1b38 45%, #fcd34d 100%);"></span>
+                  <span class="font-semibold text-amber-100 truncate">Bethlehem Star</span>
+                </button>
+                <button type="button" data-theme="xmas_evergreen" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: linear-gradient(135deg, #0b2d22 45%, #e9c46a 100%);"></span>
+                  <span class="font-semibold text-emerald-100 truncate">Sacred Evergreen</span>
+                </button>
+                <button type="button" data-theme="xmas_burgundy" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: linear-gradient(135deg, #420e16 45%, #f4c96b 100%);"></span>
+                  <span class="font-semibold text-rose-100 truncate">Candlelight Crimson</span>
+                </button>
+                <button type="button" data-theme="xmas_snow_ivory" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: linear-gradient(135deg, #faf7f2 50%, #143026 100%);"></span>
+                  <span class="font-semibold text-stone-100 truncate">Silent Night Ivory</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Seasonal Pack Global Switcher (1-Click Christmas Pack + Restore Classic Sunday) -->
+            <div class="rounded-lg border border-white/[0.08] bg-[#0f0f12] p-2 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Seasonal Broadcast Pack</span>
+                <label class="inline-flex items-center gap-1.5 text-[10px] text-zinc-300 cursor-pointer select-none">
+                  <input id="chkSeasonalMotif" type="checkbox" class="accent-amber-400 rounded" />
+                  <span>Bethlehem Star Emblem</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-5 gap-1">
+                <button type="button" data-seasonal-pack="xmas_eve" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-[#0b1530] text-[9.5px] font-medium text-amber-100 hover:border-amber-400/60 truncate transition" title="Bethlehem Star theme + Starlight shader + Stars texture + Star emblem">Xmas Eve</button>
+                <button type="button" data-seasonal-pack="xmas_morning" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-[#08241b] text-[9.5px] font-medium text-emerald-100 hover:border-amber-400/60 truncate transition" title="Sacred Evergreen theme + Winter Pine shader + Fine Grain + Star emblem">Xmas Morn</button>
+                <button type="button" data-seasonal-pack="xmas_candle" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-[#2d0b11] text-[9.5px] font-medium text-rose-100 hover:border-amber-400/60 truncate transition" title="Candlelight Crimson theme + Candlelight shader + Quiet Snowfall + Star emblem">Candlelight</button>
+                <button type="button" data-seasonal-pack="xmas_ivory" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-[#efe9dd] text-[9.5px] font-semibold text-[#143026] hover:border-amber-500/80 truncate transition" title="Silent Night Ivory (Light) + Soft Linen shader + Woven Linen + Star emblem">Snow Ivory</button>
+                <button type="button" data-seasonal-pack="classic_sunday" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-white/[0.06] text-[9.5px] font-medium text-zinc-200 hover:bg-white/15 truncate transition" title="Restore regular Sunday theme, shader & texture (clears seasonal emblem)">Classic</button>
               </div>
             </div>
 
@@ -1521,6 +1555,9 @@
                   <button type="button" data-shader="quiet_charcoal_mist" class="fs-shader-btn px-2 py-1 rounded-md border border-white/10 bg-[#181a20] text-[10px] font-medium text-zinc-200 truncate transition">Charcoal Mist</button>
                   <button type="button" data-shader="still_waters" class="fs-shader-btn px-2 py-1 rounded-md border border-white/10 bg-[#0f2730] text-[10px] font-medium text-cyan-100 truncate transition">Still Waters</button>
                   <button type="button" data-shader="soft_linen_light" class="fs-shader-btn px-2 py-1 rounded-md border border-white/10 bg-[#ece8df] text-[10px] font-semibold text-zinc-900 truncate transition">Soft Linen</button>
+                  <button type="button" data-shader="xmas_starlight_night" class="fs-shader-btn px-2 py-1 rounded-md border border-white/10 bg-[#0c1733] text-[10px] font-medium text-amber-100 truncate transition">Starlight</button>
+                  <button type="button" data-shader="xmas_candle_glow" class="fs-shader-btn px-2 py-1 rounded-md border border-white/10 bg-[#2d0d12] text-[10px] font-medium text-amber-100 truncate transition">Candlelight</button>
+                  <button type="button" data-shader="xmas_pine_aurora" class="fs-shader-btn px-2 py-1 rounded-md border border-white/10 bg-[#09261c] text-[10px] font-medium text-emerald-100 truncate transition">Winter Pine</button>
                 </div>
                 <div class="grid grid-cols-4 gap-1">
                   <button type="button" data-shader-motion="silk_waves" class="fs-motion-btn py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Silk Waves</button>
@@ -1579,6 +1616,8 @@
                     <option value="fine_grain">Fine Matte Grain</option>
                     <option value="world_map">Subtle World Map</option>
                     <option value="soft_linen">Soft Woven Linen</option>
+                    <option value="xmas_starfield">Bethlehem Stars</option>
+                    <option value="xmas_snow_dust">Quiet Snowfall</option>
                   </select>
                 </div>
                 <div class="flex flex-col justify-end">
@@ -1932,13 +1971,16 @@
 
                   <!-- Shader Presets + 4 Motion Engines -->
                   <div id="lyricsBgSubShader" class="flex flex-col gap-1.5">
-                    <div class="grid grid-cols-6 gap-1">
+                    <div class="grid grid-cols-3 gap-1">
                       <button type="button" data-lyr-shader="deep_navy_waves" class="lyr-shader-btn py-1 rounded border border-white bg-[#0f2142] text-[9px] font-medium text-white truncate">Navy</button>
                       <button type="button" data-lyr-shader="midnight_aurora" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#102030] text-[9px] font-medium text-zinc-200 truncate">Aurora</button>
                       <button type="button" data-lyr-shader="warm_sanctuary_gold" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#24180c] text-[9px] font-medium text-amber-100 truncate">Gold</button>
                       <button type="button" data-lyr-shader="quiet_charcoal_mist" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#181a20] text-[9px] font-medium text-zinc-200 truncate">Charcoal</button>
                       <button type="button" data-lyr-shader="still_waters" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#0f2730] text-[9px] font-medium text-cyan-100 truncate">Waters</button>
                       <button type="button" data-lyr-shader="soft_linen_light" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#ece8df] text-[9px] font-semibold text-zinc-900 truncate">Linen</button>
+                      <button type="button" data-lyr-shader="xmas_starlight_night" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#0c1733] text-[9px] font-medium text-amber-100 truncate">Starlight</button>
+                      <button type="button" data-lyr-shader="xmas_candle_glow" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#2d0d12] text-[9px] font-medium text-amber-100 truncate">Candlelight</button>
+                      <button type="button" data-lyr-shader="xmas_pine_aurora" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#09261c] text-[9px] font-medium text-emerald-100 truncate">Winter Pine</button>
                     </div>
                     <div class="grid grid-cols-4 gap-1">
                       <button type="button" data-lyr-motion="silk_waves" class="lyr-motion-btn py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Silk Waves</button>
@@ -1964,6 +2006,8 @@
                       <option value="fine_grain">Tex: Grain</option>
                       <option value="world_map">Tex: World Map</option>
                       <option value="soft_linen">Tex: Linen</option>
+                      <option value="xmas_starfield">Tex: Stars</option>
+                      <option value="xmas_snow_dust">Tex: Snowfall</option>
                     </select>
                     <div class="flex items-center gap-1">
                       <span class="text-[10px] text-zinc-400">Dim</span>
@@ -2866,7 +2910,9 @@
       fsShaderMotion: 'silk_waves',     // 'silk_waves' | 'aurora_drift' | 'mesh_orbs' | 'light_beams'
       fsShaderSpeed: 32,                // 0 (paused) .. 100
       fsShaderScale: 100,               // 60 .. 180 (0.6x .. 1.8x flow scale)
-      fsTexture: 'fine_grain',          // 'none' | 'fine_grain' | 'world_map' | 'soft_linen'
+      fsTexture: 'fine_grain',          // 'none' | 'fine_grain' | 'world_map' | 'soft_linen' | 'xmas_starfield' | 'xmas_snow_dust'
+      seasonalMotif: 'none',            // 'none' | 'bethlehem_star'
+      classicBackupPrefs: null,         // Saved non-seasonal theme/shader/texture for 1-click Classic Sunday restore
       fsTextureOpacity: 10,             // 0 .. 25 (%)
       fsDimmer: 24,                     // 0 .. 85 (%)
       fsBgBlur: 0,                      // 0 .. 24 (px)
@@ -3052,6 +3098,8 @@
         fsShaderSpeed: state.fsShaderSpeed,
         fsShaderScale: state.fsShaderScale,
         fsTexture: state.fsTexture,
+        seasonalMotif: state.seasonalMotif,
+        classicBackupPrefs: state.classicBackupPrefs,
         fsTextureOpacity: state.fsTextureOpacity,
         fsDimmer: state.fsDimmer,
         fsBgBlur: state.fsBgBlur,
@@ -3117,7 +3165,7 @@
         'animStyle', 'fontFamily', 'fontWeight', 'customFontFamilyName', 'autoHideSeconds',
         'scalePercent', 'showBibleIcon', 'ltDisplayMode', 'presentationMode',
         'fsLayout', 'fsBackdrop', 'fsBackdropSource', 'fsShaderPreset', 'fsShaderMotion', 'fsShaderSpeed', 'fsShaderScale',
-        'fsTexture', 'fsTextureOpacity', 'fsDimmer', 'fsBgBlur', 'fsRefPosition',
+        'fsTexture', 'seasonalMotif', 'classicBackupPrefs', 'fsTextureOpacity', 'fsDimmer', 'fsBgBlur', 'fsRefPosition',
         'fsCustomBgUrl', 'fsCustomBgKind', 'fsCustomBgLum', 'fsScalePercent', 'obsBibleAutoSwitch', 'obsBibleScene',
         'bibleOverlayLayout', 'bibleSplitWidth', 'workbenchActionMode',
         'highlightColor', 'appendClauseLetter', 'mediaTitle', 'mediaSubtitle',
@@ -3936,8 +3984,106 @@
         textColor: '#ffffff',
         subColor: '#a1a1aa',
         shadow: '0 24px 48px -12px rgba(0, 0, 0, 0.9)'
+      },
+      // Christmas Broadcast Pack (Unified reverent church palettes — zero cartoon slop)
+      xmas_bethlehem: {
+        cardBg: 'linear-gradient(135deg, rgba(6, 11, 26, 0.96) 0%, rgba(15, 27, 56, 0.94) 100%)',
+        borderColor: 'rgba(245, 208, 122, 0.50)',
+        accentBar: 'linear-gradient(180deg, #f5d07a 0%, #c8962e 100%)',
+        badgeBg: 'rgba(245, 208, 122, 0.16)',
+        badgeColor: '#fcd34d',
+        textColor: '#f8fafc',
+        subColor: '#fde68a',
+        shadow: '0 22px 46px -12px rgba(2, 6, 20, 0.85)'
+      },
+      xmas_evergreen: {
+        cardBg: 'linear-gradient(135deg, rgba(4, 26, 19, 0.96) 0%, rgba(11, 45, 34, 0.94) 100%)',
+        borderColor: 'rgba(233, 196, 106, 0.46)',
+        accentBar: 'linear-gradient(180deg, #e9c46a 0%, #b08930 100%)',
+        badgeBg: 'rgba(233, 196, 106, 0.16)',
+        badgeColor: '#f3d98b',
+        textColor: '#f4faf7',
+        subColor: '#c6e5d9',
+        shadow: '0 22px 46px -12px rgba(2, 16, 11, 0.85)'
+      },
+      xmas_burgundy: {
+        cardBg: 'linear-gradient(135deg, rgba(35, 7, 11, 0.96) 0%, rgba(66, 14, 22, 0.94) 100%)',
+        borderColor: 'rgba(244, 201, 107, 0.48)',
+        accentBar: 'linear-gradient(180deg, #f4c96b 0%, #b88428 100%)',
+        badgeBg: 'rgba(244, 201, 107, 0.15)',
+        badgeColor: '#fde08d',
+        textColor: '#fffaf5',
+        subColor: '#f5c6cb',
+        shadow: '0 22px 46px -12px rgba(24, 4, 7, 0.85)'
+      },
+      xmas_snow_ivory: {
+        cardBg: 'linear-gradient(135deg, rgba(250, 247, 242, 0.98) 0%, rgba(238, 232, 220, 0.96) 100%)',
+        borderColor: 'rgba(20, 48, 38, 0.18)',
+        accentBar: 'linear-gradient(180deg, #143026 0%, #b08930 100%)',
+        badgeBg: 'rgba(176, 137, 48, 0.12)',
+        badgeColor: '#8a5a10',
+        textColor: '#12211b',
+        subColor: '#475550',
+        shadow: '0 20px 40px -12px rgba(18, 33, 27, 0.30)'
       }
     });
+
+    function isLightThemeKey(themeKey) {
+      return themeKey === 'clean_light' || themeKey === 'xmas_snow_ivory';
+    }
+
+    function getSeasonalMotifSvg(motifKey, sizePx = 18, color = 'currentColor') {
+      if (motifKey !== 'bethlehem_star') return '';
+      // Crisp 8-point Star of Bethlehem inline SVG (1px architectural broadcast motif — zero emoji)
+      return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block; vertical-align:middle; flex-shrink:0; color:${color};"><path d="M12 1.5L13.35 9.15L19.5 4.5L14.85 10.65L22.5 12L14.85 13.35L19.5 19.5L13.35 14.85L12 22.5L10.65 14.85L4.5 19.5L9.15 13.35L1.5 12L9.15 10.65L4.5 4.5L10.65 9.15L12 1.5Z" fill="currentColor" fill-opacity="0.92"/></svg>`;
+    }
+
+    const SEASONAL_PACK_PRESETS = {
+      xmas_eve: {
+        label: 'Christmas Eve',
+        theme: 'xmas_bethlehem',
+        fsBackdropSource: 'shader',
+        fsShaderPreset: 'xmas_starlight_night',
+        fsShaderMotion: 'aurora_drift',
+        fsTexture: 'xmas_starfield',
+        fsTextureOpacity: 16,
+        fsDimmer: 20,
+        seasonalMotif: 'bethlehem_star'
+      },
+      xmas_morning: {
+        label: 'Christmas Morning',
+        theme: 'xmas_evergreen',
+        fsBackdropSource: 'shader',
+        fsShaderPreset: 'xmas_pine_aurora',
+        fsShaderMotion: 'silk_waves',
+        fsTexture: 'fine_grain',
+        fsTextureOpacity: 10,
+        fsDimmer: 22,
+        seasonalMotif: 'bethlehem_star'
+      },
+      xmas_candle: {
+        label: 'Candlelight Crimson',
+        theme: 'xmas_burgundy',
+        fsBackdropSource: 'shader',
+        fsShaderPreset: 'xmas_candle_glow',
+        fsShaderMotion: 'light_beams',
+        fsTexture: 'xmas_snow_dust',
+        fsTextureOpacity: 14,
+        fsDimmer: 22,
+        seasonalMotif: 'bethlehem_star'
+      },
+      xmas_ivory: {
+        label: 'Silent Night Ivory',
+        theme: 'xmas_snow_ivory',
+        fsBackdropSource: 'shader',
+        fsShaderPreset: 'soft_linen_light',
+        fsShaderMotion: 'silk_waves',
+        fsTexture: 'soft_linen',
+        fsTextureOpacity: 10,
+        fsDimmer: 8,
+        seasonalMotif: 'bethlehem_star'
+      }
+    };
 
     function resolveBroadcastFontStack(renderState) {
       if (renderState.customFontFamilyName) {
@@ -3977,7 +4123,7 @@
         return 'background: #000000;';
       }
       if (backdropMode === 'frosted_glass') {
-        if (themeKey === 'clean_light') {
+        if (isLightThemeKey(themeKey)) {
           return 'background: linear-gradient(180deg, rgba(247, 246, 242, 0.88) 0%, rgba(238, 236, 230, 0.92) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);';
         }
         return 'background: linear-gradient(180deg, rgba(8, 9, 12, 0.78) 0%, rgba(5, 6, 9, 0.88) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);';
@@ -3993,7 +4139,11 @@
         beam_21st: 'background: linear-gradient(180deg, #14110f 0%, #090807 100%);',
         ae_ribbon: 'background: linear-gradient(180deg, #111026 0%, #080814 100%);',
         obsidian_hud: 'background: linear-gradient(180deg, #130e1c 0%, #09070e 100%);',
-        swiss_grid: 'background: linear-gradient(180deg, #0d0d10 0%, #070709 100%);'
+        swiss_grid: 'background: linear-gradient(180deg, #0d0d10 0%, #070709 100%);',
+        xmas_bethlehem: 'background: linear-gradient(180deg, #0b1530 0%, #050914 100%);',
+        xmas_evergreen: 'background: linear-gradient(180deg, #08241b 0%, #03110c 100%);',
+        xmas_burgundy: 'background: linear-gradient(180deg, #2b090e 0%, #140406 100%);',
+        xmas_snow_ivory: 'background: linear-gradient(180deg, #faf7f2 0%, #ebe4d6 100%);'
       };
       return solidMap[themeKey] || solidMap.royal_gold;
     }
@@ -4022,7 +4172,7 @@
       const mediaType = renderState.mediaType || 'picture';
       const zoomPct = Math.max(100, Math.min(160, parseInt(renderState.mediaZoom, 10) || 100));
       const zoomTransform = zoomPct > 100 ? `transform: scale(${(zoomPct / 100).toFixed(2)}); transform-origin: ${objPosStyle};` : '';
-      const isLightTheme = renderState.theme === 'clean_light';
+      const isLightTheme = isLightThemeKey(renderState.theme);
       const matteBg = getFullScreenBackdropStyle(renderState.theme, 'theme_solid', theme);
       const hairlineColor = isLightTheme ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.16)';
       const enFontStack = resolveEnglishFontStack(renderState);
@@ -4306,6 +4456,39 @@
         cssFallback: 'linear-gradient(135deg, #f7f5f0 0%, #ece8df 52%, #e3ded2 100%)',
         refAccent: '#0f172a',
         textColor: '#0f172a'
+      },
+      xmas_starlight_night: {
+        name: 'Starlight Night',
+        isLight: false,
+        baseLum: 0.012,
+        c1: [0.020, 0.035, 0.078], // #050914
+        c2: [0.047, 0.090, 0.200], // #0C1733
+        c3: [0.106, 0.141, 0.278], // #1B2447
+        cssFallback: 'linear-gradient(135deg, #050914 0%, #0c1733 54%, #1b2447 100%)',
+        refAccent: '#fcd34d',
+        textColor: '#f8fafc'
+      },
+      xmas_candle_glow: {
+        name: 'Candlelight Hearth',
+        isLight: false,
+        baseLum: 0.015,
+        c1: [0.086, 0.024, 0.035], // #160609
+        c2: [0.176, 0.051, 0.071], // #2D0D12
+        c3: [0.259, 0.114, 0.078], // #421D14
+        cssFallback: 'linear-gradient(135deg, #160609 0%, #2d0d12 52%, #421d14 100%)',
+        refAccent: '#fde68a',
+        textColor: '#fffaf5'
+      },
+      xmas_pine_aurora: {
+        name: 'Winter Pine',
+        isLight: false,
+        baseLum: 0.014,
+        c1: [0.016, 0.078, 0.059], // #04140F
+        c2: [0.035, 0.149, 0.110], // #09261C
+        c3: [0.071, 0.212, 0.165], // #12362A
+        cssFallback: 'linear-gradient(135deg, #04140f 0%, #09261c 52%, #12362a 100%)',
+        refAccent: '#f3d98b',
+        textColor: '#f4faf7'
       }
     };
 
@@ -4323,13 +4506,23 @@
         const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600'><g fill='${fill}' opacity='0.85'><path d='M130,150 Q190,115 265,135 L325,175 Q300,235 255,255 L215,245 Q170,210 130,150 Z'/><path d='M265,280 Q320,285 355,345 L330,455 Q290,485 275,440 L255,355 Z'/><path d='M485,120 Q560,105 635,125 L665,175 Q620,205 565,205 L505,180 Z'/><path d='M515,225 Q595,215 645,275 L625,405 Q580,455 545,410 L505,310 Z'/><path d='M655,120 Q810,95 965,145 L1005,225 Q935,285 835,275 L735,240 L665,185 Z'/><path d='M895,355 Q970,340 1025,385 L1010,450 Q945,465 895,425 Z'/><circle cx='770' cy='255' r='16'/></g><path d='M0,300 H1200 M600,0 V600' stroke='${fill}' stroke-opacity='0.18' stroke-width='1' stroke-dasharray='6 8'/></svg>`;
         return `background-image: url("data:image/svg+xml,${encodeURIComponent(svg)}"); background-size: 88% auto; background-position: center; background-repeat: no-repeat;`;
       }
+      if (textureKey === 'xmas_starfield') {
+        const starFill = isLightCanvas ? '#8a5a10' : '#fde68a';
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='320' height='240' viewBox='0 0 320 240'><g fill='${starFill}'><path d='M58 28l1.6 7.4L67 37l-7.4 1.6L58 46l-1.6-7.4L49 37l7.4-1.6z' opacity='0.75'/><path d='M242 52l1.2 5.8 5.8 1.2-5.8 1.2-1.2 5.8-1.2-5.8-5.8-1.2 5.8-1.2z' opacity='0.60'/><path d='M148 164l2 8 8 2-8 2-2 8-2-8-8-2 8-2z' opacity='0.50'/><path d='M276 186l1 4 4 1-4 1-1 4-1-4-4-1 4-1z' opacity='0.65'/><circle cx='22' cy='112' r='1.3' opacity='0.55'/><circle cx='116' cy='68' r='1.1' opacity='0.45'/><circle cx='192' cy='26' r='1.4' opacity='0.60'/><circle cx='298' cy='96' r='1.2' opacity='0.50'/><circle cx='78' cy='198' r='1.5' opacity='0.48'/><circle cx='210' cy='212' r='1.1' opacity='0.42'/><circle cx='164' cy='114' r='0.9' opacity='0.38'/></g></svg>`;
+        return `background-image: url("data:image/svg+xml,${encodeURIComponent(svg)}"); background-size: 320px 240px; background-repeat: repeat;`;
+      }
+      if (textureKey === 'xmas_snow_dust') {
+        const flakeFill = isLightCanvas ? '#143026' : '#f8fafc';
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'><g fill='${flakeFill}'><circle cx='28' cy='34' r='2.2' opacity='0.42'/><circle cx='114' cy='18' r='1.4' opacity='0.55'/><circle cx='198' cy='46' r='2.6' opacity='0.32'/><circle cx='242' cy='112' r='1.3' opacity='0.48'/><circle cx='66' cy='96' r='1.8' opacity='0.38'/><circle cx='158' cy='108' r='1.2' opacity='0.50'/><circle cx='22' cy='178' r='2.4' opacity='0.30'/><circle cx='98' cy='186' r='1.5' opacity='0.45'/><circle cx='182' cy='168' r='2.1' opacity='0.35'/><circle cx='228' cy='224' r='1.6' opacity='0.44'/><circle cx='52' cy='238' r='1.2' opacity='0.50'/><circle cx='138' cy='240' r='2.5' opacity='0.28'/></g></svg>`;
+        return `background-image: url("data:image/svg+xml,${encodeURIComponent(svg)}"); background-size: 260px 260px; background-repeat: repeat;`;
+      }
       return '';
     }
 
     function computeEffectiveContrastRatio(renderState) {
       const src = renderState.fsBackdropSource || 'shader';
       const preset = SANCTUARY_SHADER_PRESETS[renderState.fsShaderPreset] || SANCTUARY_SHADER_PRESETS.deep_navy_waves;
-      const isLight = (src === 'shader' && preset.isLight) || (src === 'solid' && renderState.theme === 'clean_light' && renderState.fsBackdrop !== 'pure_black');
+      const isLight = (src === 'shader' && preset.isLight) || (src === 'solid' && isLightThemeKey(renderState.theme) && renderState.fsBackdrop !== 'pure_black');
       const dimmer = Math.max(0, Math.min(85, parseInt(renderState.fsDimmer, 10) || 0)) / 100;
       let bgLum = isLight ? 0.88 : 0.015;
       if (src === 'shader') {
@@ -4628,7 +4821,7 @@
 
       // Contrast-Safe Effective Ink Palette (WCAG AAA ≥ 15:1 across Dark Shaders, Light Linen & Custom Media!)
       const isLightCanvas = (fsBackdropSource === 'shader' && shaderPreset.isLight)
-        || (fsBackdropSource === 'solid' && renderState.theme === 'clean_light' && fsBackdrop !== 'pure_black');
+        || (fsBackdropSource === 'solid' && isLightThemeKey(renderState.theme) && fsBackdrop !== 'pure_black');
       const lightClass = isLightCanvas ? 'fs-theme-light' : '';
       const effTheme = isLightCanvas
         ? {
@@ -4645,7 +4838,7 @@
                 badgeColor: shaderPreset.refAccent || theme.badgeColor,
                 subColor: '#cbd5e1'
               }
-            : (renderState.theme === 'clean_light' && (fsBackdrop === 'pure_black' || fsBackdropSource === 'media')
+            : (isLightThemeKey(renderState.theme) && (fsBackdrop === 'pure_black' || fsBackdropSource === 'media')
                 ? {
                     ...theme,
                     textColor: '#ffffff',
@@ -4794,6 +4987,9 @@
       const pillTextColor = isLightCanvas ? '#fde68a' : effTheme.badgeColor;
       const pillSubColor = isLightCanvas ? 'rgba(248, 250, 252, 0.84)' : effTheme.subColor;
       const pillBorder = isLightCanvas ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.24)';
+      const fsStarMotifInline = (renderState.seasonalMotif === 'bethlehem_star')
+        ? getSeasonalMotifSvg('bethlehem_star', Math.round(20 * eff + 4), effTheme.badgeColor)
+        : '';
 
       const userLh = Math.max(1.15, Math.min(1.80, parseFloat(renderState.typoLineHeight) || 1.44));
       const teLh = Math.max(1.38, userLh); // Telugu Zero-Clip Floor >= 1.38
@@ -4842,8 +5038,8 @@
               class="fs-stage-ref w-full flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"
               style="padding: ${hdrPadY}rem ${hdrPadX}rem; background: ${cardHeaderBg}; border-bottom: 1px solid ${hairlineColor}; border-top-left-radius: ${cardRadius}; border-top-right-radius: ${cardRadius};"
             >
-              <span style="color: ${effTheme.badgeColor}; font-size: ${(baseRefRem * 0.84 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont};">
-                ${escapeHtml(headerPrimaryText)}
+              <span style="color: ${effTheme.badgeColor}; font-size: ${(baseRefRem * 0.84 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+                ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
                 <span class="font-semibold tracking-[0.10em] opacity-85" style="color: ${effTheme.subColor}; font-size: ${(baseSubRefRem * 0.90 * eff).toFixed(3)}rem; line-height: 1.38; font-family: ${headerSecondaryFont};">
@@ -4867,8 +5063,8 @@
               class="fs-stage-ref fs-liquid-glass-pill inline-flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1"
               style="padding: ${pillPadY}rem ${pillPadX}rem; background: ${pillBg}; border: 1px solid ${pillBorder}; border-radius: 9999px;"
             >
-              <span class="relative z-10" style="color: ${pillTextColor}; font-size: ${(baseRefRem * 0.86 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont};">
-                ${escapeHtml(headerPrimaryText)}
+              <span class="relative z-10" style="color: ${pillTextColor}; font-size: ${(baseRefRem * 0.86 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+                ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
                 <span class="relative z-10 font-semibold tracking-[0.10em] opacity-90" style="color: ${pillSubColor}; font-size: ${(baseSubRefRem * 0.88 * eff).toFixed(3)}rem; line-height: 1.38; font-family: ${headerSecondaryFont};">
@@ -4909,8 +5105,8 @@
         const refHeaderMarkup = `
           <div class="fs-mask w-full">
             <div class="fs-stage-ref w-full flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <span style="color: ${effTheme.badgeColor}; font-size: ${refSize}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont};">
-                ${escapeHtml(headerPrimaryText)}
+              <span style="color: ${effTheme.badgeColor}; font-size: ${refSize}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+                ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
                 <span class="font-semibold tracking-[0.10em] opacity-80" style="color: ${effTheme.subColor}; font-size: ${subRefSize}rem; line-height: 1.38; font-family: ${headerSecondaryFont};">
@@ -4954,8 +5150,8 @@
         const refHeaderMarkup = `
           <div class="fs-mask w-full" style="${centeredMargin}">
             <div class="fs-stage-ref flex flex-wrap items-baseline justify-center gap-x-5 gap-y-1">
-              <span style="color: ${effTheme.badgeColor}; font-size: ${refSize}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont};">
-                ${escapeHtml(headerPrimaryText)}
+              <span style="color: ${effTheme.badgeColor}; font-size: ${refSize}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+                ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
                 <span class="font-semibold tracking-[0.10em] opacity-80" style="color: ${effTheme.subColor}; font-size: ${subRefSize}rem; line-height: 1.38; font-family: ${headerSecondaryFont};">
@@ -5192,7 +5388,7 @@
         : renderState;
       const shaderPreset = SANCTUARY_SHADER_PRESETS[effRenderState.fsShaderPreset] || SANCTUARY_SHADER_PRESETS.deep_navy_waves;
       const isLightCanvas = (fsBackdropSource === 'shader' && shaderPreset.isLight)
-        || (fsBackdropSource === 'solid' && effRenderState.theme === 'clean_light' && effRenderState.fsBackdrop !== 'pure_black');
+        || (fsBackdropSource === 'solid' && isLightThemeKey(effRenderState.theme) && effRenderState.fsBackdrop !== 'pure_black');
       const backdropStyle = fsBackdropSource === 'solid'
         ? getFullScreenBackdropStyle(effRenderState.theme, effRenderState.fsBackdrop || 'theme_solid', theme)
         : 'background: #070a12;';
@@ -5305,7 +5501,7 @@
         const eff = fsScale * previewMult;
         const panelW = Math.max(34, Math.min(58, parseInt(renderState.bibleSplitWidth, 10) || 44));
         const isLeftPanel = bLayout === 'split_left';
-        const isLightCanvas = renderState.theme === 'clean_light';
+        const isLightCanvas = isLightThemeKey(renderState.theme);
         const lightClass = isLightCanvas ? 'fs-theme-light' : '';
         const panelBg = getFullScreenBackdropStyle(renderState.theme, 'theme_solid', theme);
         const enFontStack = resolveEnglishFontStack(renderState);
@@ -5390,9 +5586,15 @@
         collisionWidthStyle = `max-width: calc(${100 - splitW - 6}% / ${isFullOverlay ? (baseScale * 1.12).toFixed(3) : (baseScale * 0.78).toFixed(3)});`;
       }
 
-      const ltLightClass = renderState.theme === 'clean_light' ? 'fs-theme-light' : '';
+      const ltLightClass = isLightThemeKey(renderState.theme) ? 'fs-theme-light' : '';
       const enFontStack = resolveEnglishFontStack(renderState);
-      const bookSvgIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`;
+      const seasonalMotifKey = renderState.seasonalMotif || 'none';
+      const bookSvgIcon = seasonalMotifKey === 'bethlehem_star'
+        ? getSeasonalMotifSvg('bethlehem_star', 18, 'currentColor')
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`;
+      const ltBannerStarSvg = seasonalMotifKey === 'bethlehem_star'
+        ? getSeasonalMotifSvg('bethlehem_star', 15, theme.badgeColor)
+        : '';
 
       // MODE 1: REFERENCE ONLY (Architectural Broadcast Badge — Zero Emoji, Zero Shimmer Slop)
       if (ltMode === 'ref_only') {
@@ -5451,9 +5653,9 @@
         enFontSize = '0.94rem';
       }
 
-      const ltDividerColor = renderState.theme === 'clean_light' ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.12)';
-      const ltHeaderBg = renderState.theme === 'clean_light' ? 'rgba(15, 23, 42, 0.04)' : 'rgba(0, 0, 0, 0.28)';
-      const ltDualEnColor = renderState.theme === 'clean_light' ? '#334155' : 'rgba(241, 245, 249, 0.90)';
+      const ltDividerColor = isLightThemeKey(renderState.theme) ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.12)';
+      const ltHeaderBg = isLightThemeKey(renderState.theme) ? 'rgba(15, 23, 42, 0.04)' : 'rgba(0, 0, 0, 0.28)';
+      const ltDualEnColor = isLightThemeKey(renderState.theme) ? '#334155' : 'rgba(241, 245, 249, 0.90)';
 
       return `
         ${mediaMarkup}
@@ -5466,6 +5668,7 @@
             <div class="flex items-center justify-between gap-3 px-4 py-2" style="background: ${ltHeaderBg}; border-bottom: 1px solid ${ltDividerColor};">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-1 h-5 rounded-full shrink-0" style="background: ${theme.accentBar};"></div>
+                ${ltBannerStarSvg}
                 <span class="lt-stage-book text-lg sm:text-xl font-extrabold tracking-tight py-0.5 leading-snug" style="color: ${theme.badgeColor};">
                   ${escapeHtml(ltMode === 'ref_en' ? englishParallel : mainCitation)}
                 </span>
@@ -5592,6 +5795,8 @@
         fsShaderSpeed: state.fsShaderSpeed,
         fsShaderScale: state.fsShaderScale,
         fsTexture: state.fsTexture,
+        seasonalMotif: state.seasonalMotif,
+        classicBackupPrefs: state.classicBackupPrefs,
         fsTextureOpacity: state.fsTextureOpacity,
         fsDimmer: state.fsDimmer,
         fsBgBlur: state.fsBgBlur,
@@ -7378,6 +7583,14 @@
         const isSelected = btn.getAttribute('data-theme') === state.theme;
         btn.classList.toggle('border-amber-500', isSelected);
         btn.classList.toggle('border-slate-800', !isSelected);
+      });
+      setChk('chkSeasonalMotif', state.seasonalMotif === 'bethlehem_star');
+      document.querySelectorAll('.seasonal-pack-btn').forEach(btn => {
+        const pkKey = btn.getAttribute('data-seasonal-pack');
+        const pk = SEASONAL_PACK_PRESETS[pkKey];
+        const isActive = pk ? (state.theme === pk.theme && state.seasonalMotif === pk.seasonalMotif) : (state.seasonalMotif !== 'bethlehem_star' && !String(state.theme || '').startsWith('xmas_'));
+        btn.classList.toggle('ring-1', isActive);
+        btn.classList.toggle('ring-amber-400', isActive);
       });
     }
 
@@ -9296,8 +9509,72 @@
           });
           btn.classList.remove('border-slate-800');
           btn.classList.add('border-amber-500');
+          if (typeof syncStyleControlsFromState === 'function') syncStyleControlsFromState();
           renderStagePreview();
           broadcastStateToOverlays();
+        });
+      });
+
+      // Seasonal Broadcast Pack Switcher (1-Click Christmas Pack + Classic Sunday Restore)
+      document.getElementById('chkSeasonalMotif')?.addEventListener('change', (e) => {
+        state.seasonalMotif = e.target.checked ? 'bethlehem_star' : 'none';
+        if (typeof syncStyleControlsFromState === 'function') syncStyleControlsFromState();
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+      document.querySelectorAll('.seasonal-pack-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const packKey = btn.getAttribute('data-seasonal-pack');
+          if (packKey === 'classic_sunday') {
+            const b = state.classicBackupPrefs || {
+              theme: 'royal_gold',
+              fsBackdropSource: 'shader',
+              fsShaderPreset: 'deep_navy_waves',
+              fsShaderMotion: 'silk_waves',
+              fsTexture: 'fine_grain',
+              fsTextureOpacity: 10,
+              fsDimmer: 24
+            };
+            state.theme = b.theme || 'royal_gold';
+            state.fsBackdropSource = b.fsBackdropSource || 'shader';
+            state.fsShaderPreset = b.fsShaderPreset || 'deep_navy_waves';
+            state.fsShaderMotion = b.fsShaderMotion || 'silk_waves';
+            state.fsTexture = b.fsTexture || 'fine_grain';
+            state.fsTextureOpacity = b.fsTextureOpacity !== undefined ? b.fsTextureOpacity : 10;
+            state.fsDimmer = b.fsDimmer !== undefined ? b.fsDimmer : 24;
+            state.seasonalMotif = 'none';
+            showToast('Classic Sunday pack restored');
+          } else {
+            const pk = SEASONAL_PACK_PRESETS[packKey];
+            if (!pk) return;
+            // Save non-seasonal preferences once before applying a Christmas pack
+            if (!String(state.theme || '').startsWith('xmas_')) {
+              state.classicBackupPrefs = {
+                theme: state.theme,
+                fsBackdropSource: state.fsBackdropSource,
+                fsShaderPreset: state.fsShaderPreset,
+                fsShaderMotion: state.fsShaderMotion,
+                fsTexture: state.fsTexture,
+                fsTextureOpacity: state.fsTextureOpacity,
+                fsDimmer: state.fsDimmer
+              };
+            }
+            state.theme = pk.theme;
+            state.fsBackdropSource = pk.fsBackdropSource;
+            state.fsShaderPreset = pk.fsShaderPreset;
+            state.fsShaderMotion = pk.fsShaderMotion;
+            state.fsTexture = pk.fsTexture;
+            state.fsTextureOpacity = pk.fsTextureOpacity;
+            state.fsDimmer = pk.fsDimmer;
+            state.seasonalMotif = pk.seasonalMotif;
+            showToast(`Christmas Pack: ${pk.label}`);
+          }
+          if (typeof syncStyleControlsFromState === 'function') syncStyleControlsFromState();
+          if (typeof syncLyricsLookControls === 'function') syncLyricsLookControls();
+          renderStagePreview();
+          broadcastStateToOverlays();
+          scheduleSavePreferences();
         });
       });
 
@@ -10546,6 +10823,7 @@
       state.fsShaderSpeed = payload.fsShaderSpeed !== undefined ? payload.fsShaderSpeed : state.fsShaderSpeed;
       state.fsShaderScale = payload.fsShaderScale !== undefined ? payload.fsShaderScale : state.fsShaderScale;
       state.fsTexture = payload.fsTexture || state.fsTexture || 'fine_grain';
+      state.seasonalMotif = payload.seasonalMotif || state.seasonalMotif || 'none';
       state.fsTextureOpacity = payload.fsTextureOpacity !== undefined ? payload.fsTextureOpacity : state.fsTextureOpacity;
       state.fsDimmer = payload.fsDimmer !== undefined ? payload.fsDimmer : state.fsDimmer;
       state.fsBgBlur = payload.fsBgBlur !== undefined ? payload.fsBgBlur : state.fsBgBlur;

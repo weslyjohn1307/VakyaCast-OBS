@@ -88,3 +88,12 @@ Every fresh session or agent designing or modifying frontend/UX in VakyaCast LT 
    - Never dump raw secular encyclopedic jargon (`clergyman`, `Anglican divine`, `vicar`, `curate`, `hymnographer`) onto a church screen. Always normalize into warm, congregation-understood language (`Missionary`, `Preacher`, `Evangelist`, `Bible Teacher`, `Hymn Writer`) or clean `Years Only (1703–1791)`.
 6. **Preview-First Safety & Mutual Exclusion:**
    - Passive clicks stage into Preview only; Bible and Media are top-level separated workspaces with strict On-Air mutual exclusion.
+
+---
+
+## 7. Seasonal Broadcast Packs (Christmas Pack Contract)
+1. **Reverent & Zero-Slop:** Seasonal themes (`xmas_bethlehem`, `xmas_evergreen`, `xmas_burgundy`, `xmas_snow_ivory`) MUST stay broadcast-grade — deep matte sanctuary canvases, antique/champagne gold accents, zero cartoons, zero flashing neon, zero emojis on air.
+2. **Global Unified Scope:** Every seasonal theme is registered in `THEME_CONFIGS` and `getFullScreenBackdropStyle`, automatically syncing Bible Lower-Thirds, Bible Full-Screen, Bible Scene Overlay, Worship Lyrics, and Sermon Media cards.
+3. **Zero-Asset Offline Motifs & Textures:** Seasonal textures (`xmas_starfield`, `xmas_snow_dust`) and the optional **8-point Star of Bethlehem** emblem (`seasonalMotif: 'bethlehem_star'`) MUST use pure inline SVG so OBS `file:///` works 100% offline with zero external assets. Motifs sit inside flex sibling containers and NEVER clip or overlap Telugu text.
+4. **Light Canvas Safety:** Use `isLightThemeKey(themeKey)` (`clean_light` | `xmas_snow_ivory`) everywhere rather than hardcoding `=== 'clean_light'` so light contrast guards and `.fs-theme-light` inversions stay consistent.
+5. **1-Click Classic Sunday Restore:** Switching into any Christmas pack snapshots non-seasonal preferences into `classicBackupPrefs` so operators can restore their regular Sunday setup in one click.
