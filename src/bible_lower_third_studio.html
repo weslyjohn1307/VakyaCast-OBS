@@ -4485,7 +4485,7 @@
         const effHairline = isLightTheme ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.16)';
 
         const titleBadgeGhost = (!isFullOverlay && !renderState.mediaIsLive && !isTitlePreview && isStagedGhost) ? `
-          <div class="absolute top-2 left-2 z-30 px-2 py-0.5 rounded-md bg-black/80 text-zinc-200 text-[9px] font-semibold uppercase tracking-wider border border-white/15">
+          <div class="absolute ${isBumper || isCard ? 'top-2 left-2' : '-top-6 left-0'} z-30 px-2 py-0.5 rounded-md bg-black/85 text-zinc-200 text-[9px] font-semibold uppercase tracking-wider border border-white/15 whitespace-nowrap">
             TITLE STAGED • OFF AIR
           </div>
         ` : '';
@@ -5910,7 +5910,7 @@
         const textCqi = ((lines.length > 3 ? 5.6 : 7.0) * scaleMult).toFixed(2) + 'cqi';
         return `
           ${stagedBadge}
-          <div class="fs-wrapper ${animClass} ${isLyrScLight ? 'fs-theme-light' : ''} ${visCls} absolute top-0 bottom-0 z-20 flex flex-col justify-center items-start text-left pointer-events-none" data-fs-root="1" style="width: ${splitW}%; ${edgeStyle} ${scBg} padding: 5% 6%; container-type: inline-size; font-family: ${activeFontStack};">
+          <div class="fs-wrapper ${animClass} ${isLyrScLight ? 'fs-theme-light' : ''} ${visCls} absolute top-0 bottom-0 z-20 flex flex-col justify-center items-start text-left pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="width: ${splitW}%; ${edgeStyle} ${scBg} padding: 5% 6%; container-type: inline-size; font-family: ${activeFontStack};">
             ${!isLyrScLight ? '<div class="fs-grain-layer"></div>' : ''}
             <div class="fs-inner-stage relative z-10 w-full flex flex-col gap-3" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.3s ease;">
               ${renderState.lyricsShowHeader && renderState.lyricsTitle ? `
@@ -5971,7 +5971,7 @@
 
       return `
         ${stagedBadge}
-        <div class="fs-wrapper ${animClass} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
+        <div class="fs-wrapper ${animClass} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
           ${backdropLayerMarkup}
           <div class="fs-inner-stage relative z-10 w-full flex flex-col ${alignCls}" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.32s ease; gap: ${(1.5 * lScale).toFixed(3)}rem;">
             ${renderState.lyricsShowHeader && renderState.lyricsTitle ? `
@@ -6219,9 +6219,11 @@
       const ltHeaderBg = isLightThemeKey(renderState.theme) ? 'rgba(15, 23, 42, 0.04)' : 'rgba(0, 0, 0, 0.28)';
       const ltDualEnColor = isLightThemeKey(renderState.theme) ? '#334155' : 'rgba(241, 245, 249, 0.90)';
 
+      const ltSafeMaxW = collisionWidthStyle || (effectiveScale > 1 ? `max-width: calc(90% / ${effectiveScale.toFixed(3)});` : '');
+
       return `
         ${mediaMarkup}
-        <div class="absolute ${posClass} z-30 transition-all duration-300 w-[90%] max-w-[980px]" style="${collisionWidthStyle} transform: ${renderState.position === 'bottom-center' ? `translateX(-50%) scale(${effectiveScale})` : `scale(${effectiveScale})`}; transform-origin: ${renderState.position.includes('right') ? 'bottom right' : renderState.position === 'bottom-center' ? 'bottom center' : 'bottom left'};">
+        <div class="absolute ${posClass} z-30 transition-all duration-300 w-[90%] max-w-[980px]" style="${ltSafeMaxW} transform: ${renderState.position === 'bottom-center' ? `translateX(-50%) scale(${effectiveScale})` : `scale(${effectiveScale})`}; transform-origin: ${renderState.position.includes('right') ? 'bottom right' : renderState.position === 'bottom-center' ? 'bottom center' : 'bottom left'};">
           <div
             class="lt-wrapper ${ltLightClass} ${animClass} ${ltPreviewVisClass} relative overflow-hidden rounded-lg backdrop-blur-md flex flex-col"
             style="background: ${theme.cardBg}; border: 1px solid ${theme.borderColor}; box-shadow: ${theme.shadow}; font-family: ${fontStack};"
@@ -7839,9 +7841,12 @@
       const isFullScreen = !isTitleActive && (lyricsActive
         ? ((renderSrc.lyricsMode || 'full_screen') === 'full_screen' || (renderSrc.lyricsMode || 'full_screen') === 'scene_overlay')
         : ((renderSrc.presentationMode || 'lower_third') === 'full_screen' || (renderSrc.presentationMode || 'lower_third') === 'scene_overlay'));
-      const existingFs = isFullScreen ? container.querySelector('.fs-wrapper[data-fs-root="1"]') : null;
+      // Strict persistent DOM guard: only reuse existingFs when BOTH active mode matches (prevents stale LYRICS badge leaking into Media/Bible!)
+      const existingFs = (isFullScreen && !isTitleActive) ? container.querySelector('.fs-wrapper[data-fs-root="1"]') : null;
+      const existingIsLyrics = Boolean(existingFs && existingFs.getAttribute('data-fs-mode') === 'lyrics');
+      const canReuseFs = Boolean(existingFs && (existingIsLyrics === lyricsActive));
 
-      if (isFullScreen && existingFs) {
+      if (isFullScreen && canReuseFs) {
         const wasVisible = existingFs.classList.contains('fs-visible');
         const tpl = document.createElement('template');
         tpl.innerHTML = html;
@@ -10669,11 +10674,13 @@
       }
 
       async function runSmartImageSearch(overrideQuery) {
+        clearTimeout(searchSuggestDebounce);
         const inputEl = document.getElementById('wikiImageSearchInput');
         const rawQ = (overrideQuery !== undefined ? overrideQuery : (inputEl?.value || '')).trim();
         if (!rawQ) return;
         if (inputEl && overrideQuery !== undefined) inputEl.value = rawQ;
-        document.getElementById('mediaSearchSuggestBox')?.classList.add('hidden');
+        const sugBox = document.getElementById('mediaSearchSuggestBox');
+        if (sugBox) { sugBox.classList.add('hidden'); sugBox.innerHTML = ''; }
 
         lastSearchDisplayLimit = 12;
         const src = state.mediaSearchSource || 'smart';
@@ -10902,19 +10909,22 @@
         }
         const pk = SEASONAL_PACK_PRESETS[packKey];
         if (!pk) return;
-        applyGlobalTheme(pk.theme, { forcePair: true, updateMotif: true, skipToast: true });
-        state.fsBackdropSource = pk.fsBackdropSource;
-        state.fsShaderPreset = pk.fsShaderPreset;
-        state.fsShaderMotion = pk.fsShaderMotion;
-        state.fsTexture = pk.fsTexture;
-        state.fsTextureOpacity = pk.fsTextureOpacity;
-        state.fsDimmer = pk.fsDimmer;
+        const shouldLinkBg = state.themeLinkShader !== false;
+        applyGlobalTheme(pk.theme, { forcePair: shouldLinkBg, updateMotif: true, skipToast: true });
+        if (shouldLinkBg) {
+          state.fsBackdropSource = pk.fsBackdropSource;
+          state.fsShaderPreset = pk.fsShaderPreset;
+          state.fsShaderMotion = pk.fsShaderMotion;
+          state.fsTexture = pk.fsTexture;
+          state.fsTextureOpacity = pk.fsTextureOpacity;
+          state.fsDimmer = pk.fsDimmer;
+        }
         state.seasonalMotif = pk.seasonalMotif;
         syncUiControlsFromState();
         if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
         renderAll();
         scheduleSavePreferences();
-        showToast(`Christmas Pack: ${pk.label}`);
+        showToast(shouldLinkBg ? `Christmas Pack: ${pk.label}` : `Theme Only (BG kept): ${pk.label}`);
       }
 
       // Wire Global Theme Popover in Top Header (accessible from Bible, Media, Lyrics & Message Title!)
