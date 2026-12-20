@@ -114,3 +114,11 @@ Every fresh session or agent designing or modifying frontend/UX in VakyaCast LT 
 2. **Mixed-Usage Flexibility (`themeLinkShader`):** Default ON auto-pairs matching WebGL shader + SVG texture; toggling **Link Shader / Link BG** OFF allows mixing any Lower-Third theme independently with any Full-Screen shader.
 3. **Cache-Key Discipline:** `data-bg-key` and `data-fs-content-key` MUST always include `renderState.theme` and `renderState.seasonalMotif` so persistent DOM guards repaint immediately on theme switches.
 4. **Smart Typo-Tolerant Multi-Engine Image Search:** Combines Wikipedia fuzzy search (`srinfo=suggestion`), OpenSearch type-ahead, Wikimedia Commons, and Openverse in parallel with order-independent Levenshtein church/Bible typo rescue, orientation/source badges, 12-result grid + Load More, and preview-first selection (never silently clobbers active slide title).
+
+---
+
+## 10. Offline-First Vendor Bundles, Unified Bridge & Workspace-Scoped Hotkeys
+1. **Zero-Internet Core UI (`vendor/`):** Tailwind CSS (`3.4.17`) and GSAP (`3.12.5`) are bundled locally under `vendor/` and mirrored to `C:\OBS-VakyaCast\vendor\` by `Setup-VakyaCast-OBS.bat`.
+2. **Unified Bridge Resolver (`getBridgeBaseUrl` / `fetchBridgeWithFallback`):** All HTTP calls prefer same-origin `:8765` → `http://127.0.0.1:8765` → `http://localhost:8765` with exponential backoff (`250ms → 1500ms → 4000ms`). Never hardcode `http://localhost:8765`.
+3. **Workspace-Scoped Hotkeys:** `Space`, `Enter`, `Arrows`, `C`, `H`, `G`, `Alt+F`, and `Alt+Z` strictly obey `document.body.dataset.workspace`; `Escape` executes at most one OBS `Center Stage` return switch.
+4. **OBS WebSocket 5.x Diagnostics:** Close code `4009` surfaces `OBS WS: Auth Required` immediately instead of silently looping.

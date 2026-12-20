@@ -36,6 +36,11 @@ if exist "%SRC_DIR%\songs" (
   if not exist "%TARGET_DIR%\songs" mkdir "%TARGET_DIR%\songs"
   xcopy /E /I /Y /Q "%SRC_DIR%\songs" "%TARGET_DIR%\songs" >nul
 )
+if exist "%SRC_DIR%\vendor" (
+  echo [*] Synchronizing offline UI bundles [Tailwind + GSAP] ...
+  if not exist "%TARGET_DIR%\vendor" mkdir "%TARGET_DIR%\vendor"
+  xcopy /E /I /Y /Q "%SRC_DIR%\vendor" "%TARGET_DIR%\vendor" >nul
+)
 
 echo [*] Checking and configuring OBS Studio integration ...
 if exist "%TARGET_DIR%\Configure-OBS-Integration.ps1" (

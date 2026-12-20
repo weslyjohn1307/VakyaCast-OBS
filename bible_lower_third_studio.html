@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VakyaCast — Bible Reference Lower-Third Studio & OBS Control Deck</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <!-- Offline-First Vendor Bundles (100% Zero-Internet Sunday Service Reliability) -->
+  <script src="vendor/tailwind-3.4.17.js"></script>
+  <script src="vendor/gsap-3.12.5.min.js"></script>
   <!-- Zero-CORS 100% Local Offline 66-Book Telugu OV (BSI) + English KJV Bundles (Works natively on OBS file:///) -->
   <script defer src="bibles/telugu_ov_bundle.js" onerror="void 0"></script>
   <script defer src="bibles/english_kjv_bundle.js" onerror="void 0"></script>
@@ -420,7 +421,7 @@
 
     /* Multi-Stage Staggered Sub-Elements */
     .lt-stage-bar { transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease; }
-    .lt-stage-book { transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.07s, opacity 0.45s ease 0.07s, filter 0.5s ease 0.07s; will-change: transform, opacity, filter; }
+    .lt-stage-book { transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.07s, opacity 0.45s ease 0.07s; padding-top: 0.14em; padding-bottom: 0.14em; }
     .lt-stage-badge { transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s, opacity 0.45s ease 0.15s, filter 0.45s ease 0.15s; will-change: transform, opacity; }
     .lt-stage-sub { transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s, opacity 0.45s ease 0.22s; }
     .lt-stage-verse { transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.18s, opacity 0.48s ease 0.18s, filter 0.45s ease 0.18s; }
@@ -3145,6 +3146,7 @@
       titlePosition: 'bottom-left',     // 'bottom-left' | 'bottom-center' | 'top-left'
       titleScalePercent: 100,           // 80..125
       titlePhase: 'idle',               // 'idle' | 'opening' | 'holding' | 'closing' (runtime only, never auto-live on boot)
+      _mtPreviewActive: false,          // Runtime flag for off-air Studio Monitor rehearsal
       titlePlayNonce: 0,                // Increments on each Play/Replay trigger for synced OBS playback
       // Worship Lyrics Workspace State (Strictly Separated from Bible & Media — Zero Clash!)
       lyricsIsLive: false,
@@ -3395,6 +3397,31 @@
       }
     }
 
+    // Unified Cross-Origin Bridge Resolver (prefers same-origin :8765 -> 127.0.0.1 -> localhost, zero IPv6 stall!)
+    let _resolvedBridgeBase = '';
+    function getBridgeCandidates() {
+      if (window.location.port === '8765') return [window.location.origin];
+      if (_resolvedBridgeBase) return [_resolvedBridgeBase, _resolvedBridgeBase.includes('127.0.0.1') ? 'http://localhost:8765' : 'http://127.0.0.1:8765'];
+      return ['http://127.0.0.1:8765', 'http://localhost:8765'];
+    }
+    function getBridgeBaseUrl() {
+      if (window.location.port === '8765') return window.location.origin;
+      return _resolvedBridgeBase || 'http://127.0.0.1:8765';
+    }
+    async function fetchBridgeWithFallback(path, opts = {}) {
+      const candidates = getBridgeCandidates();
+      for (const base of candidates) {
+        try {
+          const res = await fetch(base + path, opts);
+          if (res && res.ok) {
+            _resolvedBridgeBase = base;
+            return { res, base };
+          }
+        } catch (err) {}
+      }
+      return null;
+    }
+
     function scheduleSavePreferences() {
       const params = new URLSearchParams(window.location.search);
       if ((params.get('mode') || '').toLowerCase() === 'overlay') return;
@@ -3402,22 +3429,19 @@
       prefsSaveTimerId = setTimeout(async () => {
         const prefs = extractPersistablePrefs();
         safeSetStorage(STORAGE_KEY_PREFS, prefs);
-        // Mirror preferences across OBS Dock (file://) ↔ Chrome Bridge (localhost:8765)
-        try {
-          const prefsUrl = window.location.port === '8765' ? (window.location.origin + '/prefs') : 'http://localhost:8765/prefs';
-          fetch(prefsUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(prefs),
-            mode: 'cors'
-          }).catch(() => {});
-        } catch (e) {}
+        // Mirror preferences across OBS Dock (file://) ↔ Chrome Bridge (127.0.0.1:8765)
+        fetchBridgeWithFallback('/prefs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(prefs),
+          mode: 'cors'
+        }).catch(() => {});
         const db = await openBibleIndexedDB();
         if (db && db.objectStoreNames.contains('settings')) {
           try {
             const tx = db.transaction('settings', 'readwrite');
             tx.objectStore('settings').put({ key: 'user_prefs_v2', data: prefs });
-          } catch (e) {}
+          } catch (e) { console.warn('[VakyaCast] IDB prefs save failed:', e); }
         }
       }, 140);
     }
@@ -3613,14 +3637,21 @@
         } catch (err) {}
       };
 
-      obsWs.onclose = () => {
+      obsWs.onclose = (ev) => {
         obsWsConnected = false;
+        if (ev && ev.code === 4009) {
+          // OBS WebSocket 5.x Authentication Failed — alert operator instead of silently retrying forever!
+          updateObsWsUiPill('OBS WS: Auth Required', 'bg-amber-500/20 text-amber-300 border-amber-500/50');
+          console.warn('[VakyaCast] OBS WebSocket authentication failed (4009). Check password.');
+          return;
+        }
         updateObsWsUiPill('○ OBS WS: Standby', 'bg-slate-900 text-slate-500 border-slate-800');
         obsWsReconnectTimer = setTimeout(initObsWebSocket, 5000);
       };
 
-      obsWs.onerror = () => {
+      obsWs.onerror = (err) => {
         obsWsConnected = false;
+        console.warn('[VakyaCast] OBS WebSocket connection error:', err);
       };
     }
 
@@ -3694,7 +3725,7 @@
 
         if (!cachedTe) {
           try {
-            const teBridge = 'http://localhost:8765/bibles/telugu_ov/' + encodeURIComponent(teFileName) + '.json';
+            const teBridge = getBridgeBaseUrl() + '/bibles/telugu_ov/' + encodeURIComponent(teFileName) + '.json';
             const teRemote = 'https://raw.githubusercontent.com/aruljohn/Bible-telugu/main/' + encodeURIComponent(teFileName) + '.json';
             let resTe = await fetch(teBridge).catch(() => null);
             if (!resTe || !resTe.ok) resTe = await fetch(teRemote).catch(() => null);
@@ -3703,12 +3734,12 @@
               const parsedTe = normalizeAruljohnJson(dataTe);
               if (parsedTe) await saveBookToIndexedDB('te', bookId, parsedTe);
             }
-          } catch (err) {}
+          } catch (err) { console.warn('[VakyaCast] Telugu book load error:', bookId, err); }
         }
 
         if (!cachedEn) {
           try {
-            const enBridge = 'http://localhost:8765/bibles/english_kjv/' + encodeURIComponent(enFileName) + '.json';
+            const enBridge = getBridgeBaseUrl() + '/bibles/english_kjv/' + encodeURIComponent(enFileName) + '.json';
             const enRemote = 'https://raw.githubusercontent.com/aruljohn/Bible-kjv/master/' + encodeURIComponent(enFileName) + '.json';
             let resEn = await fetch(enBridge).catch(() => null);
             if (!resEn || !resEn.ok) resEn = await fetch(enRemote).catch(() => null);
@@ -3717,7 +3748,7 @@
               const parsedEn = normalizeAruljohnJson(dataEn);
               if (parsedEn) await saveBookToIndexedDB('en', bookId, parsedEn);
             }
-          } catch (err) {}
+          } catch (err) { console.warn('[VakyaCast] English book load error:', bookId, err); }
         }
         updateBibleDbStatusBadge();
       })();
@@ -4378,7 +4409,7 @@
     function buildSermonMediaOverlayMarkup(renderState, isFullOverlay = false) {
       const theme = THEME_CONFIGS[renderState.theme] || THEME_CONFIGS.royal_gold;
       const fontStack = resolveBroadcastFontStack(renderState);
-      const isStagedGhost = !isFullOverlay && !renderState.mediaIsLive && Boolean(renderState.mediaStagedPreview) && activeRightTabName === 'media';
+      const isStagedGhost = !isFullOverlay && !renderState.mediaIsLive && Boolean(renderState.mediaStagedPreview) && document.body.dataset.workspace === 'media';
       const visClass = (renderState.mediaIsLive || isStagedGhost) ? 'media-visible' : 'media-hidden';
       const layout = renderState.mediaLayout || 'split_right_full';
       const fitMode = renderState.mediaFitMode || 'cover';
@@ -4467,12 +4498,11 @@
           const bgStyle = fsSrc === 'solid'
             ? getFullScreenBackdropStyle(renderState.theme, renderState.fsBackdrop || 'theme_solid', theme)
             : `background: ${shPreset.cssFallback};`;
-          const texCss = getSanctuaryTextureCss(renderState.fsTexture || 'fine_grain', isBumperLight);
-          const texOp = Math.max(0, Math.min(25, parseInt(renderState.fsTextureOpacity, 10) || 10)) / 100;
           const bText = isBumperLight ? '#0f172a' : (shPreset.textColor || '#f8fafc');
           const bAccent = isBumperLight ? '#8a5a10' : (shPreset.refAccent || theme.badgeColor);
           const bSub = isBumperLight ? '#334155' : 'rgba(241, 245, 249, 0.88)';
           const bHair = isBumperLight ? 'rgba(15, 23, 42, 0.18)' : 'rgba(255, 255, 255, 0.20)';
+          const bumperBackdropHtml = buildSanctuaryBackdropLayerMarkup(renderState, isBumperLight);
 
           return `
             <div
@@ -4483,7 +4513,7 @@
               data-mt-phase="${escapeHtml(titlePhase)}"
               style="${bgStyle} container-type: inline-size; padding: 5% 6%; font-family: ${fontStack};"
             >
-              ${fsSrc === 'shader' ? `<div class="fs-backdrop-layer" data-bg-key="mt|${escapeHtml(renderState.fsShaderPreset)}|${escapeHtml(renderState.fsTexture)}"><canvas class="fs-shader-canvas"></canvas>${texCss ? `<div class="fs-texture-overlay" style="${texCss} opacity:${texOp.toFixed(2)};"></div>` : ''}</div>` : (texCss ? `<div class="fs-texture-overlay" style="${texCss} opacity:${texOp.toFixed(2)};"></div>` : '<div class="fs-grain-layer"></div>')}
+              ${bumperBackdropHtml}
               ${titleBadgeGhost}
               <div class="relative z-10 w-full max-w-[88%] flex flex-col items-center text-center" style="transform: scale(${titleScale}); gap: 1.4cqi;">
                 ${(seriesTxt || activeStar) ? `
@@ -5815,13 +5845,21 @@
           </div>
         ` : '';
 
+        const isLyrLight = isLightThemeKey(renderState.theme);
+        const lyrTextCol = isLyrLight ? '#0f172a' : (theme.textColor || '#f8fafc');
+        const lyrBorderCol = isLyrLight ? 'rgba(15, 23, 42, 0.18)' : (theme.borderColor || 'rgba(255,255,255,0.18)');
+        const lyrBandGrad = isLyrLight
+          ? 'linear-gradient(to top, rgba(250, 247, 242, 0.96) 0%, rgba(242, 238, 229, 0.84) 58%, rgba(242, 238, 229, 0) 100%)'
+          : 'linear-gradient(to top, rgba(4, 6, 12, 0.94) 0%, rgba(4, 6, 12, 0.74) 56%, rgba(4, 6, 12, 0) 100%)';
+        const lyrShadow = isLyrLight ? 'none' : '0 3px 18px rgba(0, 0, 0, 0.90)';
+
         if (ltStyle === 'frosted_bar') {
           return `
             ${stagedBadge}
-            <div class="lt-wrapper ${visCls} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="padding: 0 ${safeMarginX}% 3.2% ${safeMarginX}%; container-type: inline-size; font-family: ${activeFontStack};">
-              <div class="fs-anchored-bar w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: rgba(8, 11, 18, 0.78); border: 1px solid rgba(255,255,255,0.18); border-radius: 1.1cqi; padding: 1.4cqi 3.0cqi;">
+            <div class="lt-wrapper ${visCls} ${isLyrLight ? 'fs-theme-light' : ''} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="padding: 0 ${safeMarginX}% 3.2% ${safeMarginX}%; container-type: inline-size; font-family: ${activeFontStack};">
+              <div class="fs-anchored-bar w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${theme.cardBg}; border: 1px solid ${lyrBorderCol}; box-shadow: ${theme.shadow}; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 1.1cqi; padding: 1.4cqi 3.0cqi;">
                 ${headerHtml}
-                <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: #f8fafc; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack};">
+                <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${lyrTextCol}; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack};">
                   ${linesHtml}
                 </div>
               </div>
@@ -5832,10 +5870,10 @@
         if (ltStyle === 'solid_strip') {
           return `
             ${stagedBadge}
-            <div class="lt-wrapper ${visCls} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="container-type: inline-size; font-family: ${activeFontStack};">
-              <div class="w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: rgba(7, 9, 15, 0.92); border-top: 2px solid ${theme.badgeColor}; padding: 1.6cqi ${safeMarginX}% 2.1cqi ${safeMarginX}%;">
+            <div class="lt-wrapper ${visCls} ${isLyrLight ? 'fs-theme-light' : ''} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="container-type: inline-size; font-family: ${activeFontStack};">
+              <div class="w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${theme.cardBg}; border-top: 2px solid ${theme.badgeColor}; box-shadow: ${theme.shadow}; padding: 1.6cqi ${safeMarginX}% 2.1cqi ${safeMarginX}%;">
                 ${headerHtml}
-                <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: #f8fafc; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack};">
+                <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${lyrTextCol}; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack};">
                   ${linesHtml}
                 </div>
               </div>
@@ -5843,13 +5881,13 @@
           `;
         }
 
-        // Default: Cinema Gradient Band (Full-width bottom vignette scrim, zero hard box edges!)
+        // Default: Cinema Gradient Band (Theme-aware accent + high-contrast WCAG scrim)
         return `
           ${stagedBadge}
-          <div class="lt-wrapper ${visCls} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="container-type: inline-size; font-family: ${activeFontStack};">
-            <div class="w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: linear-gradient(to top, rgba(4, 6, 12, 0.94) 0%, rgba(4, 6, 12, 0.74) 56%, rgba(4, 6, 12, 0) 100%); padding: 5.5cqi ${safeMarginX}% 2.6cqi ${safeMarginX}%;">
+          <div class="lt-wrapper ${visCls} ${isLyrLight ? 'fs-theme-light' : ''} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="container-type: inline-size; font-family: ${activeFontStack};">
+            <div class="w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${lyrBandGrad}; border-bottom: 2px solid ${theme.badgeColor}44; padding: 5.5cqi ${safeMarginX}% 2.6cqi ${safeMarginX}%;">
               ${headerHtml}
-              <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: #f8fafc; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack}; text-shadow: 0 3px 18px rgba(0, 0, 0, 0.90);">
+              <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${lyrTextCol}; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack}; text-shadow: ${lyrShadow};">
                 ${linesHtml}
               </div>
             </div>
@@ -5857,32 +5895,35 @@
         `;
       }
 
-      // 2. SCENE OVERLAY MODE (OBS Auto-Switch: Center Stage ↔ Book Overlay Right/Left Split)
+      // 2. SCENE OVERLAY MODE (OBS Auto-Switch: Center Stage ↔ Book Overlay Right/Left Split — Theme Cohesive!)
       if (lMode === 'scene_overlay' && (renderState.bibleOverlayLayout || 'split_right') !== 'transparent_full') {
         const splitW = Math.max(34, Math.min(58, parseInt(renderState.bibleSplitWidth, 10) || 44));
         const isLeft = (renderState.bibleOverlayLayout || 'split_right') === 'split_left';
+        const isLyrScLight = isLightThemeKey(renderState.theme);
+        const scHair = isLyrScLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.14)';
+        const scBg = getFullScreenBackdropStyle(renderState.theme, 'theme_solid', theme);
         const edgeStyle = isLeft
-          ? `left: 0; border-right: 1px solid rgba(255,255,255,0.12); box-shadow: 24px 0 56px rgba(0,0,0,0.72);`
-          : `right: 0; border-left: 1px solid rgba(255,255,255,0.12); box-shadow: -24px 0 56px rgba(0,0,0,0.72);`;
+          ? `left: 0; border-right: 1px solid ${scHair}; box-shadow: 24px 0 56px rgba(0,0,0,0.72);`
+          : `right: 0; border-left: 1px solid ${scHair}; box-shadow: -24px 0 56px rgba(0,0,0,0.72);`;
         const visCls = shouldShow ? 'fs-visible' : 'fs-hidden';
         const linesHtml = lines.map(ln => `<div style="line-height: 1.48; padding: 0.12em 0; text-wrap: balance; overflow-wrap: break-word;">${escapeHtml(ln)}</div>`).join('');
         const textCqi = ((lines.length > 3 ? 5.6 : 7.0) * scaleMult).toFixed(2) + 'cqi';
         return `
           ${stagedBadge}
-          <div class="fs-wrapper ${animClass} ${visCls} absolute top-0 bottom-0 z-20 flex flex-col justify-center items-start text-left pointer-events-none" data-fs-root="1" style="width: ${splitW}%; ${edgeStyle} background: #0b0d14; padding: 5% 6%; container-type: inline-size; font-family: ${activeFontStack};">
-            <div class="fs-grain-layer"></div>
+          <div class="fs-wrapper ${animClass} ${isLyrScLight ? 'fs-theme-light' : ''} ${visCls} absolute top-0 bottom-0 z-20 flex flex-col justify-center items-start text-left pointer-events-none" data-fs-root="1" style="width: ${splitW}%; ${edgeStyle} ${scBg} padding: 5% 6%; container-type: inline-size; font-family: ${activeFontStack};">
+            ${!isLyrScLight ? '<div class="fs-grain-layer"></div>' : ''}
             <div class="fs-inner-stage relative z-10 w-full flex flex-col gap-3" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.3s ease;">
               ${renderState.lyricsShowHeader && renderState.lyricsTitle ? `
-                <div style="color: ${theme.badgeColor}; font-size: 3.4cqi; font-weight: 800; line-height: 1.38;">
-                  ${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} • ` : ''}${escapeHtml(renderState.lyricsTitle)}
+                <div style="color: ${theme.badgeColor}; font-size: 3.4cqi; font-weight: 800; line-height: 1.38; display: inline-flex; align-items: center; gap: 0.32em;">
+                  ${lyrStarInline}${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} • ` : ''}${escapeHtml(renderState.lyricsTitle)}
                 </div>
-                <div style="width: 100%; height: 1px; background: rgba(255,255,255,0.14);"></div>
+                <div style="width: 100%; height: 1px; background: ${scHair};"></div>
               ` : ''}
-              <div class="fs-stage-verse w-full" style="color: #f8fafc; font-size: ${textCqi}; font-weight: 700; letter-spacing: ${isTeluguSong ? '0' : '-0.01em'};">
+              <div class="fs-stage-verse w-full" style="color: ${isLyrScLight ? '#0f172a' : (theme.textColor || '#f8fafc')}; font-size: ${textCqi}; font-weight: 700; letter-spacing: ${isTeluguSong ? '0' : '-0.01em'};">
                 ${linesHtml}
               </div>
               ${renderState.lyricsShowNextCue && nextCueRaw ? `
-                <div style="color: rgba(203,213,225,0.55); font-size: 3.0cqi; font-weight: 500; margin-top: 2cqi; line-height: 1.4;">
+                <div style="color: ${isLyrScLight ? 'rgba(15,23,42,0.55)' : 'rgba(203,213,225,0.55)'}; font-size: 3.0cqi; font-weight: 500; margin-top: 2cqi; line-height: 1.4;">
                   Next: ${escapeHtml(nextCueRaw)}
                 </div>
               ` : ''}
@@ -6417,21 +6458,18 @@
         } catch (e) {}
       }
 
-      // Cross-Browser Bridge Sync when running on local HTTP Bridge port 8765 or localhost
-      const syncEndpoint = window.location.port === '8765' ? (window.location.origin + '/sync') : 'http://localhost:8765/sync';
-      try {
-        fetch(syncEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          mode: 'cors'
-        }).then(res => {
-          if (res && res.ok) {
-            const badge = document.getElementById('syncChannelBadge');
-            if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
-          }
-        }).catch(() => {});
-      } catch (e) {}
+      // Cross-Browser Bridge Sync via unified 127.0.0.1 / localhost resolver
+      fetchBridgeWithFallback('/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        mode: 'cors'
+      }).then(hit => {
+        if (hit && hit.res && hit.res.ok) {
+          const badge = document.getElementById('syncChannelBadge');
+          if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
+        }
+      }).catch(() => {});
     }
 
     // ============================================================================
@@ -7893,6 +7931,7 @@
           }
           if (existingMt.getAttribute('data-mt-format') === 'full_bumper') {
             syncSanctuaryShaderCanvas(existingMt, renderSrc);
+            syncSanctuaryVideoPlayback(existingMt);
           }
           return;
         }
@@ -7903,6 +7942,7 @@
       if (mtRoot) {
         if (mtRoot.getAttribute('data-mt-format') === 'full_bumper') {
           syncSanctuaryShaderCanvas(mtRoot, renderSrc);
+          syncSanctuaryVideoPlayback(mtRoot);
         }
         const curPhase = renderSrc.titlePhase || 'idle';
         const curNonce = renderSrc.titlePlayNonce || 0;
@@ -8521,10 +8561,15 @@
         }
         state.isLive = savedOverlayState ? Boolean(savedOverlayState.isLive) : false;
         state.mediaIsLive = savedOverlayState ? Boolean(savedOverlayState.mediaIsLive) : false;
+        state.lyricsIsLive = savedOverlayState ? Boolean(savedOverlayState.lyricsIsLive) : false;
+        if (!state.mediaIsLive) state.titlePhase = 'idle';
         enableFullscreenOverlayMode(false);
       } else {
         state.isLive = false;
         state.mediaIsLive = false;
+        state.lyricsIsLive = false;
+        state.titlePhase = 'idle';
+        state._mtPreviewActive = false;
         if (mode === 'dock') {
           document.body.classList.add('dock-compact-mode');
         }
@@ -8566,33 +8611,35 @@
         }
       });
 
-      // Zero-flash OBS Scene Transition fix: when opened in ?mode=overlay, start hidden until explicitly live
-      if (mode === 'overlay') {
-        const savedOverlayState = safeGetStorage(STORAGE_KEY_STATE);
-        state.isLive = savedOverlayState ? Boolean(savedOverlayState.isLive) : false;
-      }
-
-      // Poll local Cross-Browser Bridge (Port 8765) for overlay & bridge sync
+      // Poll local Cross-Browser Bridge (Port 8765) with smart exponential backoff (zero CEF error spam when Bridge is off!)
       let lastBridgeTimestamp = 0;
-      const pollBridgeUrl = window.location.port === '8765' ? (window.location.origin + '/state') : 'http://localhost:8765/state';
-      if (window.location.port === '8765' || mode === 'overlay') {
-        setInterval(() => {
-          try {
-            fetch(pollBridgeUrl, { method: 'GET', mode: 'cors', cache: 'no-store' })
-              .then(r => r.ok ? r.json() : null)
-              .then(data => {
-                if (data && data.timestamp && data.timestamp > lastBridgeTimestamp) {
-                  lastBridgeTimestamp = data.timestamp;
-                  const badge = document.getElementById('syncChannelBadge');
-                  if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
-                  if (mode === 'overlay') {
-                    applySyncedPayload(data);
-                  }
+      let bridgePollDelayMs = 250;
+      let bridgePollTimer = null;
+      const scheduleBridgePoll = () => {
+        if (bridgePollTimer) clearTimeout(bridgePollTimer);
+        bridgePollTimer = setTimeout(async () => {
+          const hit = await fetchBridgeWithFallback('/state', { method: 'GET', mode: 'cors', cache: 'no-store' });
+          if (hit && hit.res) {
+            bridgePollDelayMs = 250;
+            try {
+              const data = await hit.res.json();
+              if (data && data.timestamp && data.timestamp > lastBridgeTimestamp) {
+                lastBridgeTimestamp = data.timestamp;
+                const badge = document.getElementById('syncChannelBadge');
+                if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
+                if (mode === 'overlay') {
+                  applySyncedPayload(data);
                 }
-              })
-              .catch(() => {});
-          } catch (e) {}
-        }, 250);
+              }
+            } catch (e) {}
+          } else {
+            bridgePollDelayMs = bridgePollDelayMs < 1500 ? 1500 : 4000;
+          }
+          scheduleBridgePoll();
+        }, bridgePollDelayMs);
+      };
+      if (window.location.port === '8765' || mode === 'overlay') {
+        scheduleBridgePoll();
       }
 
       // Quick Command Omnibox (Unobstructed — updates Selected Reference Preview directly)
@@ -8696,6 +8743,7 @@
       document.addEventListener('keydown', (e) => {
         const tag = (document.activeElement && document.activeElement.tagName) || '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (document.body.dataset.workspace !== 'bible') return;
         if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'h' || e.key === 'H')) {
           e.preventDefault();
           toggleWorkbenchDrawer();
@@ -8704,22 +8752,20 @@
 
       // Load persisted 40-item History from localStorage on boot
       loadPersistedHistory();
-      // Pull shared preferences from local HTTP Bridge if newer (keeps OBS Dock & Chrome 100% synced!)
-      try {
-        const prefsUrl = window.location.port === '8765' ? (window.location.origin + '/prefs') : 'http://localhost:8765/prefs';
-        fetch(prefsUrl, { mode: 'cors', cache: 'no-store' })
-          .then(r => (r && r.ok ? r.json() : null))
-          .then(remotePrefs => {
-            if (!remotePrefs || !remotePrefs.savedAt) return;
-            const localPrefs = safeGetStorage(STORAGE_KEY_PREFS, null);
-            if (!localPrefs || !localPrefs.savedAt || remotePrefs.savedAt > localPrefs.savedAt) {
-              applyPrefsObjectToState(remotePrefs);
-              safeSetStorage(STORAGE_KEY_PREFS, remotePrefs);
-              syncUiControlsFromState();
-              renderAll();
-            }
-          }).catch(() => {});
-      } catch (e) {}
+      // Pull shared preferences from local HTTP Bridge if newer (127.0.0.1 ↔ localhost fallback)
+      fetchBridgeWithFallback('/prefs', { mode: 'cors', cache: 'no-store' })
+        .then(hit => (hit && hit.res ? hit.res.json() : null))
+        .then(remotePrefs => {
+          if (!remotePrefs || !remotePrefs.savedAt) return;
+          const localPrefs = safeGetStorage(STORAGE_KEY_PREFS, null);
+          if (!localPrefs || !localPrefs.savedAt || remotePrefs.savedAt > localPrefs.savedAt) {
+            applyPrefsObjectToState(remotePrefs);
+            safeSetStorage(STORAGE_KEY_PREFS, remotePrefs);
+            syncUiControlsFromState();
+            if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
+            renderAll();
+          }
+        }).catch(() => {});
 
       // 4-Step Navigator Tab Buttons & Live Chapter Feed Controls
       document.querySelectorAll('.nav-step-btn').forEach(btn => {
@@ -8865,6 +8911,7 @@
       // Same-book fast jump (G → Chapter) & Quick-Back History (Alt+Z)
       document.addEventListener('keydown', (e) => {
         const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (document.body.dataset.workspace !== 'bible') return;
         if (e.altKey && (e.key === 'z' || e.key === 'Z')) {
           e.preventDefault();
           if (state.history.length > 1) {
@@ -9050,15 +9097,21 @@
       document.getElementById('btnDownloadBridgeBat').addEventListener('click', () => {
         const bridgeBatLines = [
           '@echo off',
-          'title VakyaCast Cross-Browser Bridge (Chrome/Edge to OBS)',
+          'title VakyaCast Cross-Browser HTTP Sync Bridge (Port 8765)',
           'echo ====================================================================',
           'echo   VakyaCast Cross-Browser Bridge (Port 8765)',
-          'echo   Operate in Chrome/Edge/Firefox -> Live Update in OBS Browser Source',
+          'echo   Operate in Chrome/Edge/Firefox -^> Live Update in OBS Browser Source',
           'echo ====================================================================',
           'echo.',
-          'echo Starting built-in Windows HTTP Sync Bridge on http://localhost:8765 ...',
-          'start "" "http://localhost:8765/bible_lower_third_studio.html"',
-          'powershell -NoProfile -ExecutionPolicy Bypass -Command "$l = New-Object System.Net.HttpListener; $l.Prefixes.Add(\'http://localhost:8765/\'); $l.Prefixes.Add(\'http://127.0.0.1:8765/\'); $l.Start(); $state = \'{\"isLive\":false}\'; Write-Host \'[READY] Control URL: http://localhost:8765/bible_lower_third_studio.html\' -ForegroundColor Green; Write-Host \'[READY] OBS Browser Source URL: http://localhost:8765/bible_lower_third_studio.html?mode=overlay\' -ForegroundColor Cyan; while ($l.IsListening) { $ctx = $l.GetContext(); $req = $ctx.Request; $res = $ctx.Response; $res.Headers.Add(\'Access-Control-Allow-Origin\',\'*\'); $res.Headers.Add(\'Access-Control-Allow-Methods\',\'GET, POST, OPTIONS\'); $res.Headers.Add(\'Access-Control-Allow-Headers\',\'Content-Type\'); if ($req.HttpMethod -eq \'OPTIONS\') { $res.StatusCode = 200; $res.Close(); continue } if ($req.Url.AbsolutePath -eq \'/sync\' -and $req.HttpMethod -eq \'POST\') { $sr = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8); $state = $sr.ReadToEnd(); $buf = [System.Text.Encoding]::UTF8.GetBytes(\'{\"ok\":true}\'); $res.ContentType = \'application/json\'; $res.OutputStream.Write($buf,0,$buf.Length); $res.Close(); continue } if ($req.Url.AbsolutePath -eq \'/state\') { $buf = [System.Text.Encoding]::UTF8.GetBytes($state); $res.ContentType = \'application/json\'; $res.OutputStream.Write($buf,0,$buf.Length); $res.Close(); continue } $file = Join-Path \'C:\\OBS-VakyaCast\' ($req.Url.AbsolutePath.TrimStart(\'/\')); if (!(Test-Path $file)) { $file = Join-Path $PSScriptRoot ($req.Url.AbsolutePath.TrimStart(\'/\')) }; if (Test-Path $file -PathType Leaf) { $bytes = [System.IO.File]::ReadAllBytes($file); $res.ContentType = \'text/html; charset=utf-8\'; $res.OutputStream.Write($bytes,0,$bytes.Length) } else { $res.StatusCode = 404 }; $res.Close() }"',
+          'echo Starting VakyaCast Bridge-Server.ps1 on http://127.0.0.1:8765 ...',
+          'start "" "http://127.0.0.1:8765/bible_lower_third_studio.html"',
+          'if exist "%~dp0Bridge-Server.ps1" (',
+          '  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Bridge-Server.ps1"',
+          ') else if exist "C:\\OBS-VakyaCast\\Bridge-Server.ps1" (',
+          '  powershell -NoProfile -ExecutionPolicy Bypass -File "C:\\OBS-VakyaCast\\Bridge-Server.ps1"',
+          ') else (',
+          '  echo [ERROR] Bridge-Server.ps1 not found. Run Setup-VakyaCast-OBS.bat first.',
+          ')',
           'pause'
         ].join('\r\n');
         const blob = new Blob([bridgeBatLines], { type: 'application/octet-stream' });
@@ -10535,10 +10588,13 @@
         return out;
       }
 
-      function applyPickedSearchResult(picked) {
+      function applyPickedSearchResult(picked, forceBio = false) {
         if (!picked) return;
         state.mediaImageSrc = picked.url;
-        if (picked.source === 'Wiki' && picked.title) {
+        const curTitle = (state.mediaTitle || '').trim();
+        const isDefaultOrBlankTitle = !curTitle || curTitle === 'William Carey' || curTitle === SERMON_MEDIA_PRESETS[0]?.title || curTitle === lastSearchQueryUsed;
+        const shouldFillBio = forceBio || (picked.source === 'Wiki' && picked.title && isDefaultOrBlankTitle);
+        if (shouldFillBio && picked.title) {
           state.mediaTitle = picked.title;
           const tEl = document.getElementById('mediaTitleInput');
           if (tEl) tEl.value = picked.title;
@@ -12002,8 +12058,8 @@
           return;
         }
 
-        // Alt + F toggles Lower-Third ↔ Full-Screen Bible Mode
-        if (e.altKey && e.key.toLowerCase() === 'f') {
+        // Alt + F toggles Lower-Third ↔ Full-Screen Bible Mode (Bible workspace only)
+        if (e.altKey && e.key.toLowerCase() === 'f' && document.body.dataset.workspace === 'bible') {
           e.preventDefault();
           setPresentationMode(state.presentationMode === 'full_screen' ? 'lower_third' : 'full_screen');
           return;
@@ -12044,15 +12100,25 @@
           return;
         }
 
-        // Escape always hides Bible, Media & Lyrics immediately (and returns OBS to Center Stage)
+        // Escape always hides active overlays cleanly and sends AT MOST ONE OBS return-to-camera switch
         if (e.key === 'Escape') {
           obsModal.classList.add('hidden');
           hotkeysModal.classList.add('hidden');
           document.getElementById('bibleSyncModal')?.classList.add('hidden');
           document.getElementById('lyricsSongStudioModal')?.classList.add('hidden');
-          hidePictureOffAir(true);
-          hideLyricsOffAir(true);
+          document.getElementById('globalThemePopoverMenu')?.classList.add('hidden');
+          const wasAnySceneOv = Boolean(
+            (state.mediaIsLive && (state.mediaLayout === 'split_right_full' || state.mediaLayout === 'split_left_full'))
+            || (state.isLive && state.presentationMode === 'scene_overlay')
+            || (state.lyricsIsLive && state.lyricsMode === 'scene_overlay')
+          );
+          hidePictureOffAir(false);
+          hideLyricsOffAir(false);
           hideLowerThird();
+          if (wasAnySceneOv && obsWsConnected && (state.obsAutoSwitchScene || state.obsBibleAutoSwitch)) {
+            const camScene = (state.obsCameraScene || 'Center Stage').trim();
+            if (camScene) obsSwitchToScene(camScene);
+          }
           return;
         }
 
@@ -12066,12 +12132,23 @@
 
         if (isTyping) return;
 
-        // Workspace-Aware Worship Lyrics Hotkeys (ArrowRight/Left steps slides, C jumps to Chorus, Enter airs)
-        if (document.body.dataset.workspace === 'lyrics') {
+        // Workspace-Aware Worship Lyrics Hotkeys
+        const activeWs = document.body.dataset.workspace || 'bible';
+        if (activeWs === 'lyrics') {
+          if (e.key === ' ') { e.preventDefault(); state.lyricsIsLive ? hideLyricsOffAir(true) : showLyricsOnAir(); return; }
           if (e.key === 'Enter') { e.preventDefault(); showLyricsOnAir(); return; }
           if (e.key === 'ArrowRight' || e.key === ']') { e.preventDefault(); stepLyricsSlide(1); return; }
           if (e.key === 'ArrowLeft' || e.key === '[') { e.preventDefault(); stepLyricsSlide(-1); return; }
           if (e.key.toLowerCase() === 'c') { e.preventDefault(); jumpLyricsToSection('C1'); return; }
+          return;
+        }
+        // Workspace-Aware Media / Message Title Hotkeys
+        if (activeWs === 'media') {
+          if (e.key === ' ') { e.preventDefault(); togglePictureLive(); return; }
+          if (e.key === 'Enter') { e.preventDefault(); showPictureOnAir(); return; }
+          if (e.key === 'ArrowRight' || e.key === ']') { e.preventDefault(); stepMediaDeck(1); return; }
+          if (e.key === 'ArrowLeft' || e.key === '[') { e.preventDefault(); stepMediaDeck(-1); return; }
+          return;
         }
 
         if (e.key === ' ') {
@@ -12152,6 +12229,7 @@
       state.fsShaderScale = payload.fsShaderScale !== undefined ? payload.fsShaderScale : state.fsShaderScale;
       state.fsTexture = payload.fsTexture || state.fsTexture || 'fine_grain';
       if (payload.seasonalMotif !== undefined) state.seasonalMotif = payload.seasonalMotif;
+      if (payload.classicBackupPrefs !== undefined) state.classicBackupPrefs = payload.classicBackupPrefs;
       if (payload.themeLinkShader !== undefined) state.themeLinkShader = Boolean(payload.themeLinkShader);
       state.fsTextureOpacity = payload.fsTextureOpacity !== undefined ? payload.fsTextureOpacity : state.fsTextureOpacity;
       state.fsDimmer = payload.fsDimmer !== undefined ? payload.fsDimmer : state.fsDimmer;
