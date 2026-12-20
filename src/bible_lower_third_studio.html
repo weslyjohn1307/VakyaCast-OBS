@@ -719,6 +719,50 @@
 
         <div class="relative">
           <button
+            id="btnGlobalThemeToggle"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/[0.10] text-zinc-200 hover:text-white border border-white/[0.08] transition flex items-center gap-1.5"
+            title="Global Theme & Christmas Pack Switcher (Applies across Bible, Media, Lyrics & Message Title)"
+          >
+            <span id="globalThemeHeaderDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <span class="hidden sm:inline">Theme</span>
+          </button>
+          <div
+            id="globalThemePopoverMenu"
+            class="hidden absolute right-0 mt-1.5 w-64 rounded-xl bg-[#121216] border border-white/10 p-2.5 z-50 flex flex-col gap-2"
+            style="box-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.88);"
+          >
+            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.08]">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Global Pack &amp; Theme</span>
+              <label class="inline-flex items-center gap-1 text-[10px] text-zinc-300 cursor-pointer select-none" title="ON = Theme updates Shader & Texture together • OFF = Mix freely">
+                <input id="chkThemeLinkShaderGlobal" type="checkbox" checked class="accent-amber-400 rounded" />
+                <span>Link BG</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" data-seasonal-pack="xmas_eve" class="seasonal-pack-btn px-2 py-1 rounded-md border border-white/10 bg-[#0b1530] text-[10px] font-medium text-amber-100 hover:border-amber-400/70 truncate transition">Christmas Eve</button>
+              <button type="button" data-seasonal-pack="xmas_morning" class="seasonal-pack-btn px-2 py-1 rounded-md border border-white/10 bg-[#08241b] text-[10px] font-medium text-emerald-100 hover:border-amber-400/70 truncate transition">Sacred Evergreen</button>
+              <button type="button" data-seasonal-pack="xmas_candle" class="seasonal-pack-btn px-2 py-1 rounded-md border border-white/10 bg-[#2d0b11] text-[10px] font-medium text-rose-100 hover:border-amber-400/70 truncate transition">Candlelight</button>
+              <button type="button" data-seasonal-pack="xmas_ivory" class="seasonal-pack-btn px-2 py-1 rounded-md border border-white/10 bg-[#efe9dd] text-[10px] font-semibold text-[#143026] hover:border-amber-500/80 truncate transition">Snow Ivory</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1 pt-1 border-t border-white/[0.06]">
+              <button type="button" data-theme="royal_gold" class="global-quick-theme-btn px-2 py-1 rounded-md border border-white/10 bg-[#0f172a] text-[10px] text-zinc-200 hover:border-white/40 truncate text-left">Royal Gold</button>
+              <button type="button" data-theme="sacred_crimson" class="global-quick-theme-btn px-2 py-1 rounded-md border border-white/10 bg-[#3a0a0d] text-[10px] text-rose-100 hover:border-white/40 truncate text-left">Sacred Ruby</button>
+              <button type="button" data-theme="emerald_sanctuary" class="global-quick-theme-btn px-2 py-1 rounded-md border border-white/10 bg-[#063226] text-[10px] text-emerald-100 hover:border-white/40 truncate text-left">Emerald Gold</button>
+              <button type="button" data-theme="clean_light" class="global-quick-theme-btn px-2 py-1 rounded-md border border-white/10 bg-[#f1f5f9] text-[10px] font-semibold text-zinc-900 hover:border-white/40 truncate text-left">Broadcast Ivory</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/[0.06]">
+              <label class="inline-flex items-center gap-1.5 text-[10px] text-zinc-300 cursor-pointer select-none">
+                <input id="chkSeasonalMotifGlobal" type="checkbox" class="accent-amber-400 rounded" />
+                <span>Star Emblem</span>
+              </label>
+              <button type="button" data-seasonal-pack="classic_sunday" class="seasonal-pack-btn px-2 py-0.5 rounded border border-white/10 bg-white/[0.06] text-[10px] text-zinc-200 hover:bg-white/15 transition">Classic Sunday</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative">
+          <button
             id="btnToolsMenuToggle"
             type="button"
             class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 hover:text-white border border-white/[0.08] transition flex items-center gap-1"
@@ -1414,12 +1458,18 @@
 
             <!-- Seasonal Pack Global Switcher (1-Click Christmas Pack + Restore Classic Sunday) -->
             <div class="rounded-lg border border-white/[0.08] bg-[#0f0f12] p-2 flex flex-col gap-1.5">
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Seasonal Broadcast Pack</span>
-                <label class="inline-flex items-center gap-1.5 text-[10px] text-zinc-300 cursor-pointer select-none">
-                  <input id="chkSeasonalMotif" type="checkbox" class="accent-amber-400 rounded" />
-                  <span>Bethlehem Star Emblem</span>
-                </label>
+                <div class="flex items-center gap-3">
+                  <label class="inline-flex items-center gap-1 text-[10px] text-zinc-300 cursor-pointer select-none" title="ON = Theme auto-pairs matching Shader & Texture • OFF = Mix any theme with any backdrop">
+                    <input id="chkThemeLinkShader" type="checkbox" checked class="accent-amber-400 rounded" />
+                    <span>Link Shader</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1 text-[10px] text-zinc-300 cursor-pointer select-none">
+                    <input id="chkSeasonalMotif" type="checkbox" class="accent-amber-400 rounded" />
+                    <span>Star Emblem</span>
+                  </label>
+                </div>
               </div>
               <div class="grid grid-cols-5 gap-1">
                 <button type="button" data-seasonal-pack="xmas_eve" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-[#0b1530] text-[9.5px] font-medium text-amber-100 hover:border-amber-400/60 truncate transition" title="Bethlehem Star theme + Starlight shader + Stars texture + Star emblem">Xmas Eve</button>
@@ -1807,25 +1857,37 @@
               </div>
             </div>
 
-            <!-- CONTEXTUAL IMAGE FINDER (Hidden in Quote / Sermon Point modes) -->
-            <div id="mediaImageSourceGroup" class="flex flex-col gap-1.5">
+            <!-- CONTEXTUAL IMAGE FINDER (Smart Typo-Tolerant Multi-Engine Search) -->
+            <div id="mediaImageSourceGroup" class="flex flex-col gap-1.5 relative">
               <div class="flex flex-wrap items-center gap-1.5">
                 <label class="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-100 border border-white/[0.09] cursor-pointer text-[11px] font-medium transition shrink-0">
                   <span>Upload / Ctrl+V</span>
                   <input id="inputMediaUploadFile" type="file" accept="image/*" class="hidden" />
                 </label>
                 <div class="inline-flex items-center bg-[#0b0b0e] border border-white/[0.08] rounded-lg p-0.5 shrink-0">
-                  <button type="button" data-search-src="wiki" class="media-src-btn px-2 py-1 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Portraits</button>
-                  <button type="button" data-search-src="commons" class="media-src-btn px-2 py-1 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Maps &amp; History</button>
-                  <button type="button" data-search-src="openverse" class="media-src-btn px-2 py-1 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Illustrations</button>
+                  <button type="button" data-search-src="smart" class="media-src-btn px-2 py-1 rounded text-[10px] font-semibold bg-white text-zinc-950 transition" title="Searches Wikipedia + Commons + Openverse with spell correction">Smart All</button>
+                  <button type="button" data-search-src="wiki" class="media-src-btn px-2 py-1 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition" title="Missionaries, pastors, Bible figures (typo-tolerant)">People</button>
+                  <button type="button" data-search-src="commons" class="media-src-btn px-2 py-1 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition" title="Historical maps, Jerusalem, Galilee, artifacts">Places/Maps</button>
+                  <button type="button" data-search-src="openverse" class="media-src-btn px-2 py-1 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition" title="Illustrations, Nativity, Christmas & church backgrounds">Art/Xmas</button>
                 </div>
-                <input id="wikiImageSearchInput" type="text" placeholder="Search (John Wesley, Galilee map, shepherd)..." class="flex-1 min-w-[140px] bg-[#111114] border border-white/[0.09] focus:border-white/30 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none" />
+                <div class="relative flex-1 min-w-[160px]">
+                  <input id="wikiImageSearchInput" type="text" autocomplete="off" spellcheck="true" placeholder="Search any person, place, map or topic (typo-safe)..." class="w-full bg-[#111114] border border-white/[0.09] focus:border-white/30 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none" />
+                  <div id="mediaSearchSuggestBox" class="hidden absolute left-0 right-0 top-full mt-1 rounded-lg bg-[#141418] border border-white/15 py-1 z-50 flex flex-col" style="box-shadow: 0 12px 28px rgba(0,0,0,0.75);"></div>
+                </div>
                 <button id="btnSearchWikiImage" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-semibold transition shrink-0">
                   Search
                 </button>
               </div>
-              <!-- 6-Image Contact Sheet Results (Appears only after searching) -->
-              <div id="mediaSearchResultsStrip" class="hidden grid grid-cols-6 gap-1.5 p-1.5 rounded-lg bg-[#0b0b0e] border border-white/[0.07]">
+              <!-- Auto-correction / Status Bar (shows "Showing results for..." on typos + Load More) -->
+              <div id="mediaSearchMetaBar" class="hidden flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] text-zinc-400">
+                <span id="mediaSearchCorrectionNote"></span>
+                <div class="flex items-center gap-1.5">
+                  <button id="btnSearchUseTop" type="button" class="hidden px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-zinc-100 font-medium transition">Use #1</button>
+                  <button id="btnSearchLoadMore" type="button" class="hidden px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-zinc-200 font-medium transition">Load More</button>
+                </div>
+              </div>
+              <!-- 12-Image Contact Sheet Results (Source + Orientation badges) -->
+              <div id="mediaSearchResultsStrip" class="hidden grid grid-cols-3 sm:grid-cols-6 gap-1.5 p-1.5 rounded-lg bg-[#0b0b0e] border border-white/[0.07]">
                 <!-- Populated dynamically -->
               </div>
             </div>
@@ -3028,6 +3090,7 @@
       fsShaderScale: 100,               // 60 .. 180 (0.6x .. 1.8x flow scale)
       fsTexture: 'fine_grain',          // 'none' | 'fine_grain' | 'world_map' | 'soft_linen' | 'xmas_starfield' | 'xmas_snow_dust'
       seasonalMotif: 'none',            // 'none' | 'bethlehem_star'
+      themeLinkShader: true,            // ON = Theme auto-pairs matching Shader & Texture; OFF = mix freely!
       classicBackupPrefs: null,         // Saved non-seasonal theme/shader/texture for 1-click Classic Sunday restore
       fsTextureOpacity: 10,             // 0 .. 25 (%)
       fsDimmer: 24,                     // 0 .. 85 (%)
@@ -3059,7 +3122,7 @@
       mediaQuoteText: 'Expect great things from God; attempt great things for God.',
       mediaPointLabel: 'Point 1',
       mediaZoom: 100,                   // 100..160 (%)
-      mediaSearchSource: 'wiki',        // 'wiki' | 'commons' | 'openverse'
+      mediaSearchSource: 'smart',       // 'smart' | 'wiki' | 'commons' | 'openverse'
       mediaImageSrc: SERMON_MEDIA_PRESETS[0].svgDataUri,
       mediaLayout: 'split_right_full',  // 'split_right_full' | 'split_left_full' | 'slide_right' | 'slide_left' | 'news_ots' | 'center_spotlight'
       mediaFitMode: 'cover',            // 'cover' | 'contain_blur'
@@ -3230,6 +3293,7 @@
         fsShaderScale: state.fsShaderScale,
         fsTexture: state.fsTexture,
         seasonalMotif: state.seasonalMotif,
+        themeLinkShader: state.themeLinkShader !== false,
         classicBackupPrefs: state.classicBackupPrefs,
         fsTextureOpacity: state.fsTextureOpacity,
         fsDimmer: state.fsDimmer,
@@ -3308,7 +3372,7 @@
         'animStyle', 'fontFamily', 'fontWeight', 'customFontFamilyName', 'autoHideSeconds',
         'scalePercent', 'showBibleIcon', 'ltDisplayMode', 'presentationMode',
         'fsLayout', 'fsBackdrop', 'fsBackdropSource', 'fsShaderPreset', 'fsShaderMotion', 'fsShaderSpeed', 'fsShaderScale',
-        'fsTexture', 'seasonalMotif', 'classicBackupPrefs', 'fsTextureOpacity', 'fsDimmer', 'fsBgBlur', 'fsRefPosition',
+        'fsTexture', 'seasonalMotif', 'themeLinkShader', 'classicBackupPrefs', 'fsTextureOpacity', 'fsDimmer', 'fsBgBlur', 'fsRefPosition',
         'fsCustomBgUrl', 'fsCustomBgKind', 'fsCustomBgLum', 'fsScalePercent', 'obsBibleAutoSwitch', 'obsBibleScene',
         'bibleOverlayLayout', 'bibleSplitWidth', 'workbenchActionMode',
         'highlightColor', 'appendClauseLetter', 'mediaTitle', 'mediaSubtitle',
@@ -4183,6 +4247,23 @@
       // Crisp 8-point Star of Bethlehem inline SVG (1px architectural broadcast motif — zero emoji)
       return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block; vertical-align:middle; flex-shrink:0; color:${color};"><path d="M12 1.5L13.35 9.15L19.5 4.5L14.85 10.65L22.5 12L14.85 13.35L19.5 19.5L13.35 14.85L12 22.5L10.65 14.85L4.5 19.5L9.15 13.35L1.5 12L9.15 10.65L4.5 4.5L10.65 9.15L12 1.5Z" fill="currentColor" fill-opacity="0.92"/></svg>`;
     }
+
+    const THEME_SHADER_PAIRINGS = {
+      royal_gold: { fsShaderPreset: 'deep_navy_waves', fsShaderMotion: 'silk_waves', fsTexture: 'fine_grain', fsTextureOpacity: 10, fsDimmer: 24 },
+      sacred_crimson: { fsShaderPreset: 'xmas_candle_glow', fsShaderMotion: 'silk_waves', fsTexture: 'fine_grain', fsTextureOpacity: 10, fsDimmer: 24 },
+      minimal_glass: { fsShaderPreset: 'midnight_aurora', fsShaderMotion: 'aurora_drift', fsTexture: 'fine_grain', fsTextureOpacity: 8, fsDimmer: 24 },
+      clean_light: { fsShaderPreset: 'soft_linen_light', fsShaderMotion: 'silk_waves', fsTexture: 'soft_linen', fsTextureOpacity: 10, fsDimmer: 8 },
+      emerald_sanctuary: { fsShaderPreset: 'still_waters', fsShaderMotion: 'silk_waves', fsTexture: 'fine_grain', fsTextureOpacity: 10, fsDimmer: 22 },
+      pure_minimal: { fsShaderPreset: 'quiet_charcoal_mist', fsShaderMotion: 'mesh_orbs', fsTexture: 'fine_grain', fsTextureOpacity: 8, fsDimmer: 24 },
+      beam_21st: { fsShaderPreset: 'warm_sanctuary_gold', fsShaderMotion: 'light_beams', fsTexture: 'fine_grain', fsTextureOpacity: 10, fsDimmer: 22 },
+      ae_ribbon: { fsShaderPreset: 'midnight_aurora', fsShaderMotion: 'light_beams', fsTexture: 'fine_grain', fsTextureOpacity: 10, fsDimmer: 24 },
+      obsidian_hud: { fsShaderPreset: 'midnight_aurora', fsShaderMotion: 'mesh_orbs', fsTexture: 'fine_grain', fsTextureOpacity: 10, fsDimmer: 24 },
+      swiss_grid: { fsShaderPreset: 'quiet_charcoal_mist', fsShaderMotion: 'silk_waves', fsTexture: 'fine_grain', fsTextureOpacity: 8, fsDimmer: 24 },
+      xmas_bethlehem: { fsShaderPreset: 'xmas_starlight_night', fsShaderMotion: 'aurora_drift', fsTexture: 'xmas_starfield', fsTextureOpacity: 16, fsDimmer: 20, seasonalMotif: 'bethlehem_star' },
+      xmas_evergreen: { fsShaderPreset: 'xmas_pine_aurora', fsShaderMotion: 'silk_waves', fsTexture: 'fine_grain', fsTextureOpacity: 10, fsDimmer: 22, seasonalMotif: 'bethlehem_star' },
+      xmas_burgundy: { fsShaderPreset: 'xmas_candle_glow', fsShaderMotion: 'light_beams', fsTexture: 'xmas_snow_dust', fsTextureOpacity: 14, fsDimmer: 22, seasonalMotif: 'bethlehem_star' },
+      xmas_snow_ivory: { fsShaderPreset: 'soft_linen_light', fsShaderMotion: 'silk_waves', fsTexture: 'soft_linen', fsTextureOpacity: 10, fsDimmer: 8, seasonalMotif: 'bethlehem_star' }
+    };
 
     const SEASONAL_PACK_PRESETS = {
       xmas_eve: {
@@ -5151,7 +5232,7 @@
 
       if (src === 'solid') {
         const showGrain = renderState.fsBackdrop === 'theme_solid' && !isLightCanvas;
-        const bgKey = `solid|${renderState.fsBackdrop}|${texKey}|${texOp}`;
+        const bgKey = `solid|${renderState.theme}|${renderState.fsBackdrop}|${texKey}|${texOp}`;
         return `<div class="fs-backdrop-layer" data-bg-key="${escapeHtml(bgKey)}">${showGrain ? '<div class="fs-grain-layer"></div>' : ''}${texMarkup}</div>`;
       }
 
@@ -5273,6 +5354,7 @@
       const contentKey = [
         renderState.bookId, renderState.chapter, renderState.verseStart, renderState.verseEnd,
         renderState.wholeChapter, renderState.customOverride, renderState.lang, ltMode,
+        renderState.theme, renderState.seasonalMotif,
         renderState.workbenchActionMode, renderState.highlightColor,
         (renderState.selectedTeWordIndices || []).join(','),
         (renderState.selectedEnWordIndices || []).join(','),
@@ -5680,7 +5762,8 @@
       const safeMarginY = Math.max(3, Math.round(safeMarginX * 0.85 * 10) / 10);
 
       const subIdx = Math.max(0, parseInt(renderState.lyricsSubStepIdx, 10) || 0);
-      const contentKey = ['LYR', renderState.lyricsSongId, renderState.lyricsSlideIdx, subIdx, lMode, renderState.lyricsLtStyle || 'cinema_band', safeMarginX, activeLh, activeTrack, scaleMult, isClearText ? '1' : '0', cleanText].join('|');
+      const contentKey = ['LYR', renderState.lyricsSongId, renderState.lyricsSlideIdx, subIdx, lMode, renderState.lyricsLtStyle || 'cinema_band', renderState.theme, renderState.seasonalMotif, safeMarginX, activeLh, activeTrack, scaleMult, isClearText ? '1' : '0', cleanText].join('|');
+      const lyrStarInline = renderState.seasonalMotif === 'bethlehem_star' ? getSeasonalMotifSvg('bethlehem_star', 14, theme.badgeColor) + ' ' : '';
 
       // 1. TRUE BROADCAST LOWER-THIRD LYRICS (Wide Bottom-Anchored Band, Max 2 Lines + Smart Sub-Stepping + Auto-Fit)
       if (lMode === 'lower_third') {
@@ -5701,8 +5784,8 @@
         const linesHtml = ltLines.map(ln => `<div style="line-height: ${ltLh.toFixed(2)}; padding: ${isTeluguSong ? '0.10em 0' : '0.04em 0'}; text-wrap: balance; overflow-wrap: break-word;">${escapeHtml(ln)}</div>`).join('');
 
         const headerHtml = (renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
-          <div style="color: ${theme.badgeColor}; font-size: ${hdrCqi}; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 0.5cqi; opacity: 0.92; font-family: ${activeFontStack};">
-            ${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} • ` : ''}${escapeHtml(renderState.lyricsTitle)}${subChunks.length > 1 ? ` (${activeSubIdx + 1}/${subChunks.length})` : ''}
+          <div style="color: ${theme.badgeColor}; font-size: ${hdrCqi}; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 0.5cqi; opacity: 0.92; font-family: ${activeFontStack}; display: inline-flex; align-items: center; gap: 0.35em;">
+            ${lyrStarInline}${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} • ` : ''}${escapeHtml(renderState.lyricsTitle)}${subChunks.length > 1 ? ` (${activeSubIdx + 1}/${subChunks.length})` : ''}
           </div>
         ` : '';
 
@@ -5932,7 +6015,8 @@
         const teHtml = styleFullScreenVerseNumbers(teProcessed.html, theme.badgeColor);
         const enHtml = styleFullScreenVerseNumbers(enProcessed.html, theme.badgeColor);
         const dualEnColor = isLightCanvas ? '#1e293b' : '#f1f5f9';
-        const contentKey = [renderState.bookId, renderState.chapter, renderState.verseStart, renderState.verseEnd, renderState.wholeChapter, ltMode, bLayout, panelW].join('|');
+        const contentKey = [renderState.bookId, renderState.chapter, renderState.verseStart, renderState.verseEnd, renderState.wholeChapter, ltMode, bLayout, panelW, renderState.theme, renderState.seasonalMotif].join('|');
+        const ovStarInline = renderState.seasonalMotif === 'bethlehem_star' ? getSeasonalMotifSvg('bethlehem_star', 18, theme.badgeColor) : '';
 
         return `
           ${mediaMarkup}
@@ -5945,8 +6029,8 @@
             <div class="fs-inner-stage relative z-10 w-full flex flex-col items-start text-left" data-fs-content-key="${escapeHtml(contentKey)}" style="transform-origin: left center;">
               <div class="fs-mask w-full">
                 <div class="fs-stage-ref w-full flex flex-col gap-0.5">
-                  <span style="color: ${theme.badgeColor}; font-size: ${(baseRefRem * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont};">
-                    ${escapeHtml(headerPrimaryText)}
+                  <span style="color: ${theme.badgeColor}; font-size: ${(baseRefRem * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.32em;">
+                    ${ovStarInline}${escapeHtml(headerPrimaryText)}
                   </span>
                   ${(!isEnOnly && (showSub || isDual) && renderState.lang !== 'en') ? `
                     <span class="font-semibold tracking-[0.10em] opacity-80" style="color: ${theme.subColor}; font-size: ${(baseSubRem * eff).toFixed(3)}rem; line-height: 1.35; font-family: ${enFontStack};">
@@ -6198,6 +6282,7 @@
         fsShaderScale: state.fsShaderScale,
         fsTexture: state.fsTexture,
         seasonalMotif: state.seasonalMotif,
+        themeLinkShader: state.themeLinkShader !== false,
         classicBackupPrefs: state.classicBackupPrefs,
         fsTextureOpacity: state.fsTextureOpacity,
         fsDimmer: state.fsDimmer,
@@ -6534,7 +6619,7 @@
           : 'media-submode-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition';
       });
       // Update Image Source pills
-      const mSrc = state.mediaSearchSource || 'wiki';
+      const mSrc = state.mediaSearchSource || 'smart';
       document.querySelectorAll('.media-src-btn').forEach(btn => {
         const active = btn.getAttribute('data-search-src') === mSrc;
         btn.className = active
@@ -8320,6 +8405,19 @@
         btn.classList.toggle('border-slate-800', !isSelected);
       });
       setChk('chkSeasonalMotif', state.seasonalMotif === 'bethlehem_star');
+      setChk('chkSeasonalMotifGlobal', state.seasonalMotif === 'bethlehem_star');
+      setChk('chkThemeLinkShader', state.themeLinkShader !== false);
+      setChk('chkThemeLinkShaderGlobal', state.themeLinkShader !== false);
+      const headerDot = document.getElementById('globalThemeHeaderDot');
+      if (headerDot) {
+        const activeThemeObj = THEME_CONFIGS[state.theme] || THEME_CONFIGS.royal_gold;
+        headerDot.style.background = activeThemeObj.badgeColor || '#fbbf24';
+      }
+      document.querySelectorAll('.global-quick-theme-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-theme') === state.theme;
+        btn.classList.toggle('ring-1', isActive);
+        btn.classList.toggle('ring-amber-400', isActive);
+      });
       document.querySelectorAll('.seasonal-pack-btn').forEach(btn => {
         const pkKey = btn.getAttribute('data-seasonal-pack');
         const pk = SEASONAL_PACK_PRESETS[pkKey];
@@ -9943,7 +10041,7 @@
       });
       document.querySelectorAll('.media-src-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.mediaSearchSource = btn.getAttribute('data-search-src') || 'wiki';
+          state.mediaSearchSource = btn.getAttribute('data-search-src') || 'smart';
           renderAll();
           scheduleSavePreferences();
         });
@@ -10164,128 +10262,206 @@
         broadcastStateToOverlays();
       }
 
-      function renderMediaSearchResults(items) {
-        const strip = document.getElementById('mediaSearchResultsStrip');
-        if (!strip) return;
-        if (!items || !items.length) {
-          strip.classList.add('hidden');
-          strip.innerHTML = '';
-          return;
+      // =========================================================================
+      // SMART TYPO-TOLERANT MULTI-ENGINE IMAGE SEARCH (Wikipedia + Commons + Openverse)
+      // Live Type-Ahead • Auto-Spelling Correction • Ranking • Orientation & Source Badges
+      // =========================================================================
+      const CHURCH_SEARCH_TERMS = [
+        'William Carey', 'John Wesley', 'Charles Wesley', 'Charles Spurgeon', 'George Müller',
+        'Hudson Taylor', 'Dwight L. Moody', 'Martin Luther', 'John Calvin', 'John Bunyan',
+        'C. S. Lewis', 'Billy Graham', 'Amy Carmichael', 'Pandita Ramabai', 'Sadhu Sundar Singh',
+        'Bakht Singh', 'J. Wilbur Chapman', 'Jonathan Edwards', 'George Whitefield', 'A. W. Tozer',
+        'Corrie ten Boom', 'Dietrich Bonhoeffer', 'David Livingstone', 'Adoniram Judson', 'Jim Elliot',
+        'Bethlehem', 'Nazareth', 'Jerusalem', 'Sea of Galilee', 'Mount Calvary', 'Golgotha',
+        'Garden of Gethsemane', 'Jordan River', 'Capernaum', 'Mount Sinai', 'Jericho', 'Damascus',
+        'Apostle Paul', 'Nativity of Jesus', 'Star of Bethlehem', 'Christmas Eve candlelight',
+        'Manger', 'Shepherds Bethlehem', 'Magi', 'Last Supper', 'Empty Tomb'
+      ];
+
+      function editDistance(a, b) {
+        a = a.toLowerCase(); b = b.toLowerCase();
+        const m = a.length, n = b.length;
+        if (!m) return n; if (!n) return m;
+        const dp = Array.from({ length: n + 1 }, (_, i) => i);
+        for (let i = 1; i <= m; i++) {
+          let prev = i - 1; dp[0] = i;
+          for (let j = 1; j <= n; j++) {
+            const tmp = dp[j];
+            dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+            prev = tmp;
+          }
         }
-        strip.classList.remove('hidden');
-        strip.innerHTML = items.slice(0, 6).map((it, i) => `
-          <button type="button" data-search-pick="${i}" class="media-search-pick-btn rounded-md overflow-hidden bg-[#121216] border border-white/10 hover:border-white/45 aspect-video relative group transition" title="${escapeHtml(it.title || 'Select image')}">
-            <img src="${escapeHtml(it.thumb || it.url)}" alt="" class="w-full h-full object-contain" loading="lazy" />
-          </button>
-        `).join('');
-        strip.querySelectorAll('.media-search-pick-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const picked = items[parseInt(btn.getAttribute('data-search-pick'), 10)];
-            if (!picked) return;
-            state.mediaImageSrc = picked.url;
-            if (picked.w && picked.h && picked.w > picked.h * 1.15) {
-              state.mediaFitMode = 'contain_blur';
-            } else {
-              state.mediaFitMode = 'cover';
-            }
-            syncUiControlsFromState();
-            renderAll();
-            showToast('Selected image staged');
-          });
-        });
+        return dp[n];
       }
 
-      async function searchWikimediaCommons(query, limit = 6) {
+      function findLocalChurchTypoMatch(rawQuery) {
+        const stop = new Set(['of', 'the', 'and', 'to', 'in', 'a', 'an']);
+        const q = String(rawQuery || '').trim().toLowerCase();
+        if (q.length < 4) return null;
+        const qToks = q.split(/\s+/).filter(w => w && !stop.has(w));
+        let best = null, bestScore = 0;
+        for (const term of CHURCH_SEARCH_TERMS) {
+          const t = term.toLowerCase();
+          if (t === q) return null; // already exact
+          const dist = editDistance(q, t);
+          const sim = 1 - dist / Math.max(q.length, t.length);
+          // Order-independent token fuzzy match (rescues "galilie sea" -> "Sea of Galilee", "carey willim" -> "William Carey")
+          const tToks = t.split(/\s+/).filter(w => w && !stop.has(w));
+          let tokScore = 0;
+          if (qToks.length && tToks.length) {
+            let sum = 0;
+            for (const qw of qToks) {
+              let bestW = 0;
+              for (const tw of tToks) {
+                const ws = 1 - editDistance(qw, tw) / Math.max(qw.length, tw.length);
+                if (ws > bestW) bestW = ws;
+              }
+              sum += bestW;
+            }
+            tokScore = sum / qToks.length;
+            if (qToks.length !== tToks.length) tokScore *= 0.90;
+          }
+          const score = Math.max(sim, tokScore);
+          if (score >= 0.72 && score > bestScore) {
+            bestScore = score;
+            best = term;
+          }
+        }
+        return best;
+      }
+
+      let lastSearchAllItems = [];
+      let lastSearchDisplayLimit = 12;
+      let lastSearchQueryUsed = '';
+      let searchSuggestDebounce = null;
+      let searchSuggestIdx = -1;
+
+      function isGoodImageCandidate(url, w, h) {
+        if (!url || /\.(pdf|djvu|ogv|webm|svg|tif|tiff|ogg|wav|mp3)(\?|$)/i.test(url)) return false;
+        if (/icon|logo|flag_of|coat_of_arms|commons-logo|wikipedia-logo|disambig|padlock|edit-clear|question_book/i.test(url)) return false;
+        if (w && h && (w < 200 || h < 180)) return false;
+        return true;
+      }
+
+      async function wikiFuzzySuggest(query) {
         const params = new URLSearchParams({
           action: 'query', format: 'json', origin: '*',
-          generator: 'search', gsrnamespace: '6', gsrsearch: query, gsrlimit: String(limit),
-          prop: 'imageinfo', iiprop: 'url|size', iiurlwidth: '900'
+          list: 'search', srsearch: query, srlimit: '5', srinfo: 'suggestion'
         });
-        const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`).catch(() => null);
+        const res = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`).catch(() => null);
+        if (!res || !res.ok) return { suggestion: null, titles: [] };
+        const data = await res.json().catch(() => ({}));
+        const suggestion = data?.query?.searchinfo?.suggestion || null;
+        const titles = (data?.query?.search || []).map(s => s.title).filter(Boolean);
+        return { suggestion, titles };
+      }
+
+      async function wikiOpenSearchTitles(query) {
+        const params = new URLSearchParams({
+          action: 'opensearch', format: 'json', origin: '*',
+          search: query, limit: '6', namespace: '0'
+        });
+        const res = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`).catch(() => null);
         if (!res || !res.ok) return [];
-        const data = await res.json();
+        const data = await res.json().catch(() => []);
+        return Array.isArray(data[1]) ? data[1] : [];
+      }
+
+      async function searchWikipediaImages(query, limit = 6) {
+        const params = new URLSearchParams({
+          action: 'query', format: 'json', origin: '*',
+          generator: 'search', gsrnamespace: '0', gsrsearch: query, gsrlimit: String(limit),
+          prop: 'pageimages|description|extracts', piprop: 'original|thumbnail', pithumbsize: '900',
+          exintro: '1', explaintext: '1', exsentences: '2'
+        });
+        const res = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`).catch(() => null);
+        if (!res || !res.ok) return [];
+        const data = await res.json().catch(() => ({}));
         const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+        pages.sort((a, b) => (a.index || 99) - (b.index || 99));
         return pages.map(pg => {
-          const info = pg.imageinfo && pg.imageinfo[0];
-          if (!info) return null;
-          const u = info.thumburl || info.url;
-          if (!u || /\.(pdf|djvu|ogv|webm|svg)$/i.test(info.url || '')) return null;
-          return { title: (pg.title || '').replace(/^File:/i, ''), url: u, thumb: u, w: info.width, h: info.height };
+          const url = (pg.original && pg.original.source) || (pg.thumbnail && pg.thumbnail.source) || '';
+          const thumb = (pg.thumbnail && pg.thumbnail.source) || url;
+          const w = (pg.thumbnail && pg.thumbnail.width) || (pg.original && pg.original.width) || 0;
+          const h = (pg.thumbnail && pg.thumbnail.height) || (pg.original && pg.original.height) || 0;
+          if (!isGoodImageCandidate(url, w, h)) return null;
+          return {
+            title: pg.title || query,
+            url, thumb, w, h,
+            source: 'Wiki',
+            description: pg.description || '',
+            extract: pg.extract || ''
+          };
         }).filter(Boolean);
       }
 
-      async function searchOpenverse(query, limit = 6) {
-        const res = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page_size=${limit}`).catch(() => null);
+      async function searchWikimediaCommons(query, limit = 10) {
+        const params = new URLSearchParams({
+          action: 'query', format: 'json', origin: '*',
+          generator: 'search', gsrnamespace: '6', gsrsearch: query, gsrlimit: String(limit),
+          prop: 'imageinfo', iiprop: 'url|size|mime', iiurlwidth: '900'
+        });
+        const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`).catch(() => null);
         if (!res || !res.ok) return [];
-        const data = await res.json();
-        return (data.results || []).map(r => ({
-          title: r.title || query,
-          url: r.url || r.thumbnail,
-          thumb: r.thumbnail || r.url,
-          w: r.width,
-          h: r.height
-        })).filter(x => x.url);
+        const data = await res.json().catch(() => ({}));
+        const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+        pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+        return pages.map(pg => {
+          const info = pg.imageinfo && pg.imageinfo[0];
+          if (!info) return null;
+          if (info.mime && !/^image\/(jpeg|jpg|png|webp)$/i.test(info.mime)) return null;
+          const u = info.thumburl || info.url;
+          if (!isGoodImageCandidate(info.url || u, info.width, info.height)) return null;
+          return {
+            title: (pg.title || '').replace(/^File:/i, '').replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' '),
+            url: u, thumb: u, w: info.width || 0, h: info.height || 0,
+            source: 'Commons'
+          };
+        }).filter(Boolean);
       }
 
-      async function runWikiImageFetch() {
-        const q = (document.getElementById('wikiImageSearchInput')?.value || '').trim();
-        if (!q) return;
-        const src = state.mediaSearchSource || 'wiki';
-        showToast(`Searching ${src === 'commons' ? 'Wikimedia Commons' : src === 'openverse' ? 'Openverse' : 'Wikipedia'}: ${q}…`);
-        try {
-          if (src === 'commons') {
-            const hits = await searchWikimediaCommons(q, 6);
-            if (hits.length) {
-              state.mediaImageSrc = hits[0].url;
-              state.mediaTitle = q;
-              const tEl = document.getElementById('mediaTitleInput');
-              if (tEl) tEl.value = q;
-              renderMediaSearchResults(hits);
-              renderAll();
-              showToast(`Found ${hits.length} images on Commons`);
-            } else {
-              renderMediaSearchResults([]);
-              showToast('No Commons results — try another keyword or Ctrl+V');
-            }
-            return;
-          }
-          if (src === 'openverse') {
-            const hits = await searchOpenverse(q, 6);
-            if (hits.length) {
-              state.mediaImageSrc = hits[0].url;
-              state.mediaTitle = q;
-              const tEl = document.getElementById('mediaTitleInput');
-              if (tEl) tEl.value = q;
-              renderMediaSearchResults(hits);
-              renderAll();
-              showToast(`Found ${hits.length} illustrations on Openverse`);
-            } else {
-              renderMediaSearchResults([]);
-              showToast('No Openverse results — try another keyword or Ctrl+V');
-            }
-            return;
-          }
+      async function searchOpenverse(query, limit = 10) {
+        const res = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page_size=${limit}&mature=false`).catch(() => null);
+        if (!res || !res.ok) return [];
+        const data = await res.json().catch(() => ({}));
+        return (data.results || []).map(r => {
+          const u = r.url || r.thumbnail;
+          const t = r.thumbnail || r.url;
+          if (!isGoodImageCandidate(u, r.width, r.height)) return null;
+          return { title: r.title || query, url: u, thumb: t, w: r.width || 0, h: r.height || 0, source: 'Openverse' };
+        }).filter(Boolean);
+      }
 
-          // Primary Portraits (Wiki + Commons multi-portrait alternatives)
-          const wikiUrl = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(q);
-          const [res, commonsHits] = await Promise.all([
-            fetch(wikiUrl).catch(() => null),
-            searchWikimediaCommons(q + ' portrait', 5)
-          ]);
-          const resultsList = [];
-          if (res && res.ok) {
-            const data = await res.json();
-            const imgSrc = (data.originalimage && data.originalimage.source) || (data.thumbnail && data.thumbnail.source) || '';
-            if (imgSrc) {
-              state.mediaImageSrc = imgSrc;
-              resultsList.push({ title: data.title || q, url: imgSrc, thumb: imgSrc });
-            }
-            if (data.title) {
-              state.mediaTitle = data.title;
-              const tEl = document.getElementById('mediaTitleInput');
-              if (tEl) tEl.value = data.title;
-            }
-            const bio = normalizeChurchBio(data.title || q, data.description || '', data.extract || '');
+      function dedupeAndRankImages(items, query) {
+        const seen = new Set();
+        const qLower = String(query || '').toLowerCase();
+        const qTokens = qLower.split(/\s+/).filter(Boolean);
+        const out = [];
+        for (const it of items) {
+          if (!it || !it.url) continue;
+          const normKey = it.url.split('?')[0].replace(/\/thumb\//, '/').replace(/\/\d+px-[^/]+$/, '').toLowerCase();
+          if (seen.has(normKey)) continue;
+          seen.add(normKey);
+          const tLower = (it.title || '').toLowerCase();
+          let score = it.source === 'Wiki' ? 20 : (it.source === 'Openverse' ? 12 : 10);
+          if (tLower === qLower) score += 25;
+          qTokens.forEach(tok => { if (tLower.includes(tok)) score += 6; });
+          if (it.w && it.h && it.w >= 600 && it.h >= 500) score += 5;
+          out.push(Object.assign({}, it, { _score: score }));
+        }
+        out.sort((a, b) => b._score - a._score);
+        return out;
+      }
+
+      function applyPickedSearchResult(picked) {
+        if (!picked) return;
+        state.mediaImageSrc = picked.url;
+        if (picked.source === 'Wiki' && picked.title) {
+          state.mediaTitle = picked.title;
+          const tEl = document.getElementById('mediaTitleInput');
+          if (tEl) tEl.value = picked.title;
+          if (picked.description || picked.extract) {
+            const bio = normalizeChurchBio(picked.title, picked.description || '', picked.extract || '');
             state.mediaRawRole = bio.role;
             state.mediaRawYears = bio.years;
             const formattedSub = formatChurchSubtitle(bio.role, bio.years, state.mediaSubMode || 'role_years');
@@ -10293,27 +10469,199 @@
             const sEl = document.getElementById('mediaSubtitleInput');
             if (sEl) sEl.value = formattedSub;
           }
-          commonsHits.forEach(c => {
-            if (!resultsList.some(r => r.url === c.url)) resultsList.push(c);
+        }
+        if (picked.w && picked.h && picked.w > picked.h * 1.18) {
+          state.mediaFitMode = 'contain_blur';
+        } else {
+          state.mediaFitMode = 'cover';
+        }
+        syncUiControlsFromState();
+        renderAll();
+        showToast(`Staged (${picked.source}): ${picked.title}`);
+      }
+
+      function renderMediaSearchResults(items, meta = {}) {
+        const strip = document.getElementById('mediaSearchResultsStrip');
+        const metaBar = document.getElementById('mediaSearchMetaBar');
+        const noteEl = document.getElementById('mediaSearchCorrectionNote');
+        const btnUseTop = document.getElementById('btnSearchUseTop');
+        const btnMore = document.getElementById('btnSearchLoadMore');
+        if (!strip) return;
+        lastSearchAllItems = Array.isArray(items) ? items : [];
+        if (!lastSearchAllItems.length) {
+          strip.classList.add('hidden');
+          strip.innerHTML = '';
+          if (metaBar) {
+            metaBar.classList.toggle('hidden', !meta.note);
+            if (noteEl) noteEl.textContent = meta.note || '';
+            btnUseTop?.classList.add('hidden');
+            btnMore?.classList.add('hidden');
+          }
+          return;
+        }
+        const shown = lastSearchAllItems.slice(0, lastSearchDisplayLimit);
+        strip.classList.remove('hidden');
+        strip.innerHTML = shown.map((it, i) => {
+          const isWide = it.w && it.h && it.w > it.h * 1.15;
+          const orient = it.w && it.h ? (isWide ? 'Wide' : 'Tall') : '';
+          return `
+            <button type="button" data-search-pick="${i}" class="media-search-pick-btn rounded-md overflow-hidden bg-[#121216] border border-white/10 hover:border-amber-400/75 aspect-video relative group transition" title="${escapeHtml((it.title || 'Image') + ' • ' + (it.source || ''))}">
+              <img src="${escapeHtml(it.thumb || it.url)}" alt="" class="w-full h-full object-cover" loading="lazy" onerror="this.closest('button')?.remove()" />
+              <span class="absolute top-0.5 left-0.5 px-1 rounded bg-black/75 text-[8px] font-semibold text-zinc-200">${escapeHtml(it.source || '')}</span>
+              ${orient ? `<span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/75 text-[8px] text-zinc-300">${orient}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+        strip.querySelectorAll('.media-search-pick-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const picked = shown[parseInt(btn.getAttribute('data-search-pick'), 10)];
+            applyPickedSearchResult(picked);
           });
-          if (!resultsList.length) {
-            renderMediaSearchResults([]);
-            showToast('No match found — try Commons/Openverse or paste with Ctrl+V');
+        });
+        if (metaBar) {
+          metaBar.classList.remove('hidden');
+          if (noteEl) {
+            noteEl.innerHTML = meta.correctedFrom
+              ? `Auto-corrected <span class="line-through text-zinc-500">${escapeHtml(meta.correctedFrom)}</span> → <strong class="text-amber-300">${escapeHtml(meta.correctedTo)}</strong> (${lastSearchAllItems.length} found)`
+              : (meta.note || `${lastSearchAllItems.length} images found — click any thumbnail to stage`);
+          }
+          btnUseTop?.classList.remove('hidden');
+          btnMore?.classList.toggle('hidden', lastSearchAllItems.length <= lastSearchDisplayLimit);
+        }
+      }
+
+      async function runSmartImageSearch(overrideQuery) {
+        const inputEl = document.getElementById('wikiImageSearchInput');
+        const rawQ = (overrideQuery !== undefined ? overrideQuery : (inputEl?.value || '')).trim();
+        if (!rawQ) return;
+        if (inputEl && overrideQuery !== undefined) inputEl.value = rawQ;
+        document.getElementById('mediaSearchSuggestBox')?.classList.add('hidden');
+
+        lastSearchDisplayLimit = 12;
+        const src = state.mediaSearchSource || 'smart';
+        showToast(`Searching images for "${rawQ}"…`);
+
+        try {
+          // Parallel typo detection: instant local church dict + live Wikipedia suggestion
+          const localFix = findLocalChurchTypoMatch(rawQ);
+          let effectiveQuery = rawQ;
+          let correctedFrom = null;
+
+          const runEngines = async (q) => {
+            if (src === 'commons') {
+              const [cHits, wHits] = await Promise.all([searchWikimediaCommons(q, 14), searchWikipediaImages(q, 4)]);
+              return dedupeAndRankImages([...cHits, ...wHits], q);
+            }
+            if (src === 'openverse') {
+              const [oHits, cHits] = await Promise.all([searchOpenverse(q, 14), searchWikimediaCommons(q, 6)]);
+              return dedupeAndRankImages([...oHits, ...cHits], q);
+            }
+            if (src === 'wiki') {
+              const [wHits, cHits] = await Promise.all([searchWikipediaImages(q, 8), searchWikimediaCommons(q, 8)]);
+              return dedupeAndRankImages([...wHits, ...cHits], q);
+            }
+            // 'smart' (All 3 engines in parallel!)
+            const [wHits, cHits, oHits] = await Promise.all([
+              searchWikipediaImages(q, 6),
+              searchWikimediaCommons(q, 10),
+              searchOpenverse(q, 8)
+            ]);
+            return dedupeAndRankImages([...wHits, ...cHits, ...oHits], q);
+          };
+
+          const [initialHits, fuzzy] = await Promise.all([
+            runEngines(rawQ),
+            wikiFuzzySuggest(rawQ)
+          ]);
+          let hits = initialHits;
+
+          // Auto-correct retry: prefer verified local church/Bible dictionary over generic Wikipedia suggestion
+          const bestFix = localFix || fuzzy.suggestion || (hits.length < 2 && fuzzy.titles[0] ? fuzzy.titles[0] : null);
+          if (bestFix && bestFix.toLowerCase() !== rawQ.toLowerCase() && (hits.length < 4 || fuzzy.suggestion || localFix)) {
+            const fixHits = await runEngines(bestFix);
+            if (fixHits.length >= hits.length) {
+              effectiveQuery = bestFix;
+              correctedFrom = rawQ;
+              hits = dedupeAndRankImages([...fixHits, ...hits], bestFix);
+            }
+          }
+
+          lastSearchQueryUsed = effectiveQuery;
+          if (!hits.length) {
+            renderMediaSearchResults([], { note: `No images found for "${rawQ}" — try another keyword or paste with Ctrl+V` });
+            showToast('No images found — try simpler words or Ctrl+V');
             return;
           }
-          if (!state.mediaImageSrc && resultsList[0]) state.mediaImageSrc = resultsList[0].url;
-          renderMediaSearchResults(resultsList);
-          renderAll();
-          showToast(`Fetched ${state.mediaTitle} (${resultsList.length} images)`);
+
+          renderMediaSearchResults(hits, correctedFrom ? { correctedFrom, correctedTo: effectiveQuery } : {});
+          showToast(correctedFrom ? `Corrected "${correctedFrom}" → "${effectiveQuery}" (${hits.length} images)` : `Found ${hits.length} images`);
         } catch (err) {
           showToast('Offline: Paste any image from clipboard (Ctrl+V)');
         }
       }
-      document.getElementById('btnSearchWikiImage')?.addEventListener('click', runWikiImageFetch);
-      document.getElementById('wikiImageSearchInput')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+
+      async function updateSearchSuggestions(val) {
+        const box = document.getElementById('mediaSearchSuggestBox');
+        if (!box) return;
+        const q = String(val || '').trim();
+        if (q.length < 2) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+        const localHits = CHURCH_SEARCH_TERMS.filter(t => t.toLowerCase().includes(q.toLowerCase()) || (q.length >= 4 && (1 - editDistance(q, t) / Math.max(q.length, t.length)) >= 0.65)).slice(0, 3);
+        const wikiHits = await wikiOpenSearchTitles(q);
+        const merged = [];
+        [...localHits, ...wikiHits].forEach(s => { if (s && !merged.some(m => m.toLowerCase() === s.toLowerCase())) merged.push(s); });
+        if (!merged.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+        searchSuggestIdx = -1;
+        box.classList.remove('hidden');
+        box.innerHTML = merged.slice(0, 6).map((s, i) => `
+          <button type="button" data-suggest-q="${escapeHtml(s)}" class="media-suggest-item w-full text-left px-2.5 py-1.5 text-[11px] text-zinc-200 hover:bg-white/10 transition flex items-center justify-between">
+            <span>${escapeHtml(s)}</span>
+            <span class="text-[9px] text-zinc-500">↵</span>
+          </button>
+        `).join('');
+        box.querySelectorAll('.media-suggest-item').forEach(btn => {
+          btn.addEventListener('mousedown', (ev) => {
+            ev.preventDefault();
+            runSmartImageSearch(btn.getAttribute('data-suggest-q'));
+          });
+        });
+      }
+
+      document.getElementById('btnSearchWikiImage')?.addEventListener('click', () => runSmartImageSearch());
+      document.getElementById('btnSearchUseTop')?.addEventListener('click', () => {
+        if (lastSearchAllItems[0]) applyPickedSearchResult(lastSearchAllItems[0]);
+      });
+      document.getElementById('btnSearchLoadMore')?.addEventListener('click', () => {
+        lastSearchDisplayLimit += 12;
+        renderMediaSearchResults(lastSearchAllItems, { note: `Showing ${Math.min(lastSearchAllItems.length, lastSearchDisplayLimit)} of ${lastSearchAllItems.length}` });
+      });
+      const searchInputEl = document.getElementById('wikiImageSearchInput');
+      searchInputEl?.addEventListener('input', (e) => {
+        clearTimeout(searchSuggestDebounce);
+        searchSuggestDebounce = setTimeout(() => updateSearchSuggestions(e.target.value), 260);
+      });
+      searchInputEl?.addEventListener('blur', () => {
+        setTimeout(() => document.getElementById('mediaSearchSuggestBox')?.classList.add('hidden'), 180);
+      });
+      searchInputEl?.addEventListener('keydown', (e) => {
+        const box = document.getElementById('mediaSearchSuggestBox');
+        const items = box ? Array.from(box.querySelectorAll('.media-suggest-item')) : [];
+        if (e.key === 'ArrowDown' && items.length) {
           e.preventDefault();
-          runWikiImageFetch();
+          searchSuggestIdx = (searchSuggestIdx + 1) % items.length;
+          items.forEach((el, i) => el.classList.toggle('bg-white/10', i === searchSuggestIdx));
+        } else if (e.key === 'ArrowUp' && items.length) {
+          e.preventDefault();
+          searchSuggestIdx = (searchSuggestIdx - 1 + items.length) % items.length;
+          items.forEach((el, i) => el.classList.toggle('bg-white/10', i === searchSuggestIdx));
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (searchSuggestIdx >= 0 && items[searchSuggestIdx]) {
+            runSmartImageSearch(items[searchSuggestIdx].getAttribute('data-suggest-q'));
+          } else {
+            runSmartImageSearch();
+          }
+        } else if (e.key === 'Escape') {
+          box?.classList.add('hidden');
         }
       });
 
@@ -10344,82 +10692,134 @@
         renderQueueAndHistory();
       });
 
-      // Theme & Style Controls
-      document.querySelectorAll('.theme-preset-btn').forEach(btn => {
+      // Global Theme & Seasonal Pack Engine (Cohesive across Bible LT, Full-Screen, Scene Overlay, Lyrics, Media & Message Title)
+      function applyGlobalTheme(themeKey, opts = {}) {
+        if (!themeKey || !THEME_CONFIGS[themeKey]) return;
+        const wasXmas = String(state.theme || '').startsWith('xmas_');
+        const nextIsXmas = String(themeKey).startsWith('xmas_');
+        if (!wasXmas && nextIsXmas) {
+          state.classicBackupPrefs = {
+            theme: state.theme,
+            fsBackdropSource: state.fsBackdropSource,
+            fsShaderPreset: state.fsShaderPreset,
+            fsShaderMotion: state.fsShaderMotion,
+            fsTexture: state.fsTexture,
+            fsTextureOpacity: state.fsTextureOpacity,
+            fsDimmer: state.fsDimmer
+          };
+        }
+        state.theme = themeKey;
+        const pairing = THEME_SHADER_PAIRINGS[themeKey];
+        if (pairing && (opts.forcePair || state.themeLinkShader !== false)) {
+          state.fsBackdropSource = 'shader';
+          state.fsShaderPreset = pairing.fsShaderPreset;
+          state.fsShaderMotion = pairing.fsShaderMotion;
+          state.fsTexture = pairing.fsTexture;
+          state.fsTextureOpacity = pairing.fsTextureOpacity;
+          state.fsDimmer = pairing.fsDimmer;
+          if (opts.updateMotif !== false) {
+            state.seasonalMotif = pairing.seasonalMotif || (nextIsXmas ? 'bethlehem_star' : 'none');
+          }
+        }
+        syncUiControlsFromState();
+        if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
+        renderAll();
+        scheduleSavePreferences();
+        if (!opts.skipToast) {
+          const pretty = {
+            xmas_bethlehem: 'Bethlehem Star', xmas_evergreen: 'Sacred Evergreen',
+            xmas_burgundy: 'Candlelight Crimson', xmas_snow_ivory: 'Silent Night Ivory',
+            royal_gold: 'Royal Gold', sacred_crimson: 'Sacred Ruby',
+            emerald_sanctuary: 'Emerald Gold', clean_light: 'Broadcast Ivory'
+          }[themeKey] || themeKey.replace(/_/g, ' ');
+          showToast(`Global Theme: ${pretty}`);
+        }
+      }
+
+      function applySeasonalPack(packKey) {
+        if (packKey === 'classic_sunday') {
+          const b = state.classicBackupPrefs || {
+            theme: 'royal_gold',
+            fsBackdropSource: 'shader',
+            fsShaderPreset: 'deep_navy_waves',
+            fsShaderMotion: 'silk_waves',
+            fsTexture: 'fine_grain',
+            fsTextureOpacity: 10,
+            fsDimmer: 24
+          };
+          state.theme = b.theme || 'royal_gold';
+          state.fsBackdropSource = b.fsBackdropSource || 'shader';
+          state.fsShaderPreset = b.fsShaderPreset || 'deep_navy_waves';
+          state.fsShaderMotion = b.fsShaderMotion || 'silk_waves';
+          state.fsTexture = b.fsTexture || 'fine_grain';
+          state.fsTextureOpacity = b.fsTextureOpacity !== undefined ? b.fsTextureOpacity : 10;
+          state.fsDimmer = b.fsDimmer !== undefined ? b.fsDimmer : 24;
+          state.seasonalMotif = 'none';
+          syncUiControlsFromState();
+          if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
+          renderAll();
+          scheduleSavePreferences();
+          showToast('Classic Sunday pack restored');
+          return;
+        }
+        const pk = SEASONAL_PACK_PRESETS[packKey];
+        if (!pk) return;
+        applyGlobalTheme(pk.theme, { forcePair: true, updateMotif: true, skipToast: true });
+        state.fsBackdropSource = pk.fsBackdropSource;
+        state.fsShaderPreset = pk.fsShaderPreset;
+        state.fsShaderMotion = pk.fsShaderMotion;
+        state.fsTexture = pk.fsTexture;
+        state.fsTextureOpacity = pk.fsTextureOpacity;
+        state.fsDimmer = pk.fsDimmer;
+        state.seasonalMotif = pk.seasonalMotif;
+        syncUiControlsFromState();
+        if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
+        renderAll();
+        scheduleSavePreferences();
+        showToast(`Christmas Pack: ${pk.label}`);
+      }
+
+      // Wire Global Theme Popover in Top Header (accessible from Bible, Media, Lyrics & Message Title!)
+      const btnThemePop = document.getElementById('btnGlobalThemeToggle');
+      const themePop = document.getElementById('globalThemePopoverMenu');
+      btnThemePop?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        themePop?.classList.toggle('hidden');
+        document.getElementById('toolsPopoverMenu')?.classList.add('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (themePop && !themePop.classList.contains('hidden') && !themePop.contains(e.target) && e.target !== btnThemePop) {
+          themePop.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.theme-preset-btn, .global-quick-theme-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.theme = btn.getAttribute('data-theme');
-          document.querySelectorAll('.theme-preset-btn').forEach(b => {
-            b.classList.remove('border-amber-500');
-            b.classList.add('border-slate-800');
-          });
-          btn.classList.remove('border-slate-800');
-          btn.classList.add('border-amber-500');
-          if (typeof syncStyleControlsFromState === 'function') syncStyleControlsFromState();
-          renderStagePreview();
-          broadcastStateToOverlays();
+          applyGlobalTheme(btn.getAttribute('data-theme'));
         });
       });
 
-      // Seasonal Broadcast Pack Switcher (1-Click Christmas Pack + Classic Sunday Restore)
-      document.getElementById('chkSeasonalMotif')?.addEventListener('change', (e) => {
-        state.seasonalMotif = e.target.checked ? 'bethlehem_star' : 'none';
-        if (typeof syncStyleControlsFromState === 'function') syncStyleControlsFromState();
-        renderStagePreview();
-        broadcastStateToOverlays();
-        scheduleSavePreferences();
+      // Sync Link-Shader & Star-Emblem checkboxes (both Style tab and Header Popover)
+      ['chkThemeLinkShader', 'chkThemeLinkShaderGlobal'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', (e) => {
+          state.themeLinkShader = Boolean(e.target.checked);
+          syncUiControlsFromState();
+          scheduleSavePreferences();
+          showToast(state.themeLinkShader ? 'Theme ↔ Shader linked' : 'Mixed mode: Theme & Shader independent');
+        });
+      });
+      ['chkSeasonalMotif', 'chkSeasonalMotifGlobal'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', (e) => {
+          state.seasonalMotif = e.target.checked ? 'bethlehem_star' : 'none';
+          syncUiControlsFromState();
+          if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
+          renderAll();
+          scheduleSavePreferences();
+        });
       });
       document.querySelectorAll('.seasonal-pack-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const packKey = btn.getAttribute('data-seasonal-pack');
-          if (packKey === 'classic_sunday') {
-            const b = state.classicBackupPrefs || {
-              theme: 'royal_gold',
-              fsBackdropSource: 'shader',
-              fsShaderPreset: 'deep_navy_waves',
-              fsShaderMotion: 'silk_waves',
-              fsTexture: 'fine_grain',
-              fsTextureOpacity: 10,
-              fsDimmer: 24
-            };
-            state.theme = b.theme || 'royal_gold';
-            state.fsBackdropSource = b.fsBackdropSource || 'shader';
-            state.fsShaderPreset = b.fsShaderPreset || 'deep_navy_waves';
-            state.fsShaderMotion = b.fsShaderMotion || 'silk_waves';
-            state.fsTexture = b.fsTexture || 'fine_grain';
-            state.fsTextureOpacity = b.fsTextureOpacity !== undefined ? b.fsTextureOpacity : 10;
-            state.fsDimmer = b.fsDimmer !== undefined ? b.fsDimmer : 24;
-            state.seasonalMotif = 'none';
-            showToast('Classic Sunday pack restored');
-          } else {
-            const pk = SEASONAL_PACK_PRESETS[packKey];
-            if (!pk) return;
-            // Save non-seasonal preferences once before applying a Christmas pack
-            if (!String(state.theme || '').startsWith('xmas_')) {
-              state.classicBackupPrefs = {
-                theme: state.theme,
-                fsBackdropSource: state.fsBackdropSource,
-                fsShaderPreset: state.fsShaderPreset,
-                fsShaderMotion: state.fsShaderMotion,
-                fsTexture: state.fsTexture,
-                fsTextureOpacity: state.fsTextureOpacity,
-                fsDimmer: state.fsDimmer
-              };
-            }
-            state.theme = pk.theme;
-            state.fsBackdropSource = pk.fsBackdropSource;
-            state.fsShaderPreset = pk.fsShaderPreset;
-            state.fsShaderMotion = pk.fsShaderMotion;
-            state.fsTexture = pk.fsTexture;
-            state.fsTextureOpacity = pk.fsTextureOpacity;
-            state.fsDimmer = pk.fsDimmer;
-            state.seasonalMotif = pk.seasonalMotif;
-            showToast(`Christmas Pack: ${pk.label}`);
-          }
-          if (typeof syncStyleControlsFromState === 'function') syncStyleControlsFromState();
-          if (typeof syncLyricsLookControls === 'function') syncLyricsLookControls();
-          renderStagePreview();
-          broadcastStateToOverlays();
-          scheduleSavePreferences();
+          applySeasonalPack(btn.getAttribute('data-seasonal-pack'));
         });
       });
 
@@ -11669,7 +12069,8 @@
       state.fsShaderSpeed = payload.fsShaderSpeed !== undefined ? payload.fsShaderSpeed : state.fsShaderSpeed;
       state.fsShaderScale = payload.fsShaderScale !== undefined ? payload.fsShaderScale : state.fsShaderScale;
       state.fsTexture = payload.fsTexture || state.fsTexture || 'fine_grain';
-      state.seasonalMotif = payload.seasonalMotif || state.seasonalMotif || 'none';
+      if (payload.seasonalMotif !== undefined) state.seasonalMotif = payload.seasonalMotif;
+      if (payload.themeLinkShader !== undefined) state.themeLinkShader = Boolean(payload.themeLinkShader);
       state.fsTextureOpacity = payload.fsTextureOpacity !== undefined ? payload.fsTextureOpacity : state.fsTextureOpacity;
       state.fsDimmer = payload.fsDimmer !== undefined ? payload.fsDimmer : state.fsDimmer;
       state.fsBgBlur = payload.fsBgBlur !== undefined ? payload.fsBgBlur : state.fsBgBlur;

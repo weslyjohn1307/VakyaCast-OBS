@@ -106,3 +106,11 @@ Every fresh session or agent designing or modifying frontend/UX in VakyaCast LT 
 3. **Full Lifecycle Choreography (Opening → Hold → Closure):** Driven by GSAP with persistent DOM (zero flicker across phase changes) and **100% offline CSS fallback** if GSAP is unavailable. Supports `Auto-Close` (`5s–20s` with countdown bar), `Manual Hold`, **`Preview` off-air rehearsal**, **`↻ Replay`**, and graceful **`Closure`** exit (`Esc` / `Close`).
 4. **Zero-Flash Cold Boot:** `titlePhase` is runtime-only and always initializes to `'idle'` on startup.
 5. **Telugu Zero-Clip Discipline:** Every animated title text node carries `.mt-node-text` (`padding-top/bottom: 0.24em`, `letter-spacing: 0`, `line-height >= 1.40`) and horizontal wipes use bleed-safe `inset(-0.35em ...)`.
+
+---
+
+## 9. Global Theme-Shader Cohesion & Typo-Tolerant Media Search
+1. **Single Global Theme Engine (`applyGlobalTheme` / `applySeasonalPack`):** Every theme click across the **Style Tab** and **Header `Theme` Popover** updates Bible Lower-Third, Full-Screen Bible, Bible Scene Overlay, Worship Lyrics, Media, and Message Title Block together, calling `syncUiControlsFromState()`, `syncLyricsUiPills()`, `renderAll()`, and `scheduleSavePreferences()`.
+2. **Mixed-Usage Flexibility (`themeLinkShader`):** Default ON auto-pairs matching WebGL shader + SVG texture; toggling **Link Shader / Link BG** OFF allows mixing any Lower-Third theme independently with any Full-Screen shader.
+3. **Cache-Key Discipline:** `data-bg-key` and `data-fs-content-key` MUST always include `renderState.theme` and `renderState.seasonalMotif` so persistent DOM guards repaint immediately on theme switches.
+4. **Smart Typo-Tolerant Multi-Engine Image Search:** Combines Wikipedia fuzzy search (`srinfo=suggestion`), OpenSearch type-ahead, Wikimedia Commons, and Openverse in parallel with order-independent Levenshtein church/Bible typo rescue, orientation/source badges, 12-result grid + Load More, and preview-first selection (never silently clobbers active slide title).
