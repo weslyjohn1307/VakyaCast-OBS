@@ -97,3 +97,12 @@ Every fresh session or agent designing or modifying frontend/UX in VakyaCast LT 
 3. **Zero-Asset Offline Motifs & Textures:** Seasonal textures (`xmas_starfield`, `xmas_snow_dust`) and the optional **8-point Star of Bethlehem** emblem (`seasonalMotif: 'bethlehem_star'`) MUST use pure inline SVG so OBS `file:///` works 100% offline with zero external assets. Motifs sit inside flex sibling containers and NEVER clip or overlap Telugu text.
 4. **Light Canvas Safety:** Use `isLightThemeKey(themeKey)` (`clean_light` | `xmas_snow_ivory`) everywhere rather than hardcoding `=== 'clean_light'` so light contrast guards and `.fs-theme-light` inversions stay consistent.
 5. **1-Click Classic Sunday Restore:** Switching into any Christmas pack snapshots non-seasonal preferences into `classicBackupPrefs` so operators can restore their regular Sunday setup in one click.
+
+---
+
+## 8. Playable Message Title Block (`Media → Message Title`)
+1. **Native Unified Architecture:** Lives as the 5th Media type (`data-media-type="title"`), reusing `THEME_CONFIGS` (all classic + Christmas Pack themes), `isLightThemeKey()`, `SANCTUARY_SHADER_PRESETS`, `getSanctuaryTextureCss()`, `getSeasonalMotifSvg()`, IndexedDB Sermon Deck, and strict 3-way mutual exclusion (`Bible` ↔ `Media/Title` ↔ `Lyrics`).
+2. **4 Playable Formats (`cqi` fluid typography):** `lt_cinematic` (Broadcast Lower-Third), `lt_split_ribbon` (Editorial Split Ribbon), `center_card` (Floating Glass Title Card), and `full_bumper` (Full-Screen Title Bumper over Sanctuary Shaders).
+3. **Full Lifecycle Choreography (Opening → Hold → Closure):** Driven by GSAP with persistent DOM (zero flicker across phase changes) and **100% offline CSS fallback** if GSAP is unavailable. Supports `Auto-Close` (`5s–20s` with countdown bar), `Manual Hold`, **`Preview` off-air rehearsal**, **`↻ Replay`**, and graceful **`Closure`** exit (`Esc` / `Close`).
+4. **Zero-Flash Cold Boot:** `titlePhase` is runtime-only and always initializes to `'idle'` on startup.
+5. **Telugu Zero-Clip Discipline:** Every animated title text node carries `.mt-node-text` (`padding-top/bottom: 0.24em`, `letter-spacing: 0`, `line-height >= 1.40`) and horizontal wipes use bleed-safe `inset(-0.35em ...)`.

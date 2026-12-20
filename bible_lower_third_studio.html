@@ -313,6 +313,41 @@
       pointer-events: none;
       z-index: 3;
     }
+
+    /* Message Title Block — Playable Opening → Hold → Closure (Zero Telugu Clipping, Offline CSS Fallback) */
+    .mt-overlay-wrapper {
+      pointer-events: none;
+      transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+    }
+    .mt-overlay-wrapper.mt-hidden {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      transition: opacity 0.32s cubic-bezier(0.55, 0.055, 0.675, 0.19), visibility 0s linear 0.34s;
+    }
+    .mt-overlay-wrapper.mt-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    .mt-node-text {
+      padding-top: 0.24em;
+      padding-bottom: 0.24em;
+      letter-spacing: 0;
+    }
+    .mt-spine {
+      transform-origin: top center;
+    }
+    .mt-divider {
+      transform-origin: left center;
+    }
+    .mt-align-center .mt-divider {
+      transform-origin: center center;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mt-overlay-wrapper, .mt-overlay-wrapper * {
+        transition-duration: 0.12s !important;
+        animation: none !important;
+      }
+    }
     .fs-dimmer-scrim {
       position: absolute;
       inset: 0;
@@ -1692,10 +1727,16 @@
                 </span>
               </div>
               <div class="flex items-center gap-1.5">
-                <div class="flex items-center bg-[#0b0b0e] border border-white/[0.08] rounded-lg p-0.5">
+                <div id="mediaDeckStepButtons" class="flex items-center bg-[#0b0b0e] border border-white/[0.08] rounded-lg p-0.5">
                   <button id="btnMediaDeckPrev" type="button" class="px-2 py-1 rounded text-[11px] text-zinc-400 hover:text-white transition" title="Previous Slide in Deck">◀</button>
                   <button id="btnMediaDeckNext" type="button" class="px-2 py-1 rounded text-[11px] text-zinc-400 hover:text-white transition" title="Next Slide in Deck">▶</button>
                 </div>
+                <button id="btnPreviewPlayTitle" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/[0.09] text-xs font-medium transition" title="Play Opening → Hold → Closure off-air in Preview Monitor only">
+                  Preview
+                </button>
+                <button id="btnReplayTitle" type="button" class="hidden px-2 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/[0.09] text-xs font-medium transition" title="Restart Opening animation from t=0">
+                  ↻
+                </button>
                 <button id="btnPresentMediaNow" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition" title="Show On Air & Switch OBS Scene (Hotkey: Alt+P)">
                   ▶ Show On Air (Alt+P)
                 </button>
@@ -1704,18 +1745,37 @@
                 </button>
               </div>
             </div>
+            <!-- SLIM PROGRESS BAR (Visible during playable Message Title sequence) -->
+            <div id="titleTimelineProgressWrap" class="hidden -mt-1.5 h-1 rounded-full bg-white/[0.06] overflow-hidden">
+              <div id="titleTimelineProgressFill" class="h-full bg-white/80 transition-none" style="width: 0%;"></div>
+            </div>
 
-            <!-- LEVEL 2: CONTEXTUAL MEDIA TYPE SWITCHER (Picture | Quote | Sermon Point | Map) -->
+            <!-- LEVEL 2: CONTEXTUAL MEDIA TYPE SWITCHER (Picture | Quote | Sermon Point | Map | Message Title) -->
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="inline-flex items-center bg-[#0b0b0e] border border-white/[0.09] rounded-lg p-0.5">
+              <div class="inline-flex flex-wrap items-center bg-[#0b0b0e] border border-white/[0.09] rounded-lg p-0.5">
                 <button type="button" data-media-type="picture" class="media-type-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-zinc-950 transition">Picture</button>
                 <button type="button" data-media-type="quote" class="media-type-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">Quote</button>
                 <button type="button" data-media-type="point" class="media-type-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">Sermon Point</button>
                 <button type="button" data-media-type="map" class="media-type-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">Map / Diagram</button>
+                <button type="button" data-media-type="title" class="media-type-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">Message Title</button>
               </div>
               <button id="btnPinMediaToDeck" type="button" class="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/[0.09] text-[11px] font-medium transition" title="Save current slide to Sunday Sermon Deck">
                 + Pin to Deck
               </button>
+            </div>
+
+            <!-- CONTEXTUAL INPUT BLOCK: MESSAGE TITLE BLOCK (Opening → Hold → Closure) -->
+            <div id="mediaTitleBlockGroup" class="hidden flex flex-col gap-1.5 bg-[#0b0b0e] border border-white/[0.08] rounded-xl p-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+                <input id="mtSeriesInput" type="text" placeholder="Series / Kicker (optional, e.g. CHRISTMAS SERVICE 2026)" class="sm:col-span-5 bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1 text-[11px] font-semibold tracking-wider uppercase text-zinc-200 placeholder-zinc-500 outline-none" />
+                <input id="mtScriptureInput" type="text" placeholder="Scripture Ref (optional, e.g. యోహాను 1:5 • John 1:5)" class="sm:col-span-7 bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1 text-[11px] text-zinc-200 placeholder-zinc-500 outline-none" />
+              </div>
+              <input id="mtTitleInput" type="text" value="చీకటిలో ప్రకాశించే నిత్య వెలుగు" placeholder="Main Message Title (Telugu or English)..." class="w-full bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-2 text-sm font-bold text-white placeholder-zinc-500 outline-none" />
+              <input id="mtSubtitleInput" type="text" value="The Light That Shines in Darkness" placeholder="Subtitle / English Translation (optional)" class="w-full bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1.5 text-xs text-zinc-300 placeholder-zinc-500 outline-none" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <input id="mtSpeakerInput" type="text" placeholder="Speaker Name (optional, e.g. Rev. John Wesley)" class="bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1 text-[11px] font-medium text-zinc-200 placeholder-zinc-500 outline-none" />
+                <input id="mtRoleInput" type="text" placeholder="Role / Title (optional, e.g. Senior Pastor)" class="bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1 text-[11px] text-zinc-300 placeholder-zinc-500 outline-none" />
+              </div>
             </div>
 
             <!-- CONTEXTUAL INPUT BLOCK: QUOTE / POINT TEXT (Shown ONLY in Quote or Sermon Point mode) -->
@@ -1780,7 +1840,63 @@
                 <span id="mediaConfigSummaryBadge" class="text-[10px] text-zinc-500">Right Split • 34% • Book Overlay</span>
               </button>
               <div id="mediaConfigDrawerBody" class="hidden px-3 pb-3 pt-2 border-t border-white/[0.07] flex flex-col gap-2">
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
+                <!-- Message Title Format & Playback Controls (Shown ONLY in Message Title mode) -->
+                <div id="mediaTitleConfigGroup" class="hidden flex flex-col gap-2 pb-2 border-b border-white/[0.07]">
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <div>
+                      <label for="selectTitleFormat" class="block text-[10px] text-zinc-400 mb-0.5">Format</label>
+                      <select id="selectTitleFormat" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                        <option value="lt_cinematic">Lower-Third</option>
+                        <option value="lt_split_ribbon">Split Ribbon</option>
+                        <option value="center_card">Glass Card</option>
+                        <option value="full_bumper">Full-Screen Bumper</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="selectTitleMotion" class="block text-[10px] text-zinc-400 mb-0.5">Motion</label>
+                      <select id="selectTitleMotion" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                        <option value="broadcast_mask">Broadcast Rise</option>
+                        <option value="sanctuary_dissolve">Sanctuary Dissolve</option>
+                        <option value="editorial_wipe">Editorial Wipe</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="selectTitleHoldMode" class="block text-[10px] text-zinc-400 mb-0.5">Playback</label>
+                      <select id="selectTitleHoldMode" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                        <option value="auto">Auto-Close Timer</option>
+                        <option value="manual">Hold Until Close</option>
+                      </select>
+                    </div>
+                    <div id="wrapTitleHoldSeconds">
+                      <label for="selectTitleHoldSeconds" class="block text-[10px] text-zinc-400 mb-0.5">Hold Duration</label>
+                      <select id="selectTitleHoldSeconds" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                        <option value="5">5 seconds</option>
+                        <option value="8" selected>8 seconds</option>
+                        <option value="12">12 seconds</option>
+                        <option value="15">15 seconds</option>
+                        <option value="20">20 seconds</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 items-center text-[11px]">
+                    <div id="wrapTitlePosition">
+                      <label for="selectTitlePosition" class="block text-[10px] text-zinc-400 mb-0.5">Screen Anchor</label>
+                      <select id="selectTitlePosition" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                        <option value="bottom-left">Bottom Left</option>
+                        <option value="bottom-center">Bottom Center</option>
+                        <option value="top-left">Top Left</option>
+                      </select>
+                    </div>
+                    <div class="flex flex-col justify-end">
+                      <div class="flex items-center justify-between text-[10px] text-zinc-400 mb-0.5">
+                        <label for="rangeTitleScale">Title Scale</label>
+                        <span id="titleScaleLabel" class="tabular-nums text-zinc-200">100%</span>
+                      </div>
+                      <input id="rangeTitleScale" type="range" min="80" max="125" value="100" class="w-full accent-white" />
+                    </div>
+                  </div>
+                </div>
+                <div id="mediaStandardLayoutGroup" class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
                   <select id="selectMediaLayout" class="sm:col-span-5 bg-[#121216] border border-white/10 rounded-lg px-2 py-1.5 text-[11px] text-zinc-100 font-medium outline-none">
                     <option value="split_right_full" selected>Right Split (Book Overlay)</option>
                     <option value="split_left_full">Left Split Panel</option>
@@ -2952,6 +3068,21 @@
       mediaShowCaption: true,           // Toggle Name/Subtitle plate on picture
       mediaStagedPreview: true,         // Show private OFF-AIR preview in Studio monitor when Picture tab is open
       mediaDeck: [],                    // Custom Sunday Sermon Slide Deck persisted in IndexedDB
+      // Playable Message Title Block (Opening → Hold → Closure — Unified in Media Workspace)
+      titleSeries: '',
+      titleText: 'చీకటిలో ప్రకాశించే నిత్య వెలుగు',
+      titleSubtitle: 'The Light That Shines in Darkness',
+      titleScripture: '',
+      titleSpeaker: '',
+      titleRole: '',
+      titleFormat: 'lt_cinematic',      // 'lt_cinematic' | 'lt_split_ribbon' | 'center_card' | 'full_bumper'
+      titleMotion: 'broadcast_mask',    // 'broadcast_mask' | 'sanctuary_dissolve' | 'editorial_wipe'
+      titleHoldMode: 'auto',            // 'auto' | 'manual'
+      titleHoldSeconds: 8,              // 5 | 8 | 12 | 15 | 20
+      titlePosition: 'bottom-left',     // 'bottom-left' | 'bottom-center' | 'top-left'
+      titleScalePercent: 100,           // 80..125
+      titlePhase: 'idle',               // 'idle' | 'opening' | 'holding' | 'closing' (runtime only, never auto-live on boot)
+      titlePlayNonce: 0,                // Increments on each Play/Replay trigger for synced OBS playback
       // Worship Lyrics Workspace State (Strictly Separated from Bible & Media — Zero Clash!)
       lyricsIsLive: false,
       lyricsClearText: false,           // Interlude mode: keeps Sanctuary motion backdrop alive while fading text out
@@ -3125,6 +3256,18 @@
         mediaSplitWidth: state.mediaSplitWidth,
         mediaShowCaption: Boolean(state.mediaShowCaption),
         mediaStagedPreview: Boolean(state.mediaStagedPreview),
+        titleSeries: state.titleSeries,
+        titleText: state.titleText,
+        titleSubtitle: state.titleSubtitle,
+        titleScripture: state.titleScripture,
+        titleSpeaker: state.titleSpeaker,
+        titleRole: state.titleRole,
+        titleFormat: state.titleFormat,
+        titleMotion: state.titleMotion,
+        titleHoldMode: state.titleHoldMode,
+        titleHoldSeconds: state.titleHoldSeconds,
+        titlePosition: state.titlePosition,
+        titleScalePercent: state.titleScalePercent,
         lyricsMode: state.lyricsMode,
         lyricsShowHeader: Boolean(state.lyricsShowHeader),
         lyricsShowNextCue: Boolean(state.lyricsShowNextCue),
@@ -3171,7 +3314,10 @@
         'highlightColor', 'appendClauseLetter', 'mediaTitle', 'mediaSubtitle',
         'mediaType', 'mediaSubMode', 'mediaZoom', 'mediaSearchSource',
         'mediaLayout', 'mediaFitMode', 'mediaFocalPos', 'mediaSplitWidth',
-        'mediaShowCaption', 'mediaStagedPreview', 'lyricsMode', 'lyricsShowHeader',
+        'mediaShowCaption', 'mediaStagedPreview',
+        'titleSeries', 'titleText', 'titleSubtitle', 'titleScripture', 'titleSpeaker', 'titleRole',
+        'titleFormat', 'titleMotion', 'titleHoldMode', 'titleHoldSeconds', 'titlePosition', 'titleScalePercent',
+        'lyricsMode', 'lyricsShowHeader',
         'lyricsShowNextCue', 'lyricsStripChords', 'lyricsHideRepeatCues', 'lyricsAlign', 'lyricsScalePercent', 'typoAutoFit', 'typoSafeMargin', 'typoLineHeight', 'typoTracking', 'lyricsLtStyle', 'lyricsLtMaxLines', 'lyricsAgenda',
         'obsAutoSwitchScene',
         'obsCameraScene', 'obsPictureScene', 'obsWsUrl', 'obsWsPassword'
@@ -4176,6 +4322,262 @@
       const matteBg = getFullScreenBackdropStyle(renderState.theme, 'theme_solid', theme);
       const hairlineColor = isLightTheme ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.16)';
       const enFontStack = resolveEnglishFontStack(renderState);
+
+      // =========================================================================
+      // MODE 0: PLAYABLE MESSAGE TITLE BLOCK (Opening → Hold → Closure)
+      // Reuses THEME_CONFIGS (Classic + Christmas Pack), Shaders, Textures & Star Motif
+      // =========================================================================
+      if (mediaType === 'title') {
+        const fmt = renderState.titleFormat || 'lt_cinematic';
+        const isBumper = fmt === 'full_bumper';
+        const isCard = fmt === 'center_card';
+        const isRibbon = fmt === 'lt_split_ribbon';
+        const seriesTxt = (renderState.titleSeries || '').trim();
+        const mainTitleTxt = (renderState.titleText || '').trim() || 'Sunday Message Title';
+        const subTitleTxt = (renderState.titleSubtitle || '').trim();
+        const scripTxt = (renderState.titleScripture || '').trim();
+        const speakerTxt = (renderState.titleSpeaker || '').trim();
+        const roleTxt = (renderState.titleRole || '').trim();
+        const hasSpeaker = Boolean(speakerTxt || roleTxt);
+        const titleScale = Math.max(0.80, Math.min(1.25, (parseInt(renderState.titleScalePercent, 10) || 100) / 100));
+        const posKey = renderState.titlePosition || 'bottom-left';
+        const anchorCls = posKey === 'bottom-center'
+          ? 'bottom-[7%] left-1/2 -translate-x-1/2 items-center text-center'
+          : (posKey === 'top-left' ? 'top-[7%] left-[5%] items-start text-left' : 'bottom-[7%] left-[5%] items-start text-left');
+        const isCenterAlign = isBumper || isCard || posKey === 'bottom-center';
+        const activeStar = renderState.seasonalMotif === 'bethlehem_star'
+          ? getSeasonalMotifSvg('bethlehem_star', isBumper ? 26 : 16, theme.badgeColor)
+          : '';
+        const titlePhase = renderState.titlePhase || 'idle';
+        const isTitlePreview = Boolean(renderState._mtPreviewActive);
+        const mtVisible = renderState.mediaIsLive || isTitlePreview || isStagedGhost;
+        const mtVisCls = mtVisible ? 'mt-visible' : 'mt-hidden';
+
+        // Content/appearance signature so persistent DOM updates cleanly without shader blink
+        const mtKey = [
+          fmt, seriesTxt, mainTitleTxt, subTitleTxt, scripTxt, speakerTxt, roleTxt,
+          renderState.theme, renderState.seasonalMotif, posKey, renderState.titleScalePercent,
+          renderState.fsBackdropSource, renderState.fsShaderPreset, renderState.fsTexture
+        ].join('|');
+
+        // Adaptive typography honoring Telugu zero-clip (>= 1.40 line-height, 0.24em pad)
+        const tLen = mainTitleTxt.length;
+        const bumperTitleCqi = tLen > 54 ? '3.4cqi' : (tLen > 30 ? '4.3cqi' : '5.2cqi');
+        const ltTitleCqi = tLen > 54 ? '2.2cqi' : (tLen > 30 ? '2.7cqi' : '3.2cqi');
+        const cardTitleCqi = tLen > 54 ? '2.7cqi' : (tLen > 30 ? '3.4cqi' : '4.0cqi');
+        const effTitleColor = theme.textColor;
+        const effSubColor = isLightTheme ? '#334155' : 'rgba(241, 245, 249, 0.88)';
+        const effMutedColor = isLightTheme ? '#475569' : 'rgba(226, 232, 240, 0.72)';
+        const effHeaderBg = isLightTheme ? 'rgba(15, 23, 42, 0.05)' : 'rgba(0, 0, 0, 0.34)';
+        const effBorder = isLightTheme ? 'rgba(15, 23, 42, 0.16)' : theme.borderColor;
+        const effHairline = isLightTheme ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.16)';
+
+        const titleBadgeGhost = (!isFullOverlay && !renderState.mediaIsLive && !isTitlePreview && isStagedGhost) ? `
+          <div class="absolute top-2 left-2 z-30 px-2 py-0.5 rounded-md bg-black/80 text-zinc-200 text-[9px] font-semibold uppercase tracking-wider border border-white/15">
+            TITLE STAGED • OFF AIR
+          </div>
+        ` : '';
+
+        if (isBumper) {
+          // Format 4: FULL-SCREEN TITLE BUMPER (Reuses Sanctuary WebGL Shader Lab & Textures!)
+          const fsSrc = renderState.fsBackdropSource || 'shader';
+          const shPreset = SANCTUARY_SHADER_PRESETS[renderState.fsShaderPreset] || SANCTUARY_SHADER_PRESETS.deep_navy_waves;
+          const isBumperLight = (fsSrc === 'shader' && shPreset.isLight) || (fsSrc === 'solid' && isLightTheme && renderState.fsBackdrop !== 'pure_black');
+          const bgStyle = fsSrc === 'solid'
+            ? getFullScreenBackdropStyle(renderState.theme, renderState.fsBackdrop || 'theme_solid', theme)
+            : `background: ${shPreset.cssFallback};`;
+          const texCss = getSanctuaryTextureCss(renderState.fsTexture || 'fine_grain', isBumperLight);
+          const texOp = Math.max(0, Math.min(25, parseInt(renderState.fsTextureOpacity, 10) || 10)) / 100;
+          const bText = isBumperLight ? '#0f172a' : (shPreset.textColor || '#f8fafc');
+          const bAccent = isBumperLight ? '#8a5a10' : (shPreset.refAccent || theme.badgeColor);
+          const bSub = isBumperLight ? '#334155' : 'rgba(241, 245, 249, 0.88)';
+          const bHair = isBumperLight ? 'rgba(15, 23, 42, 0.18)' : 'rgba(255, 255, 255, 0.20)';
+
+          return `
+            <div
+              class="mt-overlay-wrapper fs-wrapper ${mtVisCls} mt-align-center absolute inset-0 z-30 flex flex-col items-center justify-center text-center"
+              data-mt-root="1"
+              data-mt-format="full_bumper"
+              data-mt-key="${escapeHtml(mtKey)}"
+              data-mt-phase="${escapeHtml(titlePhase)}"
+              style="${bgStyle} container-type: inline-size; padding: 5% 6%; font-family: ${fontStack};"
+            >
+              ${fsSrc === 'shader' ? `<div class="fs-backdrop-layer" data-bg-key="mt|${escapeHtml(renderState.fsShaderPreset)}|${escapeHtml(renderState.fsTexture)}"><canvas class="fs-shader-canvas"></canvas>${texCss ? `<div class="fs-texture-overlay" style="${texCss} opacity:${texOp.toFixed(2)};"></div>` : ''}</div>` : (texCss ? `<div class="fs-texture-overlay" style="${texCss} opacity:${texOp.toFixed(2)};"></div>` : '<div class="fs-grain-layer"></div>')}
+              ${titleBadgeGhost}
+              <div class="relative z-10 w-full max-w-[88%] flex flex-col items-center text-center" style="transform: scale(${titleScale}); gap: 1.4cqi;">
+                ${(seriesTxt || activeStar) ? `
+                  <div class="mt-eyebrow inline-flex items-center gap-2.5" style="color: ${bAccent}; font-size: 1.35cqi; font-weight: 800; letter-spacing: 0.20em; text-transform: uppercase; font-family: ${enFontStack};">
+                    ${activeStar}${seriesTxt ? `<span>${escapeHtml(seriesTxt)}</span>` : ''}${activeStar && !seriesTxt ? '' : ''}
+                  </div>
+                ` : ''}
+                <div class="mt-divider w-full max-w-[26cqi]" style="height: 1px; background: linear-gradient(90deg, transparent 0%, ${bAccent} 50%, transparent 100%);"></div>
+                <div class="mt-title mt-node-text" style="color: ${bText}; font-size: ${bumperTitleCqi}; font-weight: 800; line-height: 1.42; max-width: 92%;">
+                  ${escapeHtml(mainTitleTxt)}
+                </div>
+                ${subTitleTxt ? `
+                  <div class="mt-subtitle mt-node-text" style="color: ${bSub}; font-size: 2.05cqi; font-weight: 500; line-height: 1.36; font-family: ${enFontStack}; margin-top: -0.6cqi;">
+                    ${escapeHtml(subTitleTxt)}
+                  </div>
+                ` : ''}
+                ${scripTxt ? `
+                  <div class="mt-scripture mt-node-text px-4 py-1 rounded-full" style="color: ${bAccent}; font-size: 1.45cqi; font-weight: 700; border: 1px solid ${bHair}; background: ${isBumperLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)'}; line-height: 1.40;">
+                    ${escapeHtml(scripTxt)}
+                  </div>
+                ` : ''}
+                ${hasSpeaker ? `
+                  <div class="mt-speaker mt-node-text flex flex-col items-center" style="margin-top: 1.0cqi; padding-top: 1.0cqi; border-top: 1px solid ${bHair}; min-width: 24cqi;">
+                    ${speakerTxt ? `<span style="color: ${bText}; font-size: 1.65cqi; font-weight: 700; line-height: 1.36; font-family: ${enFontStack};">${escapeHtml(speakerTxt)}</span>` : ''}
+                    ${roleTxt ? `<span style="color: ${bAccent}; font-size: 1.15cqi; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; font-family: ${enFontStack}; opacity: 0.90;">${escapeHtml(roleTxt)}</span>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        if (isCard) {
+          // Format 3: FLOATING GLASS TITLE CARD (Centered over softly dimmed camera)
+          return `
+            <div
+              class="mt-overlay-wrapper ${mtVisCls} mt-align-center absolute inset-0 z-30 flex items-center justify-center"
+              data-mt-root="1"
+              data-mt-format="center_card"
+              data-mt-key="${escapeHtml(mtKey)}"
+              data-mt-phase="${escapeHtml(titlePhase)}"
+              style="background: rgba(0,0,0,0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); container-type: inline-size; padding: 5%; font-family: ${fontStack};"
+            >
+              ${titleBadgeGhost}
+              <div
+                class="mt-card relative w-full max-w-[68%] flex flex-col items-center text-center rounded-2xl"
+                style="background: ${theme.cardBg}; border: 1px solid ${effBorder}; box-shadow: ${theme.shadow}; padding: 3.6cqi 4.2cqi; gap: 1.15cqi; transform: scale(${titleScale});"
+              >
+                <div class="mt-spine w-16 h-1 rounded-full" style="background: ${theme.accentBar}; transform-origin: center center;"></div>
+                ${(seriesTxt || activeStar) ? `
+                  <div class="mt-eyebrow inline-flex items-center gap-2" style="color: ${theme.badgeColor}; font-size: 1.15cqi; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; font-family: ${enFontStack};">
+                    ${activeStar}${seriesTxt ? `<span>${escapeHtml(seriesTxt)}</span>` : ''}
+                  </div>
+                ` : ''}
+                <div class="mt-title mt-node-text" style="color: ${effTitleColor}; font-size: ${cardTitleCqi}; font-weight: 800; line-height: 1.42;">
+                  ${escapeHtml(mainTitleTxt)}
+                </div>
+                ${subTitleTxt ? `
+                  <div class="mt-subtitle mt-node-text" style="color: ${effSubColor}; font-size: 1.70cqi; font-weight: 500; line-height: 1.38; font-family: ${enFontStack}; margin-top: -0.5cqi;">
+                    ${escapeHtml(subTitleTxt)}
+                  </div>
+                ` : ''}
+                <div class="mt-divider w-full max-w-[60%]" style="height: 1px; background: ${effHairline};"></div>
+                ${(scripTxt || hasSpeaker) ? `
+                  <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+                    ${scripTxt ? `<span class="mt-scripture mt-node-text" style="color: ${theme.badgeColor}; font-size: 1.30cqi; font-weight: 700; line-height: 1.40;">${escapeHtml(scripTxt)}</span>` : ''}
+                    ${(scripTxt && hasSpeaker) ? `<span style="color: ${effMutedColor}; opacity: 0.45;">•</span>` : ''}
+                    ${hasSpeaker ? `
+                      <span class="mt-speaker mt-node-text inline-flex items-baseline gap-2" style="font-family: ${enFontStack}; line-height: 1.36;">
+                        ${speakerTxt ? `<span style="color: ${effTitleColor}; font-size: 1.35cqi; font-weight: 700;">${escapeHtml(speakerTxt)}</span>` : ''}
+                        ${roleTxt ? `<span style="color: ${effMutedColor}; font-size: 1.05cqi; font-weight: 500;">${escapeHtml(roleTxt)}</span>` : ''}
+                      </span>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        if (isRibbon) {
+          // Format 2: EDITORIAL SPLIT RIBBON (Dual-band Horizontal Architectural Lower-Third)
+          return `
+            <div
+              class="mt-overlay-wrapper ${mtVisCls} ${isCenterAlign ? 'mt-align-center' : ''} absolute ${anchorCls} z-30 w-[82%] max-w-[1440px]"
+              data-mt-root="1"
+              data-mt-format="lt_split_ribbon"
+              data-mt-key="${escapeHtml(mtKey)}"
+              data-mt-phase="${escapeHtml(titlePhase)}"
+              style="container-type: inline-size; font-family: ${fontStack};"
+            >
+              ${titleBadgeGhost}
+              <div
+                class="mt-card w-full flex flex-col sm:flex-row items-stretch rounded-xl overflow-hidden"
+                style="background: ${theme.cardBg}; border: 1px solid ${effBorder}; box-shadow: ${theme.shadow}; transform: scale(${titleScale}); transform-origin: ${posKey.includes('center') ? 'bottom center' : 'bottom left'};"
+              >
+                <div class="mt-spine w-1.5 shrink-0" style="background: ${theme.accentBar};"></div>
+                <div class="flex-1 flex flex-col justify-center" style="padding: 1.4cqi 2.2cqi; gap: 0.25cqi;">
+                  ${(seriesTxt || activeStar) ? `
+                    <div class="mt-eyebrow inline-flex items-center gap-1.5" style="color: ${theme.badgeColor}; font-size: 1.05cqi; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; font-family: ${enFontStack};">
+                      ${activeStar}${seriesTxt ? `<span>${escapeHtml(seriesTxt)}</span>` : ''}
+                    </div>
+                  ` : ''}
+                  <div class="mt-title mt-node-text" style="color: ${effTitleColor}; font-size: ${ltTitleCqi}; font-weight: 800; line-height: 1.40;">
+                    ${escapeHtml(mainTitleTxt)}
+                  </div>
+                  ${subTitleTxt ? `
+                    <div class="mt-subtitle mt-node-text" style="color: ${effSubColor}; font-size: 1.45cqi; font-weight: 500; line-height: 1.36; font-family: ${enFontStack}; margin-top: -0.2cqi;">
+                      ${escapeHtml(subTitleTxt)}
+                    </div>
+                  ` : ''}
+                </div>
+                ${(scripTxt || hasSpeaker) ? `
+                  <div class="flex flex-col justify-center shrink-0" style="background: ${effHeaderBg}; border-left: 1px solid ${effHairline}; padding: 1.3cqi 2.0cqi; gap: 0.3cqi; min-width: 24%;">
+                    ${scripTxt ? `<div class="mt-scripture mt-node-text" style="color: ${theme.badgeColor}; font-size: 1.32cqi; font-weight: 700; line-height: 1.40;">${escapeHtml(scripTxt)}</div>` : ''}
+                    ${hasSpeaker ? `
+                      <div class="mt-speaker mt-node-text flex flex-col" style="font-family: ${enFontStack};">
+                        ${speakerTxt ? `<span style="color: ${effTitleColor}; font-size: 1.38cqi; font-weight: 700; line-height: 1.32;">${escapeHtml(speakerTxt)}</span>` : ''}
+                        ${roleTxt ? `<span style="color: ${effMutedColor}; font-size: 1.00cqi; font-weight: 600; letter-spacing: 0.10em; text-transform: uppercase;">${escapeHtml(roleTxt)}</span>` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        // Format 1 (Default): BROADCAST LOWER-THIRD (`lt_cinematic`) — Clean, Reverent, Full Camera Visible
+        return `
+          <div
+            class="mt-overlay-wrapper ${mtVisCls} ${isCenterAlign ? 'mt-align-center' : ''} absolute ${anchorCls} z-30 w-[76%] max-w-[1320px]"
+            data-mt-root="1"
+            data-mt-format="lt_cinematic"
+            data-mt-key="${escapeHtml(mtKey)}"
+            data-mt-phase="${escapeHtml(titlePhase)}"
+            style="container-type: inline-size; font-family: ${fontStack};"
+          >
+            ${titleBadgeGhost}
+            <div
+              class="mt-card w-full flex items-stretch rounded-xl"
+              style="background: ${theme.cardBg}; border: 1px solid ${effBorder}; box-shadow: ${theme.shadow}; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transform: scale(${titleScale}); transform-origin: ${posKey.includes('center') ? 'bottom center' : 'bottom left'};"
+            >
+              <div class="mt-spine w-1.5 shrink-0 rounded-l-xl" style="background: ${theme.accentBar};"></div>
+              <div class="flex-1 flex flex-col ${isCenterAlign ? 'items-center text-center' : 'items-start text-left'}" style="padding: 1.45cqi 2.25cqi; gap: 0.25cqi;">
+                ${(seriesTxt || activeStar) ? `
+                  <div class="mt-eyebrow inline-flex items-center gap-2" style="color: ${theme.badgeColor}; font-size: 1.12cqi; font-weight: 800; letter-spacing: 0.17em; text-transform: uppercase; font-family: ${enFontStack};">
+                    ${activeStar}${seriesTxt ? `<span>${escapeHtml(seriesTxt)}</span>` : ''}
+                  </div>
+                ` : ''}
+                <div class="mt-title mt-node-text" style="color: ${effTitleColor}; font-size: ${ltTitleCqi}; font-weight: 800; line-height: 1.40;">
+                  ${escapeHtml(mainTitleTxt)}
+                </div>
+                ${subTitleTxt ? `
+                  <div class="mt-subtitle mt-node-text" style="color: ${effSubColor}; font-size: 1.50cqi; font-weight: 500; line-height: 1.36; font-family: ${enFontStack}; margin-top: -0.25cqi;">
+                    ${escapeHtml(subTitleTxt)}
+                  </div>
+                ` : ''}
+                ${(scripTxt || hasSpeaker) ? `
+                  <div class="mt-divider w-full" style="height: 1px; background: ${effHairline}; margin: 0.45cqi 0;"></div>
+                  <div class="w-full flex flex-wrap items-baseline ${isCenterAlign ? 'justify-center' : 'justify-between'} gap-x-4 gap-y-0.5">
+                    ${scripTxt ? `<span class="mt-scripture mt-node-text" style="color: ${theme.badgeColor}; font-size: 1.30cqi; font-weight: 700; line-height: 1.40;">${escapeHtml(scripTxt)}</span>` : '<span></span>'}
+                    ${hasSpeaker ? `
+                      <span class="mt-speaker mt-node-text inline-flex items-baseline gap-2" style="font-family: ${enFontStack}; line-height: 1.35;">
+                        ${speakerTxt ? `<span style="color: ${effTitleColor}; font-size: 1.35cqi; font-weight: 700;">${escapeHtml(speakerTxt)}</span>` : ''}
+                        ${roleTxt ? `<span style="color: ${effMutedColor}; font-size: 1.05cqi; font-weight: 500;">${escapeHtml(roleTxt)}</span>` : ''}
+                      </span>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
 
       // =========================================================================
       // MODE A: SERMON QUOTE & SERMON POINT BROADCAST CARDS (Zero Photoshop Needed)
@@ -5826,6 +6228,20 @@
         mediaFocalPos: state.mediaFocalPos,
         mediaSplitWidth: state.mediaSplitWidth,
         mediaShowCaption: state.mediaShowCaption,
+        titleSeries: state.titleSeries,
+        titleText: state.titleText,
+        titleSubtitle: state.titleSubtitle,
+        titleScripture: state.titleScripture,
+        titleSpeaker: state.titleSpeaker,
+        titleRole: state.titleRole,
+        titleFormat: state.titleFormat,
+        titleMotion: state.titleMotion,
+        titleHoldMode: state.titleHoldMode,
+        titleHoldSeconds: state.titleHoldSeconds,
+        titlePosition: state.titlePosition,
+        titleScalePercent: state.titleScalePercent,
+        titlePhase: state.titlePhase || 'idle',
+        titlePlayNonce: state.titlePlayNonce || 0,
         lyricsIsLive: Boolean(state.lyricsIsLive),
         lyricsClearText: Boolean(state.lyricsClearText),
         lyricsMode: state.lyricsMode,
@@ -6066,16 +6482,41 @@
         mediaSplitRow.classList.toggle('hidden', !isMediaSplit);
       }
 
-      // Contextual Media Studio Visibility (Picture | Quote | Sermon Point | Map)
+      // Contextual Media Studio Visibility (Picture | Quote | Sermon Point | Map | Message Title)
       const mType = state.mediaType || 'picture';
+      const isTitleCard = mType === 'title';
       const isTextCard = mType === 'quote' || mType === 'point';
+      document.getElementById('mediaTitleBlockGroup')?.classList.toggle('hidden', !isTitleCard);
+      document.getElementById('mediaTitleConfigGroup')?.classList.toggle('hidden', !isTitleCard);
+      document.getElementById('mediaStandardLayoutGroup')?.classList.toggle('hidden', isTitleCard);
+      document.getElementById('mediaDropZone')?.classList.toggle('hidden', isTitleCard);
       document.getElementById('mediaTextCardGroup')?.classList.toggle('hidden', !isTextCard);
       document.getElementById('wrapMediaPointLabel')?.classList.toggle('hidden', mType !== 'point');
       document.getElementById('wrapMediaQuoteText')?.classList.toggle('hidden', mType !== 'quote');
-      document.getElementById('wrapMediaDropThumb')?.classList.toggle('hidden', isTextCard);
-      document.getElementById('mediaImageSourceGroup')?.classList.toggle('hidden', isTextCard);
-      document.getElementById('wrapMediaZoom')?.classList.toggle('hidden', isTextCard);
-      document.getElementById('wrapMediaSubModePills')?.classList.toggle('hidden', isTextCard);
+      document.getElementById('wrapMediaDropThumb')?.classList.toggle('hidden', isTextCard || isTitleCard);
+      document.getElementById('mediaImageSourceGroup')?.classList.toggle('hidden', isTextCard || isTitleCard);
+      document.getElementById('wrapMediaZoom')?.classList.toggle('hidden', isTextCard || isTitleCard);
+      document.getElementById('wrapMediaSubModePills')?.classList.toggle('hidden', isTextCard || isTitleCard);
+      document.getElementById('btnPreviewPlayTitle')?.classList.toggle('hidden', !isTitleCard);
+      document.getElementById('btnReplayTitle')?.classList.toggle('hidden', !isTitleCard);
+      document.getElementById('titleTimelineProgressWrap')?.classList.toggle('hidden', !isTitleCard);
+      document.getElementById('wrapTitleHoldSeconds')?.classList.toggle('hidden', (state.titleHoldMode || 'auto') !== 'auto');
+      document.getElementById('wrapTitlePosition')?.classList.toggle('hidden', (state.titleFormat || 'lt_cinematic') === 'full_bumper' || (state.titleFormat || 'lt_cinematic') === 'center_card');
+      const btnAir = document.getElementById('btnPresentMediaNow');
+      const btnHide = document.getElementById('btnHideMediaNow');
+      if (btnAir && btnHide) {
+        if (isTitleCard) {
+          btnAir.textContent = '▶ Play Title';
+          btnAir.title = 'Play Opening → Hold → Closure ON AIR (Alt+P)';
+          btnHide.textContent = 'Close';
+          btnHide.title = 'Play Closure Animation & Hide (Esc)';
+        } else {
+          btnAir.textContent = '▶ Show On Air (Alt+P)';
+          btnAir.title = 'Show On Air & Switch OBS Scene (Hotkey: Alt+P)';
+          btnHide.textContent = 'Hide';
+          btnHide.title = 'Hide & Return to Center Stage';
+        }
+      }
 
       // Update Media Type Switcher active pills
       document.querySelectorAll('.media-type-btn').forEach(btn => {
@@ -6114,13 +6555,26 @@
         }[state.mediaLayout || 'split_right_full'] || 'Split';
         const zoomTxt = (state.mediaZoom && state.mediaZoom > 100 && !isTextCard) ? ` • ${state.mediaZoom}%` : '';
         const sceneTxt = state.obsAutoSwitchScene ? ` • ${state.obsPictureScene || 'Book Overlay'}` : '';
-        cfgBadge.textContent = isTextCard ? `Broadcast Card${sceneTxt}` : `${layoutShort}${zoomTxt}${sceneTxt}`;
+        if (isTitleCard) {
+          const fmtLbl = { lt_cinematic: 'Lower-Third', lt_split_ribbon: 'Split Ribbon', center_card: 'Glass Card', full_bumper: 'Full Bumper' }[state.titleFormat || 'lt_cinematic'] || 'Lower-Third';
+          const holdLbl = (state.titleHoldMode || 'auto') === 'auto' ? `Auto ${state.titleHoldSeconds || 8}s` : 'Manual Hold';
+          cfgBadge.textContent = `${fmtLbl} • ${holdLbl}`;
+        } else {
+          cfgBadge.textContent = isTextCard ? `Broadcast Card${sceneTxt}` : `${layoutShort}${zoomTxt}${sceneTxt}`;
+        }
       }
 
-      // Update Picture Live Status Pill & Staged Thumbnail
+      // Update Picture / Title Live Status Pill & Staged Thumbnail
       const mediaPill = document.getElementById('mediaLiveStatusPill');
       if (mediaPill) {
-        if (state.mediaIsLive) {
+        if (isTitleCard && state.titlePhase && state.titlePhase !== 'idle') {
+          const phaseTxt = state.titlePhase === 'opening' ? '● OPENING' : (state.titlePhase === 'closing' ? '● CLOSING' : '● HOLDING');
+          const prefix = state._mtPreviewActive && !state.mediaIsLive ? 'PREVIEW ' : '';
+          mediaPill.textContent = prefix + phaseTxt;
+          mediaPill.className = state.mediaIsLive
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/50 animate-pulse'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
+        } else if (state.mediaIsLive) {
           mediaPill.textContent = '● ON AIR';
           mediaPill.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/50 animate-pulse';
         } else {
@@ -6851,6 +7305,223 @@
       }
     }
 
+    // Playable Message Title Block GSAP Engine (Opening → Hold → Closure + 100% Offline CSS Fallback)
+    const mtContainerPlayMeta = new WeakMap();
+    const mtActiveTimelines = new WeakMap();
+    let mtHoldTimerId = null;
+    let mtOpenTimerId = null;
+    let mtCloseTimerId = null;
+    let mtProgressRafId = null;
+    let mtHoldStartTs = 0;
+    let mtHoldTotalMs = 8000;
+
+    function clearMessageTitleTimers() {
+      if (mtHoldTimerId) { clearTimeout(mtHoldTimerId); mtHoldTimerId = null; }
+      if (mtOpenTimerId) { clearTimeout(mtOpenTimerId); mtOpenTimerId = null; }
+      if (mtCloseTimerId) { clearTimeout(mtCloseTimerId); mtCloseTimerId = null; }
+      if (mtProgressRafId) { cancelAnimationFrame(mtProgressRafId); mtProgressRafId = null; }
+    }
+
+    function setTitleProgressBar(pct, active = false) {
+      const fill = document.getElementById('titleTimelineProgressFill');
+      if (!fill) return;
+      fill.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`;
+      fill.style.opacity = active ? '1' : '0.35';
+    }
+
+    function startTitleHoldCountdownBar(totalMs) {
+      mtHoldStartTs = performance.now();
+      mtHoldTotalMs = Math.max(1000, totalMs);
+      const tick = () => {
+        if (state.titlePhase !== 'holding') return;
+        const elapsed = performance.now() - mtHoldStartTs;
+        const pct = Math.min(100, (elapsed / mtHoldTotalMs) * 100);
+        setTitleProgressBar(pct, true);
+        const rem = Math.max(0, (mtHoldTotalMs - elapsed) / 1000);
+        const pill = document.getElementById('mediaLiveStatusPill');
+        if (pill && state.mediaType === 'title') {
+          const pfx = state._mtPreviewActive && !state.mediaIsLive ? 'PREVIEW ' : '';
+          pill.textContent = `${pfx}● HOLD ${rem.toFixed(1)}s`;
+        }
+        if (elapsed < mtHoldTotalMs) {
+          mtProgressRafId = requestAnimationFrame(tick);
+        }
+      };
+      mtProgressRafId = requestAnimationFrame(tick);
+    }
+
+    function playMessageTitleGsapMotion(mtRoot, phase, motionStyle, onCompleteCb) {
+      if (!mtRoot) { if (onCompleteCb) onCompleteCb(); return; }
+      const prevTl = mtActiveTimelines.get(mtRoot);
+      if (prevTl) { try { prevTl.kill(); } catch (e) {} }
+
+      const card = mtRoot.querySelector('.mt-card');
+      const spine = mtRoot.querySelector('.mt-spine');
+      const divider = mtRoot.querySelector('.mt-divider');
+      const eyebrow = mtRoot.querySelector('.mt-eyebrow');
+      const title = mtRoot.querySelector('.mt-title');
+      const subtitle = mtRoot.querySelector('.mt-subtitle');
+      const scripture = mtRoot.querySelector('.mt-scripture');
+      const speaker = mtRoot.querySelector('.mt-speaker');
+      const targets = [card, spine, divider, eyebrow, title, subtitle, scripture, speaker].filter(Boolean);
+
+      // Offline CSS fallback if GSAP CDN is unavailable inside offline OBS
+      if (typeof gsap === 'undefined') {
+        if (phase === 'closing') {
+          mtRoot.classList.remove('mt-visible');
+          mtRoot.classList.add('mt-hidden');
+          setTimeout(() => { if (onCompleteCb) onCompleteCb(); }, 380);
+        } else {
+          mtRoot.classList.remove('mt-hidden');
+          mtRoot.classList.add('mt-visible');
+          setTimeout(() => { if (onCompleteCb) onCompleteCb(); }, 420);
+        }
+        return;
+      }
+
+      gsap.killTweensOf(targets);
+      gsap.killTweensOf(mtRoot);
+      const isBumper = mtRoot.getAttribute('data-mt-format') === 'full_bumper';
+      const isCard = mtRoot.getAttribute('data-mt-format') === 'center_card';
+      const tl = gsap.timeline({ onComplete: () => { if (onCompleteCb) onCompleteCb(); } });
+      mtActiveTimelines.set(mtRoot, tl);
+
+      if (phase === 'closing') {
+        // Reverse Closure Choreography (~0.85s) — graceful broadcast exit
+        if (speaker || scripture) tl.to([speaker, scripture].filter(Boolean), { opacity: 0, y: 6, duration: 0.24, ease: 'power2.in' }, 0);
+        if (subtitle) tl.to(subtitle, { opacity: 0, y: 6, duration: 0.24, ease: 'power2.in' }, 0.05);
+        if (title) {
+          if (motionStyle === 'editorial_wipe') {
+            tl.to(title, { opacity: 0, clipPath: 'inset(-0.35em 100% -0.35em 0)', duration: 0.30, ease: 'power3.in' }, 0.10);
+          } else {
+            tl.to(title, { opacity: 0, y: 10, duration: 0.30, ease: 'power3.in' }, 0.10);
+          }
+        }
+        if (eyebrow) tl.to(eyebrow, { opacity: 0, duration: 0.22, ease: 'power2.in' }, 0.20);
+        if (divider) tl.to(divider, { scaleX: 0, opacity: 0, duration: 0.28, ease: 'power3.inOut' }, 0.24);
+        if (spine) tl.to(spine, isCard ? { scaleX: 0, opacity: 0, duration: 0.28, ease: 'power3.inOut' } : { scaleY: 0, opacity: 0, duration: 0.28, ease: 'power3.inOut' }, 0.26);
+        if (card) tl.to(card, { opacity: 0, y: isCard ? 12 : 16, duration: 0.34, ease: 'power2.in' }, 0.38);
+        tl.to(mtRoot, { opacity: 0, duration: isBumper ? 0.42 : 0.32, ease: 'power2.in' }, 0.42);
+        return;
+      }
+
+      // Opening Choreography (~1.15s) — Series → Title → Subtitle/Scripture → Speaker
+      gsap.set(mtRoot, { opacity: 1 });
+      if (card) {
+        tl.fromTo(card,
+          { opacity: 0, y: isCard ? 16 : 22 },
+          { opacity: 1, y: 0, duration: 0.40, ease: 'power3.out', clearProps: 'transform' },
+          0
+        );
+      } else if (isBumper) {
+        tl.fromTo(mtRoot, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.out' }, 0);
+      }
+      if (spine) {
+        tl.fromTo(spine,
+          isCard ? { scaleX: 0, opacity: 0 } : { scaleY: 0, opacity: 0 },
+          isCard ? { scaleX: 1, opacity: 1, duration: 0.42, ease: 'power3.out' } : { scaleY: 1, opacity: 1, duration: 0.42, ease: 'power3.out' },
+          0.08
+        );
+      }
+      if (divider) tl.fromTo(divider, { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.42, ease: 'power3.out' }, 0.14);
+      if (eyebrow) tl.fromTo(eyebrow, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out', clearProps: 'transform' }, 0.18);
+      if (title) {
+        if (motionStyle === 'sanctuary_dissolve') {
+          tl.fromTo(title, { opacity: 0, scale: 0.985 }, { opacity: 1, scale: 1, duration: 0.50, ease: 'power2.out', clearProps: 'transform' }, 0.26);
+        } else if (motionStyle === 'editorial_wipe') {
+          // Bleed-safe vertical -0.35em guarantees Telugu diacritics & ottulu never clip!
+          tl.fromTo(title, { opacity: 0, clipPath: 'inset(-0.35em 100% -0.35em 0)' }, { opacity: 1, clipPath: 'inset(-0.35em -0.1em -0.35em -0.1em)', duration: 0.54, ease: 'power3.out', clearProps: 'clipPath' }, 0.26);
+        } else {
+          tl.fromTo(title, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.52, ease: 'power3.out', clearProps: 'transform' }, 0.26);
+        }
+      }
+      if (subtitle) tl.fromTo(subtitle, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.40, ease: 'power2.out', clearProps: 'transform' }, 0.44);
+      if (scripture) tl.fromTo(scripture, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out', clearProps: 'transform' }, 0.52);
+      if (speaker) tl.fromTo(speaker, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out', clearProps: 'transform' }, 0.62);
+    }
+
+    function readTitleInputsIntoState() {
+      const g = id => document.getElementById(id);
+      if (g('mtSeriesInput')) state.titleSeries = g('mtSeriesInput').value.trim();
+      if (g('mtTitleInput')) state.titleText = g('mtTitleInput').value.trim() || 'Message Title';
+      if (g('mtSubtitleInput')) state.titleSubtitle = g('mtSubtitleInput').value.trim();
+      if (g('mtScriptureInput')) state.titleScripture = g('mtScriptureInput').value.trim();
+      if (g('mtSpeakerInput')) state.titleSpeaker = g('mtSpeakerInput').value.trim();
+      if (g('mtRoleInput')) state.titleRole = g('mtRoleInput').value.trim();
+    }
+
+    function stopMessageTitleHard() {
+      clearMessageTitleTimers();
+      state.titlePhase = 'idle';
+      state._mtPreviewActive = false;
+      setTitleProgressBar(0, false);
+    }
+
+    function playMessageTitleSequence(isPreviewOnly = false) {
+      readTitleInputsIntoState();
+      clearMessageTitleTimers();
+      state.mediaType = 'title';
+      if (!isPreviewOnly) {
+        // Strict mutual exclusion on air
+        state.isLive = false;
+        state.lyricsIsLive = false;
+        clearAutoHideTimers();
+        state.mediaIsLive = true;
+        state._mtPreviewActive = false;
+      } else {
+        state._mtPreviewActive = true;
+      }
+      state.titlePhase = 'opening';
+      state.titlePlayNonce = (state.titlePlayNonce || 0) + 1;
+      setTitleProgressBar(0, true);
+      renderAll();
+
+      // Advance to Holding phase after Opening (~1.15s)
+      mtOpenTimerId = setTimeout(() => {
+        if (state.titlePhase !== 'opening') return;
+        state.titlePhase = 'holding';
+        if (!isPreviewOnly) broadcastStateToOverlays();
+        if (typeof syncUiControlsFromState === 'function') syncUiControlsFromState();
+        if ((state.titleHoldMode || 'auto') === 'auto') {
+          const holdMs = Math.max(3, parseInt(state.titleHoldSeconds, 10) || 8) * 1000;
+          startTitleHoldCountdownBar(holdMs);
+          mtHoldTimerId = setTimeout(() => {
+            if (state.titlePhase === 'holding') closeMessageTitleSequence(false);
+          }, holdMs);
+        } else {
+          setTitleProgressBar(100, true);
+        }
+      }, 1150);
+
+      showToast(isPreviewOnly ? 'Previewing Title sequence (Off-Air)' : `Title ON AIR: ${state.titleText}`);
+    }
+
+    function closeMessageTitleSequence(instant = false) {
+      const wasActive = state.titlePhase !== 'idle' || (state.mediaType === 'title' && state.mediaIsLive);
+      clearMessageTitleTimers();
+      if (!wasActive) return;
+      if (instant) {
+        state.titlePhase = 'idle';
+        state._mtPreviewActive = false;
+        if (state.mediaType === 'title') state.mediaIsLive = false;
+        setTitleProgressBar(0, false);
+        renderAll();
+        return;
+      }
+      state.titlePhase = 'closing';
+      setTitleProgressBar(100, false);
+      renderStagePreview();
+      broadcastStateToOverlays();
+      if (typeof syncUiControlsFromState === 'function') syncUiControlsFromState();
+      mtCloseTimerId = setTimeout(() => {
+        state.titlePhase = 'idle';
+        state._mtPreviewActive = false;
+        if (state.mediaType === 'title') state.mediaIsLive = false;
+        setTitleProgressBar(0, false);
+        renderAll();
+      }, 880);
+    }
+
     // True Two-Way Binary-Search Broadcast Auto-Fit Engine (<2ms synchronous before paint — fills Safe TV Box cleanly!)
     function autoFitFullScreenStage(container) {
       if (!container) return;
@@ -7048,7 +7719,56 @@
         }
       }
 
+      // Persistent DOM guard for Playable Message Title Block (zero blink across Opening → Hold → Closure!)
+      const existingMt = container.querySelector('.mt-overlay-wrapper[data-mt-root="1"]');
+      if (existingMt && (renderSrc.mediaType === 'title') && !lyricsActive && !renderSrc.isLive) {
+        const tplMt = document.createElement('template');
+        tplMt.innerHTML = html;
+        const nextMt = tplMt.content.querySelector('.mt-overlay-wrapper[data-mt-root="1"]');
+        if (nextMt && existingMt.getAttribute('data-mt-key') === nextMt.getAttribute('data-mt-key')) {
+          existingMt.setAttribute('data-mt-phase', nextMt.getAttribute('data-mt-phase') || 'idle');
+          const curPhase = renderSrc.titlePhase || 'idle';
+          const curNonce = renderSrc.titlePlayNonce || 0;
+          const meta = mtContainerPlayMeta.get(container) || { nonce: -1, phase: 'idle' };
+          if (curPhase === 'opening' && curNonce !== meta.nonce) {
+            existingMt.className = nextMt.className;
+            mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'opening' });
+            playMessageTitleGsapMotion(existingMt, 'opening', renderSrc.titleMotion || 'broadcast_mask');
+          } else if (curPhase === 'closing' && meta.phase !== 'closing') {
+            mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'closing' });
+            playMessageTitleGsapMotion(existingMt, 'closing', renderSrc.titleMotion || 'broadcast_mask');
+          } else if (curPhase === 'idle' && meta.phase !== 'idle') {
+            existingMt.className = nextMt.className;
+            mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'idle' });
+          } else {
+            existingMt.className = nextMt.className;
+          }
+          if (existingMt.getAttribute('data-mt-format') === 'full_bumper') {
+            syncSanctuaryShaderCanvas(existingMt, renderSrc);
+          }
+          return;
+        }
+      }
+
       container.innerHTML = html;
+      const mtRoot = container.querySelector('.mt-overlay-wrapper[data-mt-root="1"]');
+      if (mtRoot) {
+        if (mtRoot.getAttribute('data-mt-format') === 'full_bumper') {
+          syncSanctuaryShaderCanvas(mtRoot, renderSrc);
+        }
+        const curPhase = renderSrc.titlePhase || 'idle';
+        const curNonce = renderSrc.titlePlayNonce || 0;
+        const meta = mtContainerPlayMeta.get(container) || { nonce: -1, phase: 'idle' };
+        if (curPhase === 'opening' && curNonce !== meta.nonce) {
+          mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'opening' });
+          playMessageTitleGsapMotion(mtRoot, 'opening', renderSrc.titleMotion || 'broadcast_mask');
+        } else if (curPhase === 'closing' && meta.phase !== 'closing') {
+          mtContainerPlayMeta.set(container, { nonce: curNonce, phase: 'closing' });
+          playMessageTitleGsapMotion(mtRoot, 'closing', renderSrc.titleMotion || 'broadcast_mask');
+        } else {
+          mtContainerPlayMeta.set(container, { nonce: curNonce, phase: curPhase });
+        }
+      }
       if (isFullScreen) {
         autoFitFullScreenStage(container);
         const fsRoot = container.querySelector('.fs-wrapper[data-fs-root="1"]');
@@ -7442,7 +8162,8 @@
     }
 
     function presentLive() {
-      // Mutual Exclusion: Going LIVE with Bible automatically takes Media & Lyrics OFF AIR (never clash!)
+      // Mutual Exclusion: Going LIVE with Bible automatically takes Media, Title & Lyrics OFF AIR (never clash!)
+      stopMessageTitleHard();
       state.mediaIsLive = false;
       state.lyricsIsLive = false;
       state.isLive = true;
@@ -7574,6 +8295,20 @@
       setTxt('mediaZoomLabel', `${state.mediaZoom || 100}%`);
       setChk('chkMediaShowCaption', state.mediaShowCaption);
       setChk('chkMediaStagedPreview', state.mediaStagedPreview);
+      // Sync Message Title Block controls from state
+      setVal('mtSeriesInput', state.titleSeries || '');
+      setVal('mtTitleInput', state.titleText || '');
+      setVal('mtSubtitleInput', state.titleSubtitle || '');
+      setVal('mtScriptureInput', state.titleScripture || '');
+      setVal('mtSpeakerInput', state.titleSpeaker || '');
+      setVal('mtRoleInput', state.titleRole || '');
+      setVal('selectTitleFormat', state.titleFormat || 'lt_cinematic');
+      setVal('selectTitleMotion', state.titleMotion || 'broadcast_mask');
+      setVal('selectTitleHoldMode', state.titleHoldMode || 'auto');
+      setVal('selectTitleHoldSeconds', String(state.titleHoldSeconds || 8));
+      setVal('selectTitlePosition', state.titlePosition || 'bottom-left');
+      setVal('rangeTitleScale', state.titleScalePercent || 100);
+      setTxt('titleScaleLabel', `${state.titleScalePercent || 100}%`);
       setChk('chkObsAutoSwitchScene', state.obsAutoSwitchScene);
       setVal('obsCameraSceneInput', state.obsCameraScene);
       setVal('obsPictureSceneInput', state.obsPictureScene);
@@ -8879,7 +9614,12 @@
 
       // Wire Picture / Book Overlay Split-Screen Presenter Controls & Slide Deck
       function showPictureOnAir() {
-        // Mutual Exclusion: Going LIVE with Media automatically takes Bible & Lyrics OFF AIR (never clash!)
+        if (state.mediaType === 'title') {
+          playMessageTitleSequence(false);
+          return;
+        }
+        // Mutual Exclusion: Going LIVE with Media automatically takes Bible, Title & Lyrics OFF AIR (never clash!)
+        stopMessageTitleHard();
         state.isLive = false;
         state.lyricsIsLive = false;
         clearAutoHideTimers();
@@ -8900,6 +9640,10 @@
       }
 
       function hidePictureOffAir(shouldReturnCamera = true) {
+        if (state.mediaType === 'title' && (state.titlePhase !== 'idle' || state.mediaIsLive)) {
+          closeMessageTitleSequence(false);
+          return;
+        }
         const wasLive = state.mediaIsLive;
         state.mediaIsLive = false;
         renderAll();
@@ -8923,6 +9667,28 @@
       function loadSlideItemIntoStage(item, autoAir = false) {
         if (!item) return;
         state.mediaType = item.mediaType || 'picture';
+        if (item.mediaType === 'title') {
+          state.titleSeries = item.titleSeries || '';
+          state.titleText = item.titleText || item.title || '';
+          state.titleSubtitle = item.titleSubtitle || item.subtitle || '';
+          state.titleScripture = item.titleScripture || '';
+          state.titleSpeaker = item.titleSpeaker || '';
+          state.titleRole = item.titleRole || '';
+          if (item.titleFormat) state.titleFormat = item.titleFormat;
+          if (item.titleMotion) state.titleMotion = item.titleMotion;
+          if (item.titleHoldMode) state.titleHoldMode = item.titleHoldMode;
+          if (item.titleHoldSeconds) state.titleHoldSeconds = item.titleHoldSeconds;
+          if (item.titlePosition) state.titlePosition = item.titlePosition;
+          if (item.titleScalePercent) state.titleScalePercent = item.titleScalePercent;
+          syncUiControlsFromState();
+          if (autoAir) {
+            playMessageTitleSequence(false);
+          } else {
+            renderAll();
+            showToast(`Staged Title: ${state.titleText}`);
+          }
+          return;
+        }
         state.mediaTitle = item.title || '';
         state.mediaSubtitle = item.subtitle || '';
         state.mediaQuoteText = item.quoteText || '';
@@ -8942,7 +9708,10 @@
       }
 
       function setMediaType(type) {
-        const nextType = ['picture', 'quote', 'point', 'map'].includes(type) ? type : 'picture';
+        const nextType = ['picture', 'quote', 'point', 'map', 'title'].includes(type) ? type : 'picture';
+        if (state.mediaType === 'title' && nextType !== 'title') {
+          stopMessageTitleHard();
+        }
         state.mediaType = nextType;
         const titleEl = document.getElementById('mediaTitleInput');
         const subEl = document.getElementById('mediaSubtitleInput');
@@ -8978,11 +9747,13 @@
         const mediaGallery = document.getElementById('mediaPresetGallery');
         if (!mediaGallery) return;
         const deckCards = (state.mediaDeck || []).map((item, idx) => {
-          const isTxt = item.mediaType === 'quote' || item.mediaType === 'point';
+          const isTxt = item.mediaType === 'quote' || item.mediaType === 'point' || item.mediaType === 'title';
+          const badgeLbl = item.mediaType === 'title' ? 'TITLE' : (item.mediaType === 'quote' ? 'QUOTE' : escapeHtml(item.pointLabel || 'POINT'));
+          const bodyLbl = item.mediaType === 'title' ? (item.titleText || item.title) : (item.mediaType === 'quote' ? (item.quoteText || item.title) : item.title);
           const thumbHtml = isTxt
             ? `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-gradient-to-br from-zinc-900 to-zinc-950">
-                 <span class="text-[9px] uppercase tracking-widest text-amber-400 font-semibold">${item.mediaType === 'quote' ? 'QUOTE' : escapeHtml(item.pointLabel || 'POINT')}</span>
-                 <span class="text-[10px] text-zinc-200 line-clamp-2 mt-0.5 leading-snug">${escapeHtml(item.mediaType === 'quote' ? (item.quoteText || item.title) : item.title)}</span>
+                 <span class="text-[9px] uppercase tracking-widest text-amber-400 font-semibold">${badgeLbl}</span>
+                 <span class="text-[10px] text-zinc-200 line-clamp-2 mt-0.5 leading-snug">${escapeHtml(bodyLbl)}</span>
                </div>`
             : `<img src="${escapeHtml(item.imageSrc)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-contain" />`;
           return `
@@ -9110,6 +9881,56 @@
       document.getElementById('btnMediaDeckPrev')?.addEventListener('click', () => stepMediaDeck(-1));
       document.getElementById('btnMediaDeckNext')?.addEventListener('click', () => stepMediaDeck(1));
 
+      // Message Title Block Controls & Playable Preview / Replay Buttons
+      document.getElementById('btnPreviewPlayTitle')?.addEventListener('click', () => playMessageTitleSequence(true));
+      document.getElementById('btnReplayTitle')?.addEventListener('click', () => playMessageTitleSequence(!state.mediaIsLive));
+      ['mtSeriesInput', 'mtTitleInput', 'mtSubtitleInput', 'mtScriptureInput', 'mtSpeakerInput', 'mtRoleInput'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', () => {
+          readTitleInputsIntoState();
+          renderStagePreview();
+          scheduleSavePreferences();
+        });
+      });
+      document.getElementById('selectTitleFormat')?.addEventListener('change', (e) => {
+        state.titleFormat = e.target.value;
+        syncUiControlsFromState();
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+      document.getElementById('selectTitleMotion')?.addEventListener('change', (e) => {
+        state.titleMotion = e.target.value;
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+      document.getElementById('selectTitleHoldMode')?.addEventListener('change', (e) => {
+        state.titleHoldMode = e.target.value;
+        syncUiControlsFromState();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+      document.getElementById('selectTitleHoldSeconds')?.addEventListener('change', (e) => {
+        state.titleHoldSeconds = parseInt(e.target.value, 10) || 8;
+        syncUiControlsFromState();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+      document.getElementById('selectTitlePosition')?.addEventListener('change', (e) => {
+        state.titlePosition = e.target.value;
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+      document.getElementById('rangeTitleScale')?.addEventListener('input', (e) => {
+        state.titleScalePercent = parseInt(e.target.value, 10) || 100;
+        const lbl = document.getElementById('titleScaleLabel');
+        if (lbl) lbl.textContent = `${state.titleScalePercent}%`;
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+
       document.querySelectorAll('.media-type-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           setMediaType(btn.getAttribute('data-media-type') || 'picture');
@@ -9154,6 +9975,30 @@
       });
 
       document.getElementById('btnPinMediaToDeck')?.addEventListener('click', () => {
+        if (state.mediaType === 'title') {
+          readTitleInputsIntoState();
+          state.mediaDeck.push({
+            mediaType: 'title',
+            title: state.titleText || `Title ${state.mediaDeck.length + 1}`,
+            titleSeries: state.titleSeries,
+            titleText: state.titleText,
+            titleSubtitle: state.titleSubtitle,
+            titleScripture: state.titleScripture,
+            titleSpeaker: state.titleSpeaker,
+            titleRole: state.titleRole,
+            titleFormat: state.titleFormat,
+            titleMotion: state.titleMotion,
+            titleHoldMode: state.titleHoldMode,
+            titleHoldSeconds: state.titleHoldSeconds,
+            titlePosition: state.titlePosition,
+            titleScalePercent: state.titleScalePercent,
+            imageSrc: ''
+          });
+          saveMediaDeckToIndexedDB();
+          renderMediaDeckAndPresets();
+          showToast(`Pinned Message Title to Deck (#${state.mediaDeck.length})`);
+          return;
+        }
         const isTxt = state.mediaType === 'quote' || state.mediaType === 'point';
         if (!isTxt && !state.mediaImageSrc) return;
         state.mediaDeck.push({
@@ -9872,7 +10717,8 @@
       }
 
       function showLyricsOnAir() {
-        // Strict 3-Way Mutual Exclusion: Bible & Media go OFF AIR automatically
+        // Strict 3-Way Mutual Exclusion: Bible, Media & Title go OFF AIR automatically
+        stopMessageTitleHard();
         state.isLive = false;
         state.mediaIsLive = false;
         clearAutoHideTimers();
@@ -10853,6 +11699,20 @@
       state.mediaFocalPos = payload.mediaFocalPos || state.mediaFocalPos;
       state.mediaSplitWidth = payload.mediaSplitWidth || state.mediaSplitWidth;
       state.mediaShowCaption = payload.mediaShowCaption !== undefined ? Boolean(payload.mediaShowCaption) : true;
+      if (payload.titleSeries !== undefined) state.titleSeries = payload.titleSeries;
+      if (payload.titleText !== undefined) state.titleText = payload.titleText;
+      if (payload.titleSubtitle !== undefined) state.titleSubtitle = payload.titleSubtitle;
+      if (payload.titleScripture !== undefined) state.titleScripture = payload.titleScripture;
+      if (payload.titleSpeaker !== undefined) state.titleSpeaker = payload.titleSpeaker;
+      if (payload.titleRole !== undefined) state.titleRole = payload.titleRole;
+      if (payload.titleFormat) state.titleFormat = payload.titleFormat;
+      if (payload.titleMotion) state.titleMotion = payload.titleMotion;
+      if (payload.titleHoldMode) state.titleHoldMode = payload.titleHoldMode;
+      if (payload.titleHoldSeconds !== undefined) state.titleHoldSeconds = payload.titleHoldSeconds;
+      if (payload.titlePosition) state.titlePosition = payload.titlePosition;
+      if (payload.titleScalePercent !== undefined) state.titleScalePercent = payload.titleScalePercent;
+      if (payload.titlePhase !== undefined) state.titlePhase = payload.titlePhase;
+      if (payload.titlePlayNonce !== undefined) state.titlePlayNonce = payload.titlePlayNonce;
       state.lyricsIsLive = Boolean(payload.lyricsIsLive);
       state.lyricsClearText = Boolean(payload.lyricsClearText);
       state.lyricsMode = payload.lyricsMode || state.lyricsMode || 'full_screen';
