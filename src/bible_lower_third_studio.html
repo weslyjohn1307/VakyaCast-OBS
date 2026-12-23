@@ -8698,6 +8698,7 @@
         quickInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
+            e.stopPropagation();
             const parsed = parseQuickCommand(quickInput.value);
             if (parsed) {
               state.bookId = parsed.book.id;
@@ -8718,6 +8719,7 @@
             }
           } else if (e.key === 'Escape') {
             e.preventDefault();
+            e.stopPropagation();
             quickInput.blur();
             hideLowerThird();
           }
