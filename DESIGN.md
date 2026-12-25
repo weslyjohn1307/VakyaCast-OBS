@@ -91,12 +91,16 @@ Every fresh session or agent designing or modifying frontend/UX in VakyaCast LT 
 
 ---
 
-## 7. Seasonal Broadcast Packs (Christmas Pack Contract)
+## 7. Seasonal Broadcast Packs (Christmas & Manger Pack Contract)
 1. **Reverent & Zero-Slop:** Seasonal themes (`xmas_bethlehem`, `xmas_evergreen`, `xmas_burgundy`, `xmas_snow_ivory`) MUST stay broadcast-grade — deep matte sanctuary canvases, antique/champagne gold accents, zero cartoons, zero flashing neon, zero emojis on air.
 2. **Global Unified Scope:** Every seasonal theme is registered in `THEME_CONFIGS` and `getFullScreenBackdropStyle`, automatically syncing Bible Lower-Thirds, Bible Full-Screen, Bible Scene Overlay, Worship Lyrics, and Sermon Media cards.
-3. **Zero-Asset Offline Motifs & Textures:** Seasonal textures (`xmas_starfield`, `xmas_snow_dust`) and the optional **8-point Star of Bethlehem** emblem (`seasonalMotif: 'bethlehem_star'`) MUST use pure inline SVG so OBS `file:///` works 100% offline with zero external assets. Motifs sit inside flex sibling containers and NEVER clip or overlap Telugu text.
-4. **Light Canvas Safety:** Use `isLightThemeKey(themeKey)` (`clean_light` | `xmas_snow_ivory`) everywhere rather than hardcoding `=== 'clean_light'` so light contrast guards and `.fs-theme-light` inversions stay consistent.
-5. **1-Click Classic Sunday Restore:** Switching into any Christmas pack snapshots non-seasonal preferences into `classicBackupPrefs` so operators can restore their regular Sunday setup in one click.
+3. **Zero-Asset Offline Motifs & Textures:** Seasonal textures (`xmas_starfield`, `xmas_snow_dust`, `xmas_manger_silhouette`) and the 6-icon **Christmas Emblem Picker** (`none`, `bethlehem_star`, `xmas_gold_star`, `xmas_candle`, `xmas_gift`, `xmas_tree`) MUST use pure inline SVG so OBS `file:///` works 100% offline with zero external assets.
+   - **Class-Collision-Safe SVG Rule:** Inlined SVGs MUST use direct `fill="..."` attributes (NEVER `<style>.cls-1{...}</style>` blocks) so multiple emblems on the same page never bleed colors into each other.
+   - **Cropped Tree `viewBox` Rule:** `xmas_tree` MUST keep `viewBox="0 0 278 512"` (its native `0 0 512 512` left artwork off-center on the left half).
+   - **Telugu Zero-Overlap Placement:** Motifs render strictly inside flex sibling containers (header slot or optional right-side `seasonalCornerAccent` on Bible Lower-Third verse banner) and NEVER clip or overlap Telugu text.
+4. **Blended Manger Video Loops (`fsBgBlend`):** Local `.mp4`/`.webm` video loops in `C:\OBS-VakyaCast\backgrounds\` (e.g., `xmas_empty_manger_sky.mp4`, `xmas_manger_loop.webm`, `xmas_magi_camels.mp4`, `xmas_nativity_family.webm`, `xmas_wise_men_star.webm`) support CSS `mix-blend-mode` (`normal` | `screen` | `soft-light` | `overlay`) over the active theme/shader fallback across all modes. Large video loops stay `.gitignore`d locally and out of Git.
+5. **Light Canvas Safety:** Use `isLightThemeKey(themeKey)` (`clean_light` | `xmas_snow_ivory`) everywhere rather than hardcoding `=== 'clean_light'` so light contrast guards and `.fs-theme-light` inversions stay consistent.
+6. **1-Click Classic Sunday Restore:** Switching into any Christmas or Manger pack (`xmas_eve`, `xmas_morning`, `xmas_candle`, `xmas_ivory`, `xmas_manger`, `xmas_nativity`, `xmas_wisemen`) snapshots non-seasonal preferences into `classicBackupPrefs` so operators can restore their regular Sunday setup in one click (resetting `fsBgBlend`, `seasonalMotif`, and `seasonalCornerAccent`).
 
 ---
 

@@ -12,3 +12,12 @@ bibles/telugu_ov/
 bibles/english_kjv/
 bibles/*_bundle.js
 bibles/*.zip
+
+# Local Broadcast Background Video & Image Loops (stored locally in C:\OBS-VakyaCast\backgrounds\)
+backgrounds/*.mp4
+backgrounds/*.webm
+backgrounds/*.mov
+backgrounds/*.jpg
+backgrounds/*.jpeg
+backgrounds/*.png
+backgrounds/*.webp
