@@ -8663,13 +8663,15 @@
         }
       }
 
-      // Persistent DOM guard for Live WebGL Quote / Sermon Point Cards when Lower-Third mode is active (zero blink!)
-      const existingMediaCard = !isFullScreen && !isTitleActive ? container.querySelector('.media-overlay-wrapper[data-media-root="1"]') : null;
+      // Persistent DOM guard for VISIBLE Live WebGL Quote / Sermon Point Cards (zero blink when morphing shaders/text; never traps Full-Screen -> Lower-Third transitions!)
+      const existingMediaCard = !isFullScreen && !isTitleActive && !container.querySelector('.fs-wrapper[data-fs-root="1"]') && !container.querySelector('.mt-overlay-wrapper[data-mt-root="1"]')
+        ? container.querySelector('.media-overlay-wrapper.media-visible[data-media-root="1"]')
+        : null;
       if (existingMediaCard && (renderSrc.mediaType === 'quote' || renderSrc.mediaType === 'point')) {
         const tplMc = document.createElement('template');
         tplMc.innerHTML = html;
         const nextMediaCard = tplMc.content.querySelector('.media-overlay-wrapper[data-media-root="1"]');
-        if (nextMediaCard) {
+        if (nextMediaCard && nextMediaCard.classList.contains('media-visible')) {
           existingMediaCard.className = nextMediaCard.className;
           existingMediaCard.style.cssText = nextMediaCard.style.cssText;
           const exBg = existingMediaCard.querySelector('.fs-backdrop-layer');
@@ -8690,18 +8692,14 @@
           if (exIn && nxIn && exIn.getAttribute('data-media-content-key') !== nxIn.getAttribute('data-media-content-key')) {
             exIn.replaceWith(nxIn);
           }
-          // Keep Lower-Third sibling synced cleanly too
-          const exLt = container.querySelector('.lt-wrapper');
-          const nxLt = tplMc.content.querySelector('.lt-wrapper');
-          if (exLt && nxLt) {
-            if (exLt.outerHTML !== nxLt.outerHTML) exLt.replaceWith(nxLt);
-          } else if (exLt && !nxLt) {
-            exLt.remove();
-          } else if (!exLt && nxLt) {
-            container.appendChild(nxLt);
-          }
-          syncSanctuaryShaderCanvas(container, renderSrc);
-          syncSanctuaryVideoPlayback(container);
+          // Replace all non-media siblings cleanly so outer positioned Lower-Third shells & floor scrims always stay exact
+          Array.from(container.children).forEach(ch => {
+            if (ch !== existingMediaCard) ch.remove();
+          });
+          Array.from(tplMc.content.children).forEach(ch => {
+            if (ch !== nextMediaCard) container.appendChild(ch);
+          });
+          syncAllBackdropLayers(container, renderSrc);
           return;
         }
       }
