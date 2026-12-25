@@ -41,6 +41,11 @@ if exist "%SRC_DIR%\vendor" (
   if not exist "%TARGET_DIR%\vendor" mkdir "%TARGET_DIR%\vendor"
   xcopy /E /I /Y /Q "%SRC_DIR%\vendor" "%TARGET_DIR%\vendor" >nul
 )
+if exist "%SRC_DIR%\assets" (
+  echo [*] Synchronizing VakyaCast desktop icons ...
+  if not exist "%TARGET_DIR%\assets" mkdir "%TARGET_DIR%\assets"
+  xcopy /E /I /Y /Q "%SRC_DIR%\assets" "%TARGET_DIR%\assets" >nul
+)
 
 echo [*] Checking and configuring OBS Studio integration ...
 if exist "%TARGET_DIR%\Configure-OBS-Integration.ps1" (
