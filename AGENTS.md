@@ -243,7 +243,11 @@ When continuing development in Google Antigravity, all agents MUST obey these 7 
 
 ## 6. Mandatory UI, UX, Broadcast & Telugu Zero-Clip Rules (Authoritative — See `DESIGN.md`)
 
-All future changes and new AI agents working on VakyaCast LT MUST follow [DESIGN.md](./DESIGN.md):
+All future changes and new AI agents working on VakyaCast LT MUST follow [DESIGN.md](./DESIGN.md), including **Section 11 (NUCLEAR QUALITY DIRECTIVE — ProPresenter Broadcast Craft & Anti-AI-Slop Firewall)**:
+- Make every feature, option, mode, and combination work together; detect conflicts, dependencies, and edge cases.
+- **NEVER TRUST YOUR OWN OUTPUT.** Verify rendered 1920×1080 overlay, 1536×820 Studio, and 420px OBS Dock screenshots via `python scripts/Verify-VakyaCast-E2E.py` and `impeccable detect` before declaring completion.
+- Zero AI slop (no eyebrows/kickers, no `w-1` left bars on rounded boxes, no floating yellow dashes, no flat solid boxes, no zombie Message Title DOM overlays, no `scrollIntoView()` page scrolling).
+- Mirror every edit to both `bible_lower_third_studio.html` and `src/bible_lower_third_studio.html`, and reinstall cleanly via `scripts/Setup-VakyaCast-OBS.bat --no-pause`.
 
 1. **Global Telugu Zero-Clipping:** NEVER apply `overflow: hidden`, `truncate`, `leading-tight`, negative `tracking-tight`, or permanent `will-change` on Telugu text lines/headings. Always use `line-height >= 1.40`, `letter-spacing: 0`, `padding-top/bottom: 0.24em` on animated Telugu nodes, and `-0.35em` vertical bleed on any `clip-path` wipe.
 2. **Church TV Readability First:** Full 1080p title-safe width (`4.5%` horizontal / `4%` vertical margins), Reference ALWAYS bigger & identified first, distinct optical sizing for Telugu (`Anek Telugu`) vs English (`Anek Latin` / `Source Serif 4` — never hardcoded `Inter`), and `autoFitFullScreenStage` (`92%` height guard).

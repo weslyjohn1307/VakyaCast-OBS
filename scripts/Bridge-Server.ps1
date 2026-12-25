@@ -1,8 +1,20 @@
 ﻿# VakyaCast Cross-Browser HTTP Sync Bridge (Port 8765) — /sync, /state, /prefs, /backgrounds-list & static files
+param([switch]$OpenBrowser)
+
+$controlUrl = 'http://127.0.0.1:8765/bible_lower_third_studio.html'
 $l = New-Object System.Net.HttpListener
 $l.Prefixes.Add('http://localhost:8765/')
 $l.Prefixes.Add('http://127.0.0.1:8765/')
-$l.Start()
+try {
+    $l.Start()
+} catch {
+    Write-Host '[INFO] VakyaCast HTTP Bridge is already running on Port 8765.' -ForegroundColor Yellow
+    if ($OpenBrowser) {
+        Write-Host '[INFO] Opening Control Studio in your browser...' -ForegroundColor Green
+        Start-Process $controlUrl
+    }
+    exit 0
+}
 
 $baseDir = if (Test-Path (Join-Path $PSScriptRoot 'bible_lower_third_studio.html')) { $PSScriptRoot } else { 'C:\OBS-VakyaCast' }
 $bgDir = Join-Path $baseDir 'backgrounds'
@@ -13,9 +25,12 @@ $prefsFile = Join-Path $baseDir 'vakyacast_prefs.json'
 $prefs = if (Test-Path $prefsFile) { [System.IO.File]::ReadAllText($prefsFile) } else { '{}' }
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
-Write-Host '[READY] Control URL:     http://localhost:8765/bible_lower_third_studio.html' -ForegroundColor Green
-Write-Host '[READY] OBS Overlay URL: http://localhost:8765/bible_lower_third_studio.html?mode=overlay' -ForegroundColor Cyan
+Write-Host '[READY] Control URL:     http://127.0.0.1:8765/bible_lower_third_studio.html' -ForegroundColor Green
+Write-Host '[READY] OBS Overlay URL: http://127.0.0.1:8765/bible_lower_third_studio.html?mode=overlay' -ForegroundColor Cyan
 Write-Host ("[READY] Backgrounds Dir: " + $bgDir) -ForegroundColor DarkCyan
+if ($OpenBrowser) {
+    Start-Process $controlUrl
+}
 
 while ($l.IsListening) {
     $ctx = $l.GetContext()
@@ -82,6 +97,20 @@ while ($l.IsListening) {
         $buf = $utf8.GetBytes($json)
         $res.ContentType = 'application/json; charset=utf-8'
         $res.OutputStream.Write($buf, 0, $buf.Length)
+        $res.Close()
+        continue
+    }
+
+    if ($req.Url.AbsolutePath -eq '/favicon.ico') {
+        $icoPath = Join-Path $baseDir 'assets\vakyacast_studio.ico'
+        if (Test-Path $icoPath -PathType Leaf) {
+            $icoBytes = [System.IO.File]::ReadAllBytes($icoPath)
+            $res.ContentType = 'image/x-icon'
+            $res.ContentLength64 = $icoBytes.Length
+            $res.OutputStream.Write($icoBytes, 0, $icoBytes.Length)
+        } else {
+            $res.StatusCode = 204
+        }
         $res.Close()
         continue
     }

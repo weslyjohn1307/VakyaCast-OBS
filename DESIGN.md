@@ -126,3 +126,23 @@ Every fresh session or agent designing or modifying frontend/UX in VakyaCast LT 
 2. **Unified Bridge Resolver (`getBridgeBaseUrl` / `fetchBridgeWithFallback`):** All HTTP calls prefer same-origin `:8765` → `http://127.0.0.1:8765` → `http://localhost:8765` with exponential backoff (`250ms → 1500ms → 4000ms`). Never hardcode `http://localhost:8765`.
 3. **Workspace-Scoped Hotkeys:** `Space`, `Enter`, `Arrows`, `C`, `H`, `G`, `Alt+F`, and `Alt+Z` strictly obey `document.body.dataset.workspace`; `Escape` executes at most one OBS `Center Stage` return switch.
 4. **OBS WebSocket 5.x Diagnostics:** Close code `4009` surfaces `OBS WS: Auth Required` immediately instead of silently looping.
+
+---
+
+## 11. NUCLEAR QUALITY DIRECTIVE — ProPresenter Broadcast Craft & Anti-AI-Slop Firewall (Permanent)
+
+Every future feature, template, shader, or fix MUST pass the **Nuclear Quality Directive** and the `impeccable` craft floor before completion:
+
+1. **Banned AI-Slop Patterns (Zero Tolerance):**
+   - **NO eyebrows / kickers above headings** (no `SERIES / KICKER`, no microscopic tracked uppercase corner labels, no lonely floating `*` above empty lines).
+   - **NO left-side toothpick accent bars (`w-1` / `w-1.5`) on rounded boxes** — use full architectural hairlines, tapered top metallic fillets (`.lt-top-fillet`), or hairline-divided emblem bays.
+   - **NO floating yellow horizontal dashes (`w-16 h-1 rounded-full`)** or generic `rounded-full` SaaS pill badges as default broadcast headers (default Full-Screen layout is ALWAYS `editorial`).
+   - **NO flat single-plane boxes or solid paint-bucket split panels** — all broadcast plates use `.lt-broadcast-plate` dual-shadow physics (tight contact shadow + wide ambient shadow + top specular highlight), and split panels use `.fs-split-panel-lit` with atmospheric luminance wash and metallic seam rim.
+   - **NO `container-type: inline-size` on `width: fit-content` lower-third plates** (causes CSS inline-size containment collapse).
+   - **NO global `scrollIntoView()` inside Studio/Dock lists** — always scroll container-locally (`container.scrollTop`) so `window.scrollY` stays `0` and never clips controls under the sticky header.
+   - **NO zombie overlay DOM nodes across workspace/media transitions** — `updateStageContainer` MUST strip `.mt-overlay-wrapper[data-mt-root="1"]` whenever entering a non-title Full-Screen/Scene-Overlay state.
+2. **ProPresenter 5-Plane WebGL Shader Standard:**
+   - All Sanctuary shaders carry a warm `u_accent` highlight uniform, creamy filled 50mm f/1.4 Camera DoF bokeh (`bokehDisc` — never hollow rings), volumetric shafts/aurora depth, and an optical vignette protecting ≥ 10:1 WCAG AAA text readability.
+3. **Mandatory Automated E2E + Visual Verification Gate:**
+   - Before declaring any UI/broadcast task complete, run `node --check` on the extracted `<script>` AND run `python scripts/Verify-VakyaCast-E2E.py` and visually inspect rendered 1920×1080 & Studio screenshots.
+   - **Never trust intentions or code diffs alone — verify actual rendered pixels, detect conflicts across every mode combination, fix every discovered flaw, and codify permanent safeguards.**
