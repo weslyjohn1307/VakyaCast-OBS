@@ -288,9 +288,14 @@
     .fs-backdrop-layer {
       position: absolute;
       inset: 0;
-      z-index: 1;
+      z-index: 0;
       overflow: hidden;
       pointer-events: none;
+      border-radius: inherit;
+    }
+    .lt-backdrop-softfade {
+      -webkit-mask-image: linear-gradient(to top, #000 58%, rgba(0,0,0,0.85) 78%, transparent 100%);
+      mask-image: linear-gradient(to top, #000 58%, rgba(0,0,0,0.85) 78%, transparent 100%);
     }
     .fs-shader-canvas {
       position: absolute;
@@ -1593,15 +1598,15 @@
               </div>
             </div>
 
-            <!-- CONTEXTUAL GROUP C: FULL-SCREEN TV & SANCTUARY BACKDROP LAB (Hidden in Lower-Third & Scene Overlay) -->
+            <!-- GLOBAL SANCTUARY BACKDROP LAB & MOTION (Works across Full-Screen, Scene Overlay & Lower-Thirds!) -->
             <div id="styleGroupFullScreen" class="pt-2 border-t border-white/[0.07] flex flex-col gap-2">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-semibold text-zinc-200">Full-Screen TV &amp; Backdrop Lab (Alt+F)</span>
+                <span class="text-[11px] font-semibold text-zinc-200">Backdrop Lab &amp; Motion (All Modes)</span>
                 <span id="fsContrastBadge" class="text-[10px] tabular-nums font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">AAA 15.8:1 ✓</span>
               </div>
 
-              <!-- Separation Layout + Reference Position -->
-              <div class="grid grid-cols-12 gap-1.5 items-end">
+              <!-- Separation Layout + Reference Position (Full-Screen Only) -->
+              <div id="wrapFsLayoutRow" class="grid grid-cols-12 gap-1.5 items-end">
                 <div class="col-span-8">
                   <label for="selectFsLayout" class="block text-[10px] text-zinc-400 mb-0.5">Verse &amp; Ref Separation</label>
                   <select id="selectFsLayout" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
@@ -4563,23 +4568,24 @@
                 class="mt-card relative w-full max-w-[68%] flex flex-col items-center text-center rounded-2xl"
                 style="background: ${theme.cardBg}; border: 1px solid ${effBorder}; box-shadow: ${theme.shadow}; padding: 3.6cqi 4.2cqi; gap: 1.15cqi; transform: scale(${titleScale});"
               >
-                <div class="mt-spine w-16 h-1 rounded-full" style="background: ${theme.accentBar}; transform-origin: center center;"></div>
+                ${buildCardBackdropLayerIfDynamic(renderState, isLightTheme)}
+                <div class="mt-spine relative z-10 w-16 h-1 rounded-full" style="background: ${theme.accentBar}; transform-origin: center center;"></div>
                 ${(seriesTxt || activeStar) ? `
-                  <div class="mt-eyebrow inline-flex items-center gap-2" style="color: ${theme.badgeColor}; font-size: 1.15cqi; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; font-family: ${enFontStack};">
+                  <div class="mt-eyebrow relative z-10 inline-flex items-center gap-2" style="color: ${theme.badgeColor}; font-size: 1.15cqi; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; font-family: ${enFontStack};">
                     ${activeStar}${seriesTxt ? `<span>${escapeHtml(seriesTxt)}</span>` : ''}
                   </div>
                 ` : ''}
-                <div class="mt-title mt-node-text" style="color: ${effTitleColor}; font-size: ${cardTitleCqi}; font-weight: 800; line-height: 1.42;">
+                <div class="mt-title relative z-10 mt-node-text" style="color: ${effTitleColor}; font-size: ${cardTitleCqi}; font-weight: 800; line-height: 1.42;">
                   ${escapeHtml(mainTitleTxt)}
                 </div>
                 ${subTitleTxt ? `
-                  <div class="mt-subtitle mt-node-text" style="color: ${effSubColor}; font-size: 1.70cqi; font-weight: 500; line-height: 1.38; font-family: ${enFontStack}; margin-top: -0.5cqi;">
+                  <div class="mt-subtitle relative z-10 mt-node-text" style="color: ${effSubColor}; font-size: 1.70cqi; font-weight: 500; line-height: 1.38; font-family: ${enFontStack}; margin-top: -0.5cqi;">
                     ${escapeHtml(subTitleTxt)}
                   </div>
                 ` : ''}
-                <div class="mt-divider w-full max-w-[60%]" style="height: 1px; background: ${effHairline};"></div>
+                <div class="mt-divider relative z-10 w-full max-w-[60%]" style="height: 1px; background: ${effHairline};"></div>
                 ${(scripTxt || hasSpeaker) ? `
-                  <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+                  <div class="relative z-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
                     ${scripTxt ? `<span class="mt-scripture mt-node-text" style="color: ${theme.badgeColor}; font-size: 1.30cqi; font-weight: 700; line-height: 1.40;">${escapeHtml(scripTxt)}</span>` : ''}
                     ${(scripTxt && hasSpeaker) ? `<span style="color: ${effMutedColor}; opacity: 0.45;">•</span>` : ''}
                     ${hasSpeaker ? `
@@ -4608,11 +4614,12 @@
             >
               ${titleBadgeGhost}
               <div
-                class="mt-card w-full flex flex-col sm:flex-row items-stretch rounded-xl overflow-hidden"
+                class="mt-card relative w-full flex flex-col sm:flex-row items-stretch rounded-xl overflow-hidden"
                 style="background: ${theme.cardBg}; border: 1px solid ${effBorder}; box-shadow: ${theme.shadow}; transform: scale(${titleScale}); transform-origin: ${posKey.includes('center') ? 'bottom center' : 'bottom left'};"
               >
-                <div class="mt-spine w-1.5 shrink-0" style="background: ${theme.accentBar};"></div>
-                <div class="flex-1 flex flex-col justify-center" style="padding: 1.4cqi 2.2cqi; gap: 0.25cqi;">
+                ${buildCardBackdropLayerIfDynamic(renderState, isLightTheme)}
+                <div class="mt-spine relative z-10 w-1.5 shrink-0" style="background: ${theme.accentBar};"></div>
+                <div class="relative z-10 flex-1 flex flex-col justify-center" style="padding: 1.4cqi 2.2cqi; gap: 0.25cqi;">
                   ${(seriesTxt || activeStar) ? `
                     <div class="mt-eyebrow inline-flex items-center gap-1.5" style="color: ${theme.badgeColor}; font-size: 1.05cqi; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; font-family: ${enFontStack};">
                       ${activeStar}${seriesTxt ? `<span>${escapeHtml(seriesTxt)}</span>` : ''}
@@ -4628,7 +4635,7 @@
                   ` : ''}
                 </div>
                 ${(scripTxt || hasSpeaker) ? `
-                  <div class="flex flex-col justify-center shrink-0" style="background: ${effHeaderBg}; border-left: 1px solid ${effHairline}; padding: 1.3cqi 2.0cqi; gap: 0.3cqi; min-width: 24%;">
+                  <div class="relative z-10 flex flex-col justify-center shrink-0" style="background: ${effHeaderBg}; border-left: 1px solid ${effHairline}; padding: 1.3cqi 2.0cqi; gap: 0.3cqi; min-width: 24%;">
                     ${scripTxt ? `<div class="mt-scripture mt-node-text" style="color: ${theme.badgeColor}; font-size: 1.32cqi; font-weight: 700; line-height: 1.40;">${escapeHtml(scripTxt)}</div>` : ''}
                     ${hasSpeaker ? `
                       <div class="mt-speaker mt-node-text flex flex-col" style="font-family: ${enFontStack};">
@@ -4655,11 +4662,12 @@
           >
             ${titleBadgeGhost}
             <div
-              class="mt-card w-full flex items-stretch rounded-xl"
+              class="mt-card relative w-full flex items-stretch rounded-xl"
               style="background: ${theme.cardBg}; border: 1px solid ${effBorder}; box-shadow: ${theme.shadow}; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transform: scale(${titleScale}); transform-origin: ${posKey.includes('center') ? 'bottom center' : 'bottom left'};"
             >
-              <div class="mt-spine w-1.5 shrink-0 rounded-l-xl" style="background: ${theme.accentBar};"></div>
-              <div class="flex-1 flex flex-col ${isCenterAlign ? 'items-center text-center' : 'items-start text-left'}" style="padding: 1.45cqi 2.25cqi; gap: 0.25cqi;">
+              ${buildCardBackdropLayerIfDynamic(renderState, isLightTheme)}
+              <div class="mt-spine relative z-10 w-1.5 shrink-0 rounded-l-xl" style="background: ${theme.accentBar};"></div>
+              <div class="relative z-10 flex-1 flex flex-col ${isCenterAlign ? 'items-center text-center' : 'items-start text-left'}" style="padding: 1.45cqi 2.25cqi; gap: 0.25cqi;">
                 ${(seriesTxt || activeStar) ? `
                   <div class="mt-eyebrow inline-flex items-center gap-2" style="color: ${theme.badgeColor}; font-size: 1.12cqi; font-weight: 800; letter-spacing: 0.17em; text-transform: uppercase; font-family: ${enFontStack};">
                     ${activeStar}${seriesTxt ? `<span>${escapeHtml(seriesTxt)}</span>` : ''}
@@ -5067,7 +5075,7 @@
       const motionId = SHADER_MOTION_MODES[motionKey] ?? 0;
       const speedVal = Math.max(0, Math.min(100, parseInt(renderState.fsShaderSpeed, 10) ?? 32));
       const scaleVal = Math.max(60, Math.min(180, parseInt(renderState.fsShaderScale, 10) || 100)) / 100;
-      const isActive = fsRoot.classList.contains('fs-visible') || Boolean(fsRoot.closest('#previewLowerThirdMount'));
+      const isActive = isBackdropNodeActive(fsRoot);
 
       const activateCssFallback = () => {
         canvas.style.display = 'none';
@@ -5195,8 +5203,10 @@
           if (ctrl.running && ctrl.speed > 0) ctrl.rafId = requestAnimationFrame(drawFrame);
           return;
         }
-        const w = Math.max(320, Math.min(640, Math.round(canvas.clientWidth * 0.45) || 640));
-        const h = Math.max(180, Math.min(360, Math.round(canvas.clientHeight * 0.45) || 360));
+        const cw = canvas.clientWidth || (fsRoot && fsRoot.clientWidth) || 640;
+        const ch = canvas.clientHeight || (fsRoot && fsRoot.clientHeight) || 360;
+        const w = Math.max(240, Math.min(640, Math.round(cw * 0.55) || 640));
+        const h = Math.max(96, Math.min(360, Math.round(ch * 0.55) || 360));
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
           canvas.height = h;
@@ -5248,22 +5258,31 @@
       return u;
     }
 
+    function isBackdropNodeActive(node) {
+      if (!node) return false;
+      return Boolean(
+        node.classList.contains('fs-visible')
+        || node.classList.contains('lt-visible')
+        || node.classList.contains('mt-visible')
+        || node.classList.contains('media-visible')
+        || node.closest('.lt-visible, .fs-visible, .mt-visible, .media-visible, #previewLowerThirdMount')
+      );
+    }
+
     function syncSanctuaryVideoPlayback(fsRoot) {
       if (!fsRoot) return;
       const vid = fsRoot.querySelector('video.fs-bg-video');
       if (!vid) return;
-      const isActive = fsRoot.classList.contains('fs-visible') || Boolean(fsRoot.closest('#previewLowerThirdMount'));
+      const isActive = isBackdropNodeActive(fsRoot);
       if (!vid.dataset.vcBound) {
         vid.dataset.vcBound = '1';
         vid.muted = true;
         vid.playsInline = true;
         vid.loop = true;
         vid.addEventListener('canplay', () => {
-          const stillActive = fsRoot.classList.contains('fs-visible') || Boolean(fsRoot.closest('#previewLowerThirdMount'));
-          if (stillActive && vid.paused) vid.play().catch(() => {});
+          if (isBackdropNodeActive(fsRoot) && vid.paused) vid.play().catch(() => {});
         });
         vid.addEventListener('error', () => {
-          // Graceful visual fallback: hide broken video tag so shader/gradient fallback underneath remains crisp
           vid.style.display = 'none';
         });
       }
@@ -5272,6 +5291,24 @@
       } else {
         if (!vid.paused) vid.pause();
       }
+    }
+
+    function syncAllBackdropLayers(container, renderState) {
+      if (!container) return;
+      container.querySelectorAll('.fs-backdrop-layer').forEach(layer => {
+        const host = layer.parentElement;
+        if (!host) return;
+        syncSanctuaryShaderCanvas(host, renderState);
+        syncSanctuaryVideoPlayback(host);
+      });
+    }
+
+    function buildCardBackdropLayerIfDynamic(renderState, isLightCanvas, extraClass = '') {
+      const src = renderState.fsBackdropSource || 'shader';
+      if (src === 'solid') return '';
+      if (src === 'media' && !renderState.fsCustomBgUrl) return '';
+      const raw = buildSanctuaryBackdropLayerMarkup(renderState, isLightCanvas);
+      return extraClass ? raw.replace('class="fs-backdrop-layer"', `class="fs-backdrop-layer ${extraClass}"`) : raw;
     }
 
     function buildSanctuaryBackdropLayerMarkup(renderState, isLightCanvas) {
@@ -5854,14 +5891,23 @@
           : 'linear-gradient(to top, rgba(4, 6, 12, 0.94) 0%, rgba(4, 6, 12, 0.74) 56%, rgba(4, 6, 12, 0) 100%)';
         const lyrShadow = isLyrLight ? 'none' : '0 3px 18px rgba(0, 0, 0, 0.90)';
 
+        const lyrDynBg = buildCardBackdropLayerIfDynamic(renderState, isLyrLight);
+        const lyrDynFadeBg = buildCardBackdropLayerIfDynamic(renderState, isLyrLight, 'lt-backdrop-softfade');
+        const lyrDynTextCol = (renderState.fsBackdropSource === 'shader' && SANCTUARY_SHADER_PRESETS[renderState.fsShaderPreset]?.isLight)
+          ? '#0f172a'
+          : ((renderState.fsBackdropSource === 'shader' || renderState.fsBackdropSource === 'media') ? '#f8fafc' : lyrTextCol);
+
         if (ltStyle === 'frosted_bar') {
           return `
             ${stagedBadge}
             <div class="lt-wrapper ${visCls} ${isLyrLight ? 'fs-theme-light' : ''} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="padding: 0 ${safeMarginX}% 3.2% ${safeMarginX}%; container-type: inline-size; font-family: ${activeFontStack};">
-              <div class="fs-anchored-bar w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${theme.cardBg}; border: 1px solid ${lyrBorderCol}; box-shadow: ${theme.shadow}; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 1.1cqi; padding: 1.4cqi 3.0cqi;">
-                ${headerHtml}
-                <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${lyrTextCol}; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack};">
-                  ${linesHtml}
+              <div class="fs-anchored-bar relative w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${theme.cardBg}; border: 1px solid ${lyrBorderCol}; box-shadow: ${theme.shadow}; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 1.1cqi; padding: 1.4cqi 3.0cqi;">
+                ${lyrDynBg}
+                <div class="relative z-10 w-full flex flex-col items-center text-center">
+                  ${headerHtml}
+                  <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${lyrDynTextCol}; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack};">
+                    ${linesHtml}
+                  </div>
                 </div>
               </div>
             </div>
@@ -5872,24 +5918,30 @@
           return `
             ${stagedBadge}
             <div class="lt-wrapper ${visCls} ${isLyrLight ? 'fs-theme-light' : ''} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="container-type: inline-size; font-family: ${activeFontStack};">
-              <div class="w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${theme.cardBg}; border-top: 2px solid ${theme.badgeColor}; box-shadow: ${theme.shadow}; padding: 1.6cqi ${safeMarginX}% 2.1cqi ${safeMarginX}%;">
-                ${headerHtml}
-                <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${lyrTextCol}; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack};">
-                  ${linesHtml}
+              <div class="relative w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${theme.cardBg}; border-top: 2px solid ${theme.badgeColor}; box-shadow: ${theme.shadow}; padding: 1.6cqi ${safeMarginX}% 2.1cqi ${safeMarginX}%;">
+                ${lyrDynBg}
+                <div class="relative z-10 w-full flex flex-col items-center text-center">
+                  ${headerHtml}
+                  <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${lyrDynTextCol}; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack};">
+                    ${linesHtml}
+                  </div>
                 </div>
               </div>
             </div>
           `;
         }
 
-        // Default: Cinema Gradient Band (Theme-aware accent + high-contrast WCAG scrim)
+        // Default: Cinema Gradient Band (Theme-aware accent + dynamic Shader/Video soft top fade!)
         return `
           ${stagedBadge}
           <div class="lt-wrapper ${visCls} ${isLyrLight ? 'fs-theme-light' : ''} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="container-type: inline-size; font-family: ${activeFontStack};">
-            <div class="w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${lyrBandGrad}; border-bottom: 2px solid ${theme.badgeColor}44; padding: 5.5cqi ${safeMarginX}% 2.6cqi ${safeMarginX}%;">
-              ${headerHtml}
-              <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${lyrTextCol}; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack}; text-shadow: ${lyrShadow};">
-                ${linesHtml}
+            <div class="relative w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${lyrBandGrad}; border-bottom: 2px solid ${theme.badgeColor}44; padding: 5.5cqi ${safeMarginX}% 2.6cqi ${safeMarginX}%;">
+              ${lyrDynFadeBg}
+              <div class="relative z-10 w-full flex flex-col items-center text-center">
+                ${headerHtml}
+                <div data-autofit-target="lyrics_lt" data-autofit-lines="${ltLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${lyrDynTextCol}; font-size: ${fontCqi}; font-weight: 700; width: 100%; letter-spacing: ${activeTrack}; text-shadow: ${lyrShadow};">
+                  ${linesHtml}
+                </div>
               </div>
             </div>
           </div>
@@ -5909,10 +5961,11 @@
         const visCls = shouldShow ? 'fs-visible' : 'fs-hidden';
         const linesHtml = lines.map(ln => `<div style="line-height: 1.48; padding: 0.12em 0; text-wrap: balance; overflow-wrap: break-word;">${escapeHtml(ln)}</div>`).join('');
         const textCqi = ((lines.length > 3 ? 5.6 : 7.0) * scaleMult).toFixed(2) + 'cqi';
+        const lyrScDynBg = buildCardBackdropLayerIfDynamic(renderState, isLyrScLight);
         return `
           ${stagedBadge}
           <div class="fs-wrapper ${animClass} ${isLyrScLight ? 'fs-theme-light' : ''} ${visCls} absolute top-0 bottom-0 z-20 flex flex-col justify-center items-start text-left pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="width: ${splitW}%; ${edgeStyle} ${scBg} padding: 5% 6%; container-type: inline-size; font-family: ${activeFontStack};">
-            ${!isLyrScLight ? '<div class="fs-grain-layer"></div>' : ''}
+            ${lyrScDynBg || (!isLyrScLight ? '<div class="fs-grain-layer"></div>' : '')}
             <div class="fs-inner-stage relative z-10 w-full flex flex-col gap-3" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.3s ease;">
               ${renderState.lyricsShowHeader && renderState.lyricsTitle ? `
                 <div style="color: ${theme.badgeColor}; font-size: 3.4cqi; font-weight: 800; line-height: 1.38; display: inline-flex; align-items: center; gap: 0.32em;">
@@ -6095,6 +6148,7 @@
         ].join('|');
         const ovStarInline = renderState.seasonalMotif === 'bethlehem_star' ? getSeasonalMotifSvg('bethlehem_star', 18, theme.badgeColor) : '';
 
+        const bibleScDynBg = buildCardBackdropLayerIfDynamic(renderState, isLightCanvas);
         return `
           ${mediaMarkup}
           <div
@@ -6102,7 +6156,7 @@
             data-fs-root="1"
             style="width: ${panelW}%; ${panelBg} ${edgeBorder} padding: 5% 4.5%; font-family: ${fontStack}; box-shadow: 0 0 48px rgba(0,0,0,0.65);"
           >
-            ${!isLightCanvas ? '<div class="fs-grain-layer"></div>' : ''}
+            ${bibleScDynBg || (!isLightCanvas ? '<div class="fs-grain-layer"></div>' : '')}
             <div class="fs-inner-stage relative z-10 w-full flex flex-col items-start text-left" data-fs-content-key="${escapeHtml(contentKey)}" style="transform-origin: left center;">
               <div class="fs-mask w-full">
                 <div class="fs-stage-ref w-full flex flex-col gap-0.5">
@@ -6159,6 +6213,14 @@
         ? getSeasonalMotifSvg('bethlehem_star', 15, theme.badgeColor)
         : '';
 
+      const ltDynBg = buildCardBackdropLayerIfDynamic(renderState, isLightThemeKey(renderState.theme));
+      const ltDynIsLight = (renderState.fsBackdropSource === 'shader' && Boolean(SANCTUARY_SHADER_PRESETS[renderState.fsShaderPreset]?.isLight))
+        || (renderState.fsBackdropSource === 'solid' && isLightThemeKey(renderState.theme));
+      const ltEffLightClass = ltDynIsLight ? 'fs-theme-light' : ltLightClass;
+      const ltEffTextCol = ltDynIsLight ? '#0f172a' : ((renderState.fsBackdropSource === 'shader' || renderState.fsBackdropSource === 'media') ? '#f8fafc' : theme.textColor);
+      const ltEffBadgeCol = ltDynIsLight ? '#8a5a10' : (renderState.fsBackdropSource === 'shader' ? (SANCTUARY_SHADER_PRESETS[renderState.fsShaderPreset]?.refAccent || theme.badgeColor) : theme.badgeColor);
+      const ltEffSubCol = ltDynIsLight ? '#334155' : ((renderState.fsBackdropSource === 'shader' || renderState.fsBackdropSource === 'media') ? 'rgba(241, 245, 249, 0.88)' : theme.subColor);
+
       // MODE 1: REFERENCE ONLY (Architectural Broadcast Badge — Zero Emoji, Zero Shimmer Slop)
       if (ltMode === 'ref_only') {
         const effectiveScale = isFullOverlay ? baseScale * 1.32 : baseScale * 0.92;
@@ -6166,23 +6228,24 @@
           ${mediaMarkup}
           <div class="absolute ${posClass} z-30 transition-all duration-300" style="transform: ${renderState.position === 'bottom-center' ? `translateX(-50%) scale(${effectiveScale})` : `scale(${effectiveScale})`}; transform-origin: ${renderState.position.includes('right') ? 'bottom right' : renderState.position === 'bottom-center' ? 'bottom center' : 'bottom left'};">
             <div
-              class="lt-wrapper ${ltLightClass} ${animClass} ${ltPreviewVisClass} relative overflow-hidden rounded-lg backdrop-blur-md flex items-stretch"
+              class="lt-wrapper ${ltEffLightClass} ${animClass} ${ltPreviewVisClass} relative rounded-lg backdrop-blur-md flex items-stretch"
               style="background: ${theme.cardBg}; border: 1px solid ${theme.borderColor}; box-shadow: ${theme.shadow}; font-family: ${fontStack};"
             >
-              <div class="lt-accent-bar lt-stage-bar w-1 shrink-0" style="background: ${theme.accentBar};"></div>
+              ${ltDynBg}
+              <div class="lt-accent-bar lt-stage-bar relative z-10 w-1 shrink-0 rounded-l-lg" style="background: ${theme.accentBar};"></div>
               ${renderState.showBibleIcon ? `
-                <div class="flex items-center justify-center pl-3 pr-0.5">
-                  <div class="w-8 h-8 rounded-md flex items-center justify-center" style="background: ${theme.badgeBg}; color: ${theme.badgeColor};">
+                <div class="relative z-10 flex items-center justify-center pl-3 pr-0.5">
+                  <div class="w-8 h-8 rounded-md flex items-center justify-center" style="background: ${theme.badgeBg}; color: ${ltEffBadgeCol};">
                     ${bookSvgIcon}
                   </div>
                 </div>
               ` : ''}
-              <div class="px-4 py-2.5 flex flex-col justify-center">
-                <div class="lt-stage-book tracking-tight leading-tight whitespace-nowrap text-xl sm:text-2xl md:text-[26px]" style="color: ${theme.textColor}; font-weight: ${fontWeight};">
+              <div class="relative z-10 px-4 py-2.5 flex flex-col justify-center">
+                <div class="lt-stage-book tracking-tight leading-tight whitespace-nowrap text-xl sm:text-2xl md:text-[26px]" style="color: ${ltEffTextCol}; font-weight: ${fontWeight};">
                   ${escapeHtml(mainCitation)}
                 </div>
                 ${showSub ? `
-                  <div class="lt-stage-sub text-[11px] font-semibold tracking-[0.12em] mt-0.5 opacity-85" style="color: ${theme.subColor}; font-family: ${enFontStack};">
+                  <div class="lt-stage-sub text-[11px] font-semibold tracking-[0.12em] mt-0.5 opacity-85" style="color: ${ltEffSubCol}; font-family: ${enFontStack};">
                     ${formatParallelRefHtml(englishParallel)}
                   </div>
                 ` : ''}
@@ -6216,9 +6279,9 @@
         enFontSize = '0.94rem';
       }
 
-      const ltDividerColor = isLightThemeKey(renderState.theme) ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.12)';
-      const ltHeaderBg = isLightThemeKey(renderState.theme) ? 'rgba(15, 23, 42, 0.04)' : 'rgba(0, 0, 0, 0.28)';
-      const ltDualEnColor = isLightThemeKey(renderState.theme) ? '#334155' : 'rgba(241, 245, 249, 0.90)';
+      const ltDividerColor = ltDynIsLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.14)';
+      const ltHeaderBg = ltDynIsLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(0, 0, 0, 0.34)';
+      const ltDualEnColor = ltDynIsLight ? '#334155' : 'rgba(241, 245, 249, 0.90)';
 
       const ltSafeMaxW = collisionWidthStyle || (effectiveScale > 1 ? `max-width: calc(90% / ${effectiveScale.toFixed(3)});` : '');
 
@@ -6226,34 +6289,35 @@
         ${mediaMarkup}
         <div class="absolute ${posClass} z-30 transition-all duration-300 w-[90%] max-w-[980px]" style="${ltSafeMaxW} transform: ${renderState.position === 'bottom-center' ? `translateX(-50%) scale(${effectiveScale})` : `scale(${effectiveScale})`}; transform-origin: ${renderState.position.includes('right') ? 'bottom right' : renderState.position === 'bottom-center' ? 'bottom center' : 'bottom left'};">
           <div
-            class="lt-wrapper ${ltLightClass} ${animClass} ${ltPreviewVisClass} relative overflow-hidden rounded-lg backdrop-blur-md flex flex-col"
+            class="lt-wrapper ${ltEffLightClass} ${animClass} ${ltPreviewVisClass} relative rounded-lg backdrop-blur-md flex flex-col"
             style="background: ${theme.cardBg}; border: 1px solid ${theme.borderColor}; box-shadow: ${theme.shadow}; font-family: ${fontStack};"
           >
+            ${ltDynBg}
             <!-- Top Reference Header Bar -->
-            <div class="flex items-center justify-between gap-3 px-4 py-2" style="background: ${ltHeaderBg}; border-bottom: 1px solid ${ltDividerColor};">
+            <div class="relative z-10 flex items-center justify-between gap-3 px-4 py-2 rounded-t-lg" style="background: ${ltHeaderBg}; border-bottom: 1px solid ${ltDividerColor};">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-1 h-5 rounded-full shrink-0" style="background: ${theme.accentBar};"></div>
                 ${ltBannerStarSvg}
-                <span class="lt-stage-book text-lg sm:text-xl font-extrabold tracking-tight py-0.5 leading-snug" style="color: ${theme.badgeColor};">
+                <span class="lt-stage-book text-lg sm:text-xl font-extrabold tracking-tight py-0.5 leading-snug" style="color: ${ltEffBadgeCol};">
                   ${escapeHtml(ltMode === 'ref_en' ? englishParallel : mainCitation)}
                 </span>
               </div>
               ${(showSub || ltMode === 'ref_dual') && renderState.lang !== 'en' && ltMode !== 'ref_en' ? `
-                <span class="lt-stage-sub text-xs font-semibold tracking-[0.10em] opacity-80 hidden sm:inline shrink-0" style="color: ${theme.subColor}; font-family: ${enFontStack};">
+                <span class="lt-stage-sub text-xs font-semibold tracking-[0.10em] opacity-80 hidden sm:inline shrink-0" style="color: ${ltEffSubCol}; font-family: ${enFontStack};">
                   ${formatParallelRefHtml(englishParallel)}
                 </span>
               ` : ''}
             </div>
 
             <!-- Bottom Scripture Verse Plate -->
-            <div class="lt-stage-verse px-4 py-3 flex flex-col gap-1.5">
+            <div class="lt-stage-verse relative z-10 px-4 py-3 flex flex-col gap-1.5">
               ${(ltMode === 'ref_te' || ltMode === 'ref_dual') ? `
-                <div class="leading-relaxed tracking-normal" style="color: ${theme.textColor}; font-size: ${teFontSize}; font-weight: ${fontWeight};">
+                <div class="leading-relaxed tracking-normal" style="color: ${ltEffTextCol}; font-size: ${teFontSize}; font-weight: ${fontWeight};">
                   ${teProcessed.html}
                 </div>
               ` : ''}
               ${(ltMode === 'ref_en' || ltMode === 'ref_dual') ? `
-                <div class="leading-snug" style="color: ${ltMode === 'ref_dual' ? ltDualEnColor : theme.textColor}; font-size: ${enFontSize}; font-weight: 600; font-family: ${enFontStack}; ${ltMode === 'ref_dual' ? `padding-top: 0.4rem; border-top: 1px solid ${ltDividerColor};` : ''}">
+                <div class="leading-snug" style="color: ${ltMode === 'ref_dual' ? ltDualEnColor : ltEffTextCol}; font-size: ${enFontSize}; font-weight: 600; font-family: ${enFontStack}; ${ltMode === 'ref_dual' ? `padding-top: 0.4rem; border-top: 1px solid ${ltDividerColor};` : ''}">
                   ${enProcessed.html}
                 </div>
               ` : ''}
@@ -6597,7 +6661,9 @@
       document.getElementById('wrapShowBibleIcon')?.classList.toggle('hidden', !(isLt && state.ltDisplayMode === 'ref_only'));
       document.getElementById('styleGroupSceneOverlay')?.classList.toggle('hidden', !isSceneOv);
       document.getElementById('wrapBibleSplitWidth')?.classList.toggle('hidden', (state.bibleOverlayLayout || 'split_right') === 'transparent_full');
-      document.getElementById('styleGroupFullScreen')?.classList.toggle('hidden', !isFs);
+      // Backdrop Lab & Motion is ALWAYS visible across Lower-Third, Scene Overlay & Full-Screen!
+      document.getElementById('styleGroupFullScreen')?.classList.remove('hidden');
+      document.getElementById('wrapFsLayoutRow')?.classList.toggle('hidden', !isFs);
       document.getElementById('pureBlackHintNote')?.classList.toggle('hidden', state.fsBackdrop !== 'pure_black');
 
       // Contextual Sanctuary Backdrop Lab Visibility & Live WCAG AAA Contrast Meter
@@ -7924,8 +7990,7 @@
           }
 
           autoFitFullScreenStage(container);
-          syncSanctuaryShaderCanvas(existingFs, renderSrc);
-          syncSanctuaryVideoPlayback(existingFs);
+          syncAllBackdropLayers(container, renderSrc);
           const nowVisible = existingFs.classList.contains('fs-visible');
           if (nowVisible && (!wasVisible || contentChanged)) {
             playFullScreenGsapMotion(existingFs, state.animStyle);
@@ -7962,10 +8027,7 @@
           } else {
             existingMt.className = nextMt.className;
           }
-          if (existingMt.getAttribute('data-mt-format') === 'full_bumper') {
-            syncSanctuaryShaderCanvas(existingMt, renderSrc);
-            syncSanctuaryVideoPlayback(existingMt);
-          }
+          syncAllBackdropLayers(container, renderSrc);
           return;
         }
       }
@@ -7996,16 +8058,14 @@
       if (isFullScreen) {
         autoFitFullScreenStage(container);
         const fsRoot = container.querySelector('.fs-wrapper[data-fs-root="1"]');
-        if (fsRoot) {
-          syncSanctuaryShaderCanvas(fsRoot, renderSrc);
-          syncSanctuaryVideoPlayback(fsRoot);
-          if (fsRoot.classList.contains('fs-visible') && !isFirstOverlayPaint) {
-            playFullScreenGsapMotion(fsRoot, state.animStyle);
-          }
+        if (fsRoot && fsRoot.classList.contains('fs-visible') && !isFirstOverlayPaint) {
+          playFullScreenGsapMotion(fsRoot, state.animStyle);
         }
       } else if (lyricsActive) {
         autoFitFullScreenStage(container);
       }
+      // UNIVERSAL BACKDROP SYNC: Activates WebGL Shaders & Loop Videos in EVERY mode (Full-Screen, Scene Overlay, Lower-Third, Lyrics & Message Title!)
+      syncAllBackdropLayers(container, renderSrc);
     }
 
     function renderStagePreview() {
