@@ -1,0 +1,315 @@
+/* ============================================================================
+ * VakyaCast v2 Broadcast Presentation, Worship Cues, Stage Monitor & Dual HUD
+ * ============================================================================ */
+
+/* Lyrics v2 Worship Cue Badges */
+.vc-lyric-line {
+  width: 100%;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: inherit;
+  flex-wrap: nowrap;
+  gap: 0.35em;
+  overflow-wrap: break-word;
+}
+.vc-lyric-line-wrap {
+  display: block;
+  text-wrap: balance;
+}
+.vc-lyric-secondary-line {
+  display: block;
+  font-size: 0.64em;
+  font-weight: 500;
+  opacity: 0.80;
+  line-height: 1.38;
+  margin-top: 0.14em;
+  letter-spacing: 0.01em;
+}
+.vc-lyric-repeat-badge,
+.vc-lyric-return-badge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  font-size: 0.38em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 0.32em 0.62em;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.vc-lyric-repeat-badge {
+  background: rgba(251, 191, 36, 0.20);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+.vc-lyric-return-badge {
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  color: #bae6fd;
+}
+.fs-theme-light .vc-lyric-repeat-badge {
+  background: rgba(180, 83, 9, 0.14);
+  border-color: rgba(180, 83, 9, 0.40);
+  color: #92400e;
+}
+.fs-theme-light .vc-lyric-return-badge {
+  background: rgba(3, 105, 161, 0.12);
+  border-color: rgba(3, 105, 161, 0.36);
+  color: #075985;
+}
+
+/* Native Section Pill & Editorial Rule */
+.vc-lyric-section-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24em 0.72em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.fs-theme-light .vc-lyric-section-pill {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.20);
+  color: #1e293b;
+}
+
+/* Arrangement Progress Strip */
+.vc-lyric-progress-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  opacity: 0.72;
+}
+.vc-lyric-prog-item {
+  font-size: 18px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: rgba(226, 232, 240, 0.60);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-variant-numeric: tabular-nums;
+}
+.vc-lyric-prog-item.active {
+  color: #0b0b0e;
+  background: #fde68a;
+  border-color: #fde68a;
+}
+.fs-theme-light .vc-lyric-prog-item {
+  color: rgba(15, 23, 42, 0.55);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+.fs-theme-light .vc-lyric-prog-item.active {
+  color: #ffffff;
+  background: #0f172a;
+  border-color: #0f172a;
+}
+
+/* Plane 4 Studio-Only Media Health Warning Chip */
+.vc-plane4-health-chip {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 45;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: rgba(120, 53, 15, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.62);
+  color: #fef3c7;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+
+/* Studio Media Health Inline Banner */
+.vc-media-health-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(120, 53, 15, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.40);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 500;
+}
+.vc-health-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+/* Dual Preview + Program Monitor */
+.vc-preview-staged-ring {
+  border-color: rgba(16, 185, 129, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.28);
+}
+.vc-dual-program-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+.vc-dual-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.vc-dual-label-pgm {
+  color: #fda4af;
+}
+.vc-dual-dot-pgm {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f43f5e;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.8);
+}
+
+/* True OBS Program Scene Hidden Warning */
+.vc-obs-tally-warn {
+  background: rgba(180, 83, 9, 0.28);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.65);
+}
+
+/* Rear Stage Confidence Display (?mode=stage) */
+body.vc-stage-confidence-mode {
+  background: #000000 !important;
+  overflow: hidden !important;
+}
+.vc-stage-confidence-root {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3.5vh 4.5vw;
+  font-family: 'Anek Telugu', 'Noto Sans Telugu', 'Inter', sans-serif;
+}
+.vc-stage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding-bottom: 1.5vh;
+}
+.vc-stage-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.vc-stage-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #3f3f46;
+}
+.vc-stage-dot.live {
+  background: #f43f5e;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.85);
+}
+.vc-stage-title {
+  font-size: clamp(22px, 2.2vw, 38px);
+  font-weight: 700;
+  color: #e4e4e7;
+}
+.vc-stage-pill {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.50);
+  color: #fde68a;
+  font-size: clamp(14px, 1.4vw, 24px);
+  font-weight: 700;
+}
+.vc-stage-clock {
+  font-size: clamp(22px, 2.4vw, 42px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #a1a1aa;
+}
+.vc-stage-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 2.2vh;
+}
+.vc-stage-line {
+  font-size: clamp(34px, 4.6vw, 78px);
+  font-weight: 800;
+  line-height: 1.42;
+  color: #ffffff;
+  text-wrap: balance;
+}
+.vc-stage-te {
+  letter-spacing: 0 !important;
+  line-height: 1.52 !important;
+}
+.vc-stage-bible {
+  font-size: clamp(28px, 3.6vw, 62px);
+  max-width: 90vw;
+}
+.vc-stage-idle {
+  font-size: clamp(26px, 3vw, 52px);
+  color: #52525b;
+  font-weight: 600;
+}
+.vc-chord-pair {
+  position: relative;
+  display: inline-block;
+  padding-top: 0.65em;
+}
+.vc-chord-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 0.44em;
+  font-weight: 800;
+  color: #38bdf8;
+  line-height: 1;
+  white-space: nowrap;
+}
+.vc-stage-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 1.6vh;
+  text-align: center;
+}
+.vc-stage-next-lbl {
+  font-size: clamp(12px, 1vw, 18px);
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  color: #f59e0b;
+  margin-bottom: 0.6vh;
+}
+.vc-stage-next-txt {
+  font-size: clamp(22px, 2.5vw, 44px);
+  font-weight: 600;
+  color: #fde68a;
+  opacity: 0.90;
+}
+
+/* Hung Opening Quote Micro-Typography */
+.vc-hung-quote {
+  position: relative;
+}
+.vc-hung-quote::first-letter {
+  margin-left: -0.04em;
+}

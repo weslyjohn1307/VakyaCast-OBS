@@ -684,6 +684,322 @@
         max-height: clamp(185px, calc(100dvh - 355px), 515px) !important;
       }
     }
+/* ============================================================================
+ * VakyaCast v2 Broadcast Presentation, Worship Cues, Stage Monitor & Dual HUD
+ * ============================================================================ */
+
+/* Lyrics v2 Worship Cue Badges */
+.vc-lyric-line {
+  width: 100%;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: inherit;
+  flex-wrap: nowrap;
+  gap: 0.35em;
+  overflow-wrap: break-word;
+}
+.vc-lyric-line-wrap {
+  display: block;
+  text-wrap: balance;
+}
+.vc-lyric-secondary-line {
+  display: block;
+  font-size: 0.64em;
+  font-weight: 500;
+  opacity: 0.80;
+  line-height: 1.38;
+  margin-top: 0.14em;
+  letter-spacing: 0.01em;
+}
+.vc-lyric-repeat-badge,
+.vc-lyric-return-badge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  font-size: 0.38em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 0.32em 0.62em;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.vc-lyric-repeat-badge {
+  background: rgba(251, 191, 36, 0.20);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+.vc-lyric-return-badge {
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  color: #bae6fd;
+}
+.fs-theme-light .vc-lyric-repeat-badge {
+  background: rgba(180, 83, 9, 0.14);
+  border-color: rgba(180, 83, 9, 0.40);
+  color: #92400e;
+}
+.fs-theme-light .vc-lyric-return-badge {
+  background: rgba(3, 105, 161, 0.12);
+  border-color: rgba(3, 105, 161, 0.36);
+  color: #075985;
+}
+
+/* Native Section Pill & Editorial Rule */
+.vc-lyric-section-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24em 0.72em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.fs-theme-light .vc-lyric-section-pill {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.20);
+  color: #1e293b;
+}
+
+/* Arrangement Progress Strip */
+.vc-lyric-progress-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  opacity: 0.72;
+}
+.vc-lyric-prog-item {
+  font-size: 18px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: rgba(226, 232, 240, 0.60);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-variant-numeric: tabular-nums;
+}
+.vc-lyric-prog-item.active {
+  color: #0b0b0e;
+  background: #fde68a;
+  border-color: #fde68a;
+}
+.fs-theme-light .vc-lyric-prog-item {
+  color: rgba(15, 23, 42, 0.55);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+.fs-theme-light .vc-lyric-prog-item.active {
+  color: #ffffff;
+  background: #0f172a;
+  border-color: #0f172a;
+}
+
+/* Plane 4 Studio-Only Media Health Warning Chip */
+.vc-plane4-health-chip {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 45;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: rgba(120, 53, 15, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.62);
+  color: #fef3c7;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+
+/* Studio Media Health Inline Banner */
+.vc-media-health-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(120, 53, 15, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.40);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 500;
+}
+.vc-health-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+/* Dual Preview + Program Monitor */
+.vc-preview-staged-ring {
+  border-color: rgba(16, 185, 129, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.28);
+}
+.vc-dual-program-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+.vc-dual-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.vc-dual-label-pgm {
+  color: #fda4af;
+}
+.vc-dual-dot-pgm {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f43f5e;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.8);
+}
+
+/* True OBS Program Scene Hidden Warning */
+.vc-obs-tally-warn {
+  background: rgba(180, 83, 9, 0.28);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.65);
+}
+
+/* Rear Stage Confidence Display (?mode=stage) */
+body.vc-stage-confidence-mode {
+  background: #000000 !important;
+  overflow: hidden !important;
+}
+.vc-stage-confidence-root {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3.5vh 4.5vw;
+  font-family: 'Anek Telugu', 'Noto Sans Telugu', 'Inter', sans-serif;
+}
+.vc-stage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding-bottom: 1.5vh;
+}
+.vc-stage-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.vc-stage-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #3f3f46;
+}
+.vc-stage-dot.live {
+  background: #f43f5e;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.85);
+}
+.vc-stage-title {
+  font-size: clamp(22px, 2.2vw, 38px);
+  font-weight: 700;
+  color: #e4e4e7;
+}
+.vc-stage-pill {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.50);
+  color: #fde68a;
+  font-size: clamp(14px, 1.4vw, 24px);
+  font-weight: 700;
+}
+.vc-stage-clock {
+  font-size: clamp(22px, 2.4vw, 42px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #a1a1aa;
+}
+.vc-stage-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 2.2vh;
+}
+.vc-stage-line {
+  font-size: clamp(34px, 4.6vw, 78px);
+  font-weight: 800;
+  line-height: 1.42;
+  color: #ffffff;
+  text-wrap: balance;
+}
+.vc-stage-te {
+  letter-spacing: 0 !important;
+  line-height: 1.52 !important;
+}
+.vc-stage-bible {
+  font-size: clamp(28px, 3.6vw, 62px);
+  max-width: 90vw;
+}
+.vc-stage-idle {
+  font-size: clamp(26px, 3vw, 52px);
+  color: #52525b;
+  font-weight: 600;
+}
+.vc-chord-pair {
+  position: relative;
+  display: inline-block;
+  padding-top: 0.65em;
+}
+.vc-chord-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 0.44em;
+  font-weight: 800;
+  color: #38bdf8;
+  line-height: 1;
+  white-space: nowrap;
+}
+.vc-stage-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 1.6vh;
+  text-align: center;
+}
+.vc-stage-next-lbl {
+  font-size: clamp(12px, 1vw, 18px);
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  color: #f59e0b;
+  margin-bottom: 0.6vh;
+}
+.vc-stage-next-txt {
+  font-size: clamp(22px, 2.5vw, 44px);
+  font-weight: 600;
+  color: #fde68a;
+  opacity: 0.90;
+}
+
+/* Hung Opening Quote Micro-Typography */
+.vc-hung-quote {
+  position: relative;
+}
+.vc-hung-quote::first-letter {
+  margin-left: -0.04em;
+}
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2228,6 +2544,12 @@
                   <button type="button" data-lyrics-mode="lower_third" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Lower-Third</button>
                   <button type="button" data-lyrics-mode="scene_overlay" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Scene Overlay</button>
                 </div>
+                <div class="inline-flex rounded-lg bg-[#09090b] p-0.5 border border-white/[0.08]" title="Live stanza density (splits long verses cleanly without editing song)">
+                  <button type="button" data-lyrics-density="auto" class="lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Auto</button>
+                  <button type="button" data-lyrics-density="2l" class="lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">2L</button>
+                  <button type="button" data-lyrics-density="4l" class="lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">4L</button>
+                </div>
+                <button id="btnOpenStageConfidence" type="button" class="px-2 py-0.5 rounded-md bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[10px] font-medium transition" title="Open Rear Stage Confidence Monitor (?mode=stage) for worship band & chords">Stage</button>
               </div>
               <div class="flex items-center gap-1.5">
                 <button id="btnLyricsPrevSlide" type="button" class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[11px] transition" title="Previous Slide (←)">◀</button>
@@ -2827,6 +3149,1615 @@
   </button>
 
   <script>
+/* ============================================================================
+ * VakyaCast v2 Core Schema & Defaults
+ * Single authoritative source for v2 state fields, enums, and v1->v2 migrations.
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+
+  const SCHEMA_VERSION = 2;
+  const VIRTUAL_WIDTH = 1920;
+  const VIRTUAL_HEIGHT = 1080;
+
+  const V2_DEFAULTS = {
+    schemaVersion: SCHEMA_VERSION,
+    // Lyrics v2 presentation controls
+    lyricsDensityMode: 'auto',         // 'auto' | '2l' | '4l'
+    lyricsSectionBadgeMode: 'pill',    // 'pill' | 'editorial' | 'off'
+    lyricsShowRepeatBadges: true,      // Parse (2), (x3), ||phrase|| into crisp musical badges
+    lyricsShowProgressStrip: true,     // Subtle arrangement progress dots (C1 • V1 • C1)
+    lyricsShowBilingual: true,         // Render paired secondary/transliteration line if separated by " / " or " ||| " or "\t"
+    lyricsStageShowChords: true,       // Show inline [G] [D/F#] chords on ?mode=stage rear monitor
+    lyricsStageShowClock: true,        // Show live clock on ?mode=stage
+    // Bible v2 auto-pagination controls
+    bibleAutoPaginate: true,           // Automatically paginate long verse ranges (e.g. 15:1-12 -> 2-3 verses/page)
+    biblePageIndex: 0,                 // 0-based active page inside multi-verse range
+    bibleVersesPerPage: 2,             // Optical default for commanding 48-64vu Full-Screen readability
+    // Operator Monitor v2 controls
+    dualMonitorMode: false,            // Optional side-by-side Preview (Green) + Program (Red) strip
+    // Background media health tracking (transient UI state — never blocks OBS)
+    mediaHealthStatus: 'ok',           // 'ok' | 'loading' | 'fallback_shader'
+    mediaHealthMessage: '',
+    // OBS Tally real program visibility
+    obsOverlaySceneVisible: null,      // true | false | null (unknown/disconnected)
+    obsOverlaySourceName: ''
+  };
+
+  const VALID_ENUMS = {
+    lyricsDensityMode: ['auto', '2l', '4l'],
+    lyricsSectionBadgeMode: ['pill', 'editorial', 'off'],
+    fsEnergy: ['calm', 'lift', 'peak'],
+    fsBgBlend: ['normal', 'screen', 'soft-light', 'overlay'],
+    fsBackdropSource: ['shader', 'solid', 'media'],
+    presentationMode: ['lower_third', 'scene_overlay', 'full_screen'],
+    lyricsMode: ['full_screen', 'lower_third', 'scene_overlay']
+  };
+
+  function clamp(num, min, max, fallback) {
+    const n = Number(num);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function migrateState(target) {
+    if (!target || typeof target !== 'object') return target;
+    for (const [k, defVal] of Object.entries(V2_DEFAULTS)) {
+      if (target[k] === undefined || target[k] === null) {
+        target[k] = defVal;
+      }
+    }
+    for (const [k, allowed] of Object.entries(VALID_ENUMS)) {
+      if (target[k] !== undefined && !allowed.includes(target[k])) {
+        target[k] = V2_DEFAULTS[k] !== undefined ? V2_DEFAULTS[k] : allowed[0];
+      }
+    }
+    target.biblePageIndex = Math.max(0, Math.floor(clamp(target.biblePageIndex, 0, 200, 0)));
+    target.bibleVersesPerPage = Math.floor(clamp(target.bibleVersesPerPage, 1, 6, 2));
+    target.schemaVersion = SCHEMA_VERSION;
+    return target;
+  }
+
+  V2.schema = {
+    SCHEMA_VERSION,
+    VIRTUAL_WIDTH,
+    VIRTUAL_HEIGHT,
+    V2_DEFAULTS,
+    VALID_ENUMS,
+    clamp,
+    migrateState
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Declarative Rules, Conflict & Safe-Zone Engine
+ * Single truth table governing:
+ *  - On-air mutual exclusion vs. allowed simultaneous plane pairs
+ *  - Plane 2 <-> Plane 3 safeRect collision geometry (1920x1080 virtual units)
+ *  - Dynamic WCAG luminance / scrim readability invariants
+ *  - Automatic live WebGL fallback when background videos are missing/broken
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+  const VW = 1920;
+  const VH = 1080;
+
+  /**
+   * Determines active surface key for a state snapshot.
+   */
+  function getActiveSurfaces(s) {
+    const out = [];
+    if (!s) return out;
+    if (s.isLive) {
+      const pm = s.presentationMode || 'lower_third';
+      out.push(pm === 'lower_third' ? 'bible_lt' : 'bible_fs');
+    }
+    if (s.lyricsIsLive) {
+      const lm = s.lyricsMode || 'full_screen';
+      out.push(lm === 'lower_third' ? 'lyrics_lt' : 'lyrics_fs');
+    }
+    if (s.mediaIsLive) {
+      const mt = s.mediaType || 'picture';
+      const ml = s.mediaLayout || 'split_right_full';
+      if (mt === 'title') {
+        out.push('title');
+      } else if (mt === 'map' || ml === 'center_spotlight' || ml === 'full_screen') {
+        out.push('media_full');
+      } else {
+        out.push('media_split');
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Mutual Exclusion Matrix:
+   * Returns a normalized patch object to apply when `targetSurface` goes live.
+   * Preserves ONLY explicitly allowed simultaneous pairs (Bible LT + Media Split, Lyrics LT + Media Split Picture).
+   */
+  function computeOnAirTransition(currentState, targetSurface) {
+    const patch = {};
+    const mType = currentState?.mediaType || 'picture';
+
+    switch (targetSurface) {
+      case 'bible_lt':
+        patch.isLive = true;
+        patch.lyricsIsLive = false;
+        if (currentState?.mediaIsLive) {
+          const ml = currentState.mediaLayout || '';
+          const isSplit = mType !== 'title' && mType !== 'map' && ml !== 'center_spotlight';
+          if (!isSplit) {
+            patch.mediaIsLive = false;
+            if (mType === 'title') patch.titlePhase = 'idle';
+          }
+        }
+        break;
+
+      case 'bible_fs':
+        patch.isLive = true;
+        patch.lyricsIsLive = false;
+        patch.mediaIsLive = false;
+        if (mType === 'title') patch.titlePhase = 'idle';
+        break;
+
+      case 'lyrics_lt':
+        patch.lyricsIsLive = true;
+        patch.isLive = false;
+        if (currentState?.mediaIsLive) {
+          const ml = currentState.mediaLayout || '';
+          const isSplitPic = mType === 'picture' && ml !== 'center_spotlight';
+          if (!isSplitPic) {
+            patch.mediaIsLive = false;
+            if (mType === 'title') patch.titlePhase = 'idle';
+          }
+        }
+        break;
+
+      case 'lyrics_fs':
+        patch.lyricsIsLive = true;
+        patch.isLive = false;
+        patch.mediaIsLive = false;
+        if (mType === 'title') patch.titlePhase = 'idle';
+        break;
+
+      case 'media_split':
+        patch.mediaIsLive = true;
+        if (currentState?.lyricsIsLive && (currentState.lyricsMode || 'full_screen') !== 'lower_third') {
+          patch.lyricsIsLive = false;
+        }
+        if (currentState?.lyricsIsLive && mType !== 'picture') {
+          patch.lyricsIsLive = false;
+        }
+        if (currentState?.isLive && (currentState.presentationMode || 'lower_third') !== 'lower_third') {
+          patch.isLive = false;
+        }
+        break;
+
+      case 'media_full':
+      case 'title':
+        patch.mediaIsLive = true;
+        patch.isLive = false;
+        patch.lyricsIsLive = false;
+        break;
+
+      case 'panic_hide':
+        patch.isLive = false;
+        patch.lyricsIsLive = false;
+        patch.mediaIsLive = false;
+        patch.titlePhase = 'idle';
+        break;
+
+      default:
+        break;
+    }
+
+    return patch;
+  }
+
+  /**
+   * Computes exact Plane 3 safeRect inside locked 1920x1080 virtual stage coordinates
+   * so Lower-Thirds automatically yield when a Plane 2 split panel is on screen.
+   */
+  function computePlane3SafeRect(s) {
+    let left = 64;
+    let right = VW - 64;
+    const top = 56;
+    const bottom = VH - 48;
+
+    const mediaShowing = Boolean(s?.mediaIsLive);
+    if (mediaShowing && s.mediaType !== 'title' && s.mediaType !== 'map') {
+      const ml = s.mediaLayout || 'split_right_full';
+      if (ml === 'split_right_full' || ml === 'slide_right' || ml === 'news_ots') {
+        const panelPct = ml === 'split_right_full' ? 0.36 : 0.33;
+        right = Math.round(VW * (1 - panelPct)) - 32;
+      } else if (ml === 'split_left_full' || ml === 'slide_left') {
+        const panelPct = ml === 'split_left_full' ? 0.36 : 0.33;
+        left = Math.round(VW * panelPct) + 32;
+      }
+    }
+
+    return {
+      left,
+      top,
+      right,
+      bottom,
+      width: Math.max(480, right - left),
+      height: Math.max(180, bottom - top),
+      hasSplitCollision: left > 64 || right < (VW - 64)
+    };
+  }
+
+  /**
+   * Computes relative contrast ratio (WCAG 2.1 formula) & recommends minimum scrim alpha.
+   */
+  function contrastRatio(lumA, lumB) {
+    const hi = Math.max(lumA, lumB);
+    const lo = Math.min(lumA, lumB);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function evaluateReadability(bgLum, textIsLight = true, currentDimmerPct = 24) {
+    const rawBg = Math.max(0, Math.min(1, Number(bgLum) || 0.08));
+    const dimmer = Math.max(0, Math.min(0.85, (Number(currentDimmerPct) || 0) / 100));
+    // Dark scrim attenuates background luminance; light ink = ~0.95, dark ink = ~0.02
+    const effBg = textIsLight ? rawBg * (1 - dimmer) : (rawBg * (1 - dimmer * 0.55) + dimmer * 0.55);
+    const inkLum = textIsLight ? 0.94 : 0.02;
+    const ratio = contrastRatio(effBg, inkLum);
+    let recommendedDimmer = currentDimmerPct;
+    if (ratio < 7.0 && textIsLight && rawBg > 0.09) {
+      // Solve rawBg * (1 - d) <= (0.99 / 7.0) - 0.05 = 0.0914
+      const targetBg = 0.088;
+      recommendedDimmer = Math.min(85, Math.ceil((1 - targetBg / rawBg) * 100));
+    }
+    return {
+      ratio: Math.round(ratio * 10) / 10,
+      grade: ratio >= 10 ? 'TV' : ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : 'LOW',
+      safe: ratio >= 7.0,
+      recommendedDimmer
+    };
+  }
+
+  /**
+   * Self-healing backdrop guard:
+   * If background source is 'media' and the requested URL failed or is empty,
+   * deterministically falls back to the paired live WebGL optical shader.
+   */
+  const brokenMediaUrls = new Set();
+
+  function markMediaBroken(url) {
+    if (url) brokenMediaUrls.add(String(url).trim());
+  }
+
+  function clearMediaBroken(url) {
+    if (url) brokenMediaUrls.delete(String(url).trim());
+  }
+
+  function isMediaBroken(url) {
+    return Boolean(url && brokenMediaUrls.has(String(url).trim()));
+  }
+
+  function resolveEffectiveBackdropSource(s) {
+    const requested = (s?.fsBackdropSource || 'shader');
+    if (requested !== 'media') {
+      return { source: requested, degraded: false, reason: '' };
+    }
+    const rawUrl = String(s?.fsCustomBgUrl || '').trim();
+    if (!rawUrl) {
+      return { source: 'shader', degraded: true, reason: 'no_url', url: '' };
+    }
+    if (isMediaBroken(rawUrl)) {
+      return { source: 'shader', degraded: true, reason: 'missing_file', url: rawUrl };
+    }
+    return { source: 'media', degraded: false, reason: '', url: rawUrl };
+  }
+
+  V2.rules = {
+    getActiveSurfaces,
+    computeOnAirTransition,
+    computePlane3SafeRect,
+    contrastRatio,
+    evaluateReadability,
+    markMediaBroken,
+    clearMediaBroken,
+    isMediaBroken,
+    resolveEffectiveBackdropSource
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Unidirectional Store & Pub/Sub Bus
+ * Bridges legacy mutable `state` cleanly with deterministic RulesEngine
+ * transitions and subscriber notifications.
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+  const subscribers = new Set();
+  let lastTransition = null;
+
+  function subscribe(fn) {
+    if (typeof fn !== 'function') return () => {};
+    subscribers.add(fn);
+    return () => subscribers.delete(fn);
+  }
+
+  function emit(actionType, payload, targetState) {
+    lastTransition = {
+      type: actionType,
+      payload,
+      ts: Date.now(),
+      activeSurfaces: V2.rules ? V2.rules.getActiveSurfaces(targetState) : []
+    };
+    subscribers.forEach((fn) => {
+      try { fn(lastTransition, targetState); } catch (err) { console.warn('[VakyaCastV2.store]', err); }
+    });
+  }
+
+  function dispatch(actionType, payload, targetState) {
+    const s = targetState || (typeof V2.getState === 'function' ? V2.getState() : (typeof global.state === 'object' ? global.state : null));
+    if (!s) return null;
+
+    if (actionType === 'ON_AIR_TRANSITION' && V2.rules) {
+      const patch = V2.rules.computeOnAirTransition(s, payload?.surface || '');
+      Object.assign(s, patch);
+      emit(actionType, { surface: payload?.surface, patch }, s);
+      return patch;
+    }
+
+    if (actionType === 'SET_PATCH' && payload && typeof payload === 'object') {
+      Object.assign(s, payload);
+      emit(actionType, payload, s);
+      return payload;
+    }
+
+    if (actionType === 'MEDIA_HEALTH') {
+      s.mediaHealthStatus = payload?.status || 'ok';
+      s.mediaHealthMessage = payload?.message || '';
+      emit(actionType, payload, s);
+      return payload;
+    }
+
+    emit(actionType, payload, s);
+    return null;
+  }
+
+  function getLastTransition() {
+    return lastTransition;
+  }
+
+  V2.store = {
+    subscribe,
+    dispatch,
+    emit,
+    getLastTransition
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Unified 1920x1080 Virtual Stage Coordinate System
+ * Guarantees identical proportions, SVG scaling, typography wrapping & safe
+ * margins across 720p, 1080p, 1440p, 4K projectors, Preview & Dual Monitor.
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+  const VW = 1920;
+  const VH = 1080;
+
+  const observedHosts = new Map();
+  let sharedResizeObs = null;
+
+  function applyScale(hostEl, stageEl, mode = 'contain') {
+    if (!hostEl || !stageEl) return 0;
+    const hw = hostEl.clientWidth || hostEl.getBoundingClientRect().width;
+    const hh = hostEl.clientHeight || hostEl.getBoundingClientRect().height;
+    if (hw < 40 || hh < 30) return 0;
+
+    // Cover or contain inside 1920x1080 logical coordinate space (never distort scaleX != scaleY!)
+    const sx = hw / VW;
+    const sy = hh / VH;
+    const s = mode === 'cover' ? Math.max(sx, sy) : Math.min(sx, sy);
+
+    const drawW = VW * s;
+    const drawH = VH * s;
+    const offX = (hw - drawW) * 0.5;
+    const offY = (hh - drawH) * 0.5;
+
+    stageEl.style.position = 'absolute';
+    stageEl.style.width = VW + 'px';
+    stageEl.style.height = VH + 'px';
+    stageEl.style.left = Math.round(offX * 100) / 100 + 'px';
+    stageEl.style.top = Math.round(offY * 100) / 100 + 'px';
+    stageEl.style.transformOrigin = 'top left';
+    stageEl.style.transform = `scale(${s.toFixed(6)})`;
+    stageEl.dataset.vcScale = s.toFixed(5);
+    return s;
+  }
+
+  function registerVirtualStage(hostEl, stageEl, mode = 'contain') {
+    if (!hostEl || !stageEl) return () => {};
+    observedHosts.set(hostEl, { stageEl, mode });
+    applyScale(hostEl, stageEl, mode);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      if (!sharedResizeObs) {
+        sharedResizeObs = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            const meta = observedHosts.get(entry.target);
+            if (meta) applyScale(entry.target, meta.stageEl, meta.mode);
+          }
+        });
+      }
+      sharedResizeObs.observe(hostEl);
+    }
+    return () => {
+      observedHosts.delete(hostEl);
+      if (sharedResizeObs) sharedResizeObs.unobserve(hostEl);
+    };
+  }
+
+  function syncAll() {
+    observedHosts.forEach((meta, hostEl) => {
+      if (hostEl.isConnected && meta.stageEl.isConnected) {
+        applyScale(hostEl, meta.stageEl, meta.mode);
+      }
+    });
+  }
+
+  function isOverlayMountVisible(el) {
+    if (!el) return false;
+    const pureRoot = document.getElementById('pureOverlayRoot');
+    if (pureRoot && pureRoot.contains(el)) {
+      return !pureRoot.classList.contains('hidden');
+    }
+    return true;
+  }
+
+  V2.virtualStage = {
+    VW,
+    VH,
+    applyScale,
+    registerVirtualStage,
+    syncAll,
+    isOverlayMountVisible
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 5-Plane Broadcast Layer Compositor Helpers
+ * Manages safe-zone negotiation (Plane 2 Split <-> Plane 3 Lower-Third),
+ * missing-media HUD banners (Plane 4 Studio Only), and smooth exit fades.
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+  const exitTimers = new WeakMap();
+
+  /**
+   * Applies computed safeRect from RulesEngine onto Plane 3 Lower-Third wrappers
+   * so Bible/Lyrics Lower-Thirds automatically yield to active split media panels.
+   */
+  function applyPlane3SafeRect(container, renderState) {
+    if (!container || !V2.rules) return;
+    const rect = V2.rules.computePlane3SafeRect(renderState);
+    const lts = container.querySelectorAll('.lt-wrapper');
+    lts.forEach((lt) => {
+      if (rect.hasSplitCollision && !lt.querySelector('.fs-anchored-bar')) {
+        lt.dataset.vcSafeRect = `${rect.left},${rect.right}`;
+        lt.style.paddingRight = Math.max(48, 1920 - rect.right) + 'px';
+        lt.style.paddingLeft = Math.max(48, rect.left) + 'px';
+        const innerCard = lt.querySelector(':scope > div');
+        if (innerCard) {
+          innerCard.style.maxWidth = rect.width + 'px';
+        }
+      } else {
+        delete lt.dataset.vcSafeRect;
+      }
+    });
+  }
+
+  /**
+   * Graceful outgoing choreography helper for panic/takeover transitions.
+   * Instant cut when `instant = true` (double-Esc panic).
+   */
+  function fadeOutAndClear(el, onDone, durationMs = 240, instant = false) {
+    if (!el) { if (onDone) onDone(); return; }
+    const prev = exitTimers.get(el);
+    if (prev) clearTimeout(prev);
+
+    if (instant) {
+      el.style.transition = '';
+      el.style.opacity = '';
+      if (onDone) onDone();
+      return;
+    }
+
+    el.style.transition = `opacity ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(10px)';
+    const t = setTimeout(() => {
+      exitTimers.delete(el);
+      if (onDone) onDone();
+    }, durationMs + 20);
+    exitTimers.set(el, t);
+  }
+
+  /**
+   * Renders Plane 4 Studio-only HUD warning chip when a background video fell back
+   * to the live WebGL shader. NEVER emitted inside ?mode=overlay!
+   */
+  function updatePlane4Hud(container, isFullOverlay, renderState) {
+    if (!container) return;
+    const existing = container.querySelector(':scope > .vc-plane4-health-chip');
+    if (isFullOverlay) {
+      if (existing) existing.remove();
+      return;
+    }
+    const status = renderState?.mediaHealthStatus || 'ok';
+    const msg = renderState?.mediaHealthMessage || '';
+    if (status === 'fallback_shader' && msg) {
+      const chip = existing || document.createElement('div');
+      chip.className = 'vc-plane4-health-chip';
+      chip.textContent = msg;
+      if (!existing) container.appendChild(chip);
+    } else if (existing) {
+      existing.remove();
+    }
+  }
+
+  V2.compositor = {
+    applyPlane3SafeRect,
+    fadeOutAndClear,
+    updatePlane4Hud
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Resolution-Independent Vector Motif System
+ * Replaces fixed-px SVG sizing with proportional em / virtual-unit (vu) sizing
+ * so emblems scale 1:1 with typography at 720p, 1080p, 1440p, 4K & Preview.
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+
+  // Optical bounding-box ratio so every motif matches perceived weight at 1em
+  const MOTIF_OPTICAL_SCALE = {
+    bethlehem_star: { w: '1.00em', h: '1.00em' },
+    xmas_gold_star: { w: '1.06em', h: '1.06em' },
+    xmas_candle:    { w: '1.05em', h: '1.05em' },
+    xmas_gift:      { w: '0.96em', h: '0.96em' },
+    xmas_tree:      { w: '0.78em', h: '1.08em' }
+  };
+
+  /**
+   * Scales an existing SVG string cleanly to proportional em units
+   * (or explicit virtual-stage px if caller passes `useVirtualPx: true`).
+   */
+  function normalizeMotifSvg(rawSvg, motifKey, opts = {}) {
+    if (!rawSvg) return '';
+    const opt = MOTIF_OPTICAL_SCALE[motifKey] || { w: '1em', h: '1em' };
+    let wAttr = opt.w;
+    let hAttr = opt.h;
+    if (opts.sizeEm) {
+      const m = Number(opts.sizeEm) || 1;
+      const numW = parseFloat(opt.w) * m;
+      const numH = parseFloat(opt.h) * m;
+      wAttr = numW.toFixed(3) + 'em';
+      hAttr = numH.toFixed(3) + 'em';
+    }
+    return rawSvg
+      .replace(/\swidth="[^"]*"/, '')
+      .replace(/\sheight="[^"]*"/, '')
+      .replace('<svg ', `<svg width="${wAttr}" height="${hAttr}" `)
+      .replace('style="display:inline-block;', `style="width:${wAttr}; height:${hAttr}; display:inline-block;`);
+  }
+
+  /**
+   * Generates a responsive, crisp procedural Bethlehem starfield & manger silhouette SVG
+   * scaled in viewBox="0 0 1920 1080" logical stage units so it frames typography
+   * identically on every output resolution.
+   */
+  function getMangerParallaxOverlaySvg(accentHex = '#fde68a', opacity = 0.24) {
+    const safeOp = Math.max(0.05, Math.min(0.85, Number(opacity) || 0.24)).toFixed(3);
+    return `<svg class="vc-parallax-nativity" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:${safeOp};">
+      <defs>
+        <radialGradient id="vcStarHalo" cx="76%" cy="20%" r="28%">
+          <stop offset="0%" stop-color="${accentHex}" stop-opacity="0.55"/>
+          <stop offset="45%" stop-color="${accentHex}" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="${accentHex}" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="vcHillBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0a1224" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#03060e" stop-opacity="0.96"/>
+        </linearGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#vcStarHalo)"/>
+      <g fill="${accentHex}" transform="translate(1460 212)">
+        <path d="M0 -84 L7 -14 L70 0 L7 14 L0 84 L-7 14 L-70 0 L-7 -14 Z" opacity="0.95"/>
+        <path d="M0 -42 L3 -7 L36 0 L3 7 L0 42 L-3 7 L-36 0 L-3 -7 Z" transform="rotate(45)" opacity="0.55"/>
+      </g>
+      <path d="M0 915 C260 850 540 875 860 915 C1180 955 1510 830 1920 890 L1920 1080 L0 1080 Z" fill="url(#vcHillBack)"/>
+      <path d="M0 970 C360 925 690 990 1080 950 C1420 915 1690 945 1920 925 L1920 1080 L0 1080 Z" fill="#02040a" fill-opacity="0.92"/>
+      <g fill="#02040a" transform="translate(1320 818)">
+        <polygon points="0,120 112,24 224,120 202,120 112,44 22,120"/>
+        <rect x="28" y="88" width="12" height="72"/>
+        <rect x="184" y="88" width="12" height="72"/>
+        <rect x="28" y="148" width="168" height="14"/>
+      </g>
+    </svg>`;
+  }
+
+  V2.motifs = {
+    MOTIF_OPTICAL_SCALE,
+    normalizeMotifSvg,
+    getMangerParallaxOverlaySvg
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Double-Buffered A/B Video Crossfader & Media Health Deck
+ * Eliminates all 5 video-freeze root causes:
+ *  1. Explicit decoder teardown on outgoing <video> (pause -> removeAttribute('src') -> load)
+ *  2. Zero DOM destruction when moving Dimmer/Blur/Blend sliders (in-place CSS vars)
+ *  3. Smooth 380ms A/B crossfade after first decoded frame arrives
+ *  4. Automatic fallback to live WebGL shader if file is missing/404 or stalls
+ *  5. Direct upload to Bridge POST /upload-background?name=... (zero dead blob: URLs)
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+  const videoTimers = new WeakMap();
+
+  function disposeVideoElement(vid) {
+    if (!vid) return;
+    const t = videoTimers.get(vid);
+    if (t) { clearTimeout(t); videoTimers.delete(vid); }
+    try {
+      vid.pause();
+      vid.removeAttribute('src');
+      while (vid.firstChild) vid.removeChild(vid.firstChild);
+      vid.load(); // Forces Chromium/CEF to release hardware decoder & HTTP Range socket immediately
+    } catch (_) {}
+  }
+
+  function disposeAllVideosIn(node) {
+    if (!node || typeof node.querySelectorAll !== 'function') return;
+    node.querySelectorAll('video').forEach(disposeVideoElement);
+  }
+
+  /**
+   * Updates visual style filters (blur, blend, opacity) & vignette scrim in-place
+   * WITHOUT destroying or restarting the active <video> or WebGL <canvas>.
+   */
+  function updateBackdropUniformsInPlace(bgLayer, opts) {
+    if (!bgLayer || !opts) return;
+    const mediaEl = bgLayer.querySelector('video.fs-bg-video, img.fs-bg-image, img');
+    if (mediaEl) {
+      const blurPx = Math.max(0, Math.min(24, Number(opts.blurPx) || 0));
+      const blendMode = ['normal', 'screen', 'soft-light', 'overlay'].includes(opts.blendMode) ? opts.blendMode : 'normal';
+      mediaEl.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : '';
+      mediaEl.style.transform = blurPx > 0 ? 'scale(1.06)' : '';
+      mediaEl.style.mixBlendMode = blendMode;
+      mediaEl.style.opacity = blendMode === 'screen' ? '0.80' : blendMode !== 'normal' ? '0.88' : '1';
+    }
+    const scrim = bgLayer.querySelector('.fs-bg-scrim');
+    if (scrim && opts.vignetteCss) {
+      scrim.style.cssText = opts.vignetteCss;
+    }
+    const tex = bgLayer.querySelector('.fs-texture-overlay');
+    if (tex && typeof opts.texOpacity === 'number') {
+      tex.style.opacity = opts.texOpacity.toFixed(3);
+    }
+  }
+
+  /**
+   * Replaces an outgoing `.fs-backdrop-layer` with a smooth A/B crossfade when the
+   * mount source/URL actually changed, then cleanly disposes the outgoing video decoder.
+   */
+  function swapBackdropLayer(parentEl, oldLayer, newLayer, insertBeforeEl) {
+    if (!parentEl || !newLayer) return;
+    if (!oldLayer) {
+      if (insertBeforeEl) parentEl.insertBefore(newLayer, insertBeforeEl);
+      else parentEl.insertBefore(newLayer, parentEl.firstChild);
+      return;
+    }
+
+    const oldHasVid = Boolean(oldLayer.querySelector('video.fs-bg-video'));
+    const newHasVid = Boolean(newLayer.querySelector('video.fs-bg-video'));
+
+    if (!oldHasVid && !newHasVid) {
+      oldLayer.replaceWith(newLayer);
+      return;
+    }
+
+    // Prepare incoming B layer over outgoing A layer for zero-flash crossfade
+    newLayer.style.opacity = '0';
+    newLayer.style.transition = 'opacity 360ms cubic-bezier(0.22, 1, 0.36, 1)';
+    parentEl.insertBefore(newLayer, oldLayer.nextSibling);
+
+    const incomingVid = newLayer.querySelector('video.fs-bg-video');
+    let settled = false;
+    const finishSwap = () => {
+      if (settled) return;
+      settled = true;
+      newLayer.style.opacity = '1';
+      setTimeout(() => {
+        disposeAllVideosIn(oldLayer);
+        if (oldLayer.parentNode) oldLayer.remove();
+        newLayer.style.transition = '';
+      }, 390);
+    };
+
+    if (incomingVid) {
+      incomingVid.addEventListener('loadeddata', finishSwap, { once: true });
+      incomingVid.addEventListener('error', finishSwap, { once: true });
+      const safety = setTimeout(finishSwap, 1100);
+      videoTimers.set(incomingVid, safety);
+    } else {
+      requestAnimationFrame(finishSwap);
+    }
+  }
+
+  function bindVideoHealth(vid, rawUrl, onFallback) {
+    if (!vid || vid.dataset.vcHealthBound === '1') return;
+    vid.dataset.vcHealthBound = '1';
+
+    const triggerFallback = (reason) => {
+      vid.style.display = 'none';
+      if (V2.rules && rawUrl) V2.rules.markMediaBroken(rawUrl);
+      if (V2.store) {
+        const shortName = String(rawUrl || 'media').split('/').pop().split('?')[0];
+        V2.store.dispatch('MEDIA_HEALTH', {
+          status: 'fallback_shader',
+          message: `Background "${decodeURIComponent(shortName)}" unavailable (${reason}) — Live Shader active`
+        });
+      }
+      if (typeof onFallback === 'function') onFallback(reason);
+    };
+
+    const clearFallback = () => {
+      vid.style.display = '';
+      if (V2.rules && rawUrl) V2.rules.clearMediaBroken(rawUrl);
+      if (V2.store) {
+        V2.store.dispatch('MEDIA_HEALTH', { status: 'ok', message: '' });
+      }
+    };
+
+    vid.addEventListener('loadeddata', clearFallback);
+    vid.addEventListener('playing', clearFallback);
+    vid.addEventListener('error', () => triggerFallback('404 / decode error'));
+  }
+
+  async function uploadBackgroundFile(file) {
+    if (!file) return { ok: false, error: 'No file selected' };
+    const bridgeBase = (typeof window !== 'undefined' && window.location.port === '8765')
+      ? window.location.origin
+      : 'http://127.0.0.1:8765';
+    const endpoint = `${bridgeBase}/upload-background?name=${encodeURIComponent(file.name)}`;
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file
+      });
+      if (!resp.ok) return { ok: false, error: `HTTP ${resp.status}` };
+      return await resp.json();
+    } catch (err) {
+      return { ok: false, error: 'Bridge unreachable (start Port 8765 Bridge to share uploads with OBS)' };
+    }
+  }
+
+  V2.videoDeck = {
+    disposeVideoElement,
+    disposeAllVideosIn,
+    updateBackdropUniformsInPlace,
+    swapBackdropLayer,
+    bindVideoHealth,
+    uploadBackgroundFile
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 2D Phrase-Balanced Optical Auto-Fit Engine
+ * Works identically across Full-Screen TV, Split Scene Overlay & Lower-Thirds.
+ * Enforces Telugu grapheme safety (never split('')), bans 1-word orphan runts,
+ * reserves header/cue heights first, and applies noble optical ceilings.
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+  const teSegmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
+    ? new Intl.Segmenter('te', { granularity: 'grapheme' })
+    : null;
+
+  function graphemeLength(str) {
+    const s = String(str || '');
+    if (!s) return 0;
+    if (teSegmenter) {
+      let count = 0;
+      for (const _ of teSegmenter.segment(s)) count++;
+      return count;
+    }
+    return Array.from(s).length;
+  }
+
+  /**
+   * Balances a single long lyric line into 2 aesthetically balanced halves,
+   * preferring natural punctuation pauses and strictly forbidding 1-word tails.
+   */
+  function balancePhraseLine(line, isTelugu = false) {
+    const trimmed = String(line || '').trim();
+    if (!trimmed) return [trimmed];
+    const words = trimmed.split(/\s+/).filter(Boolean);
+    if (words.length < 4) return [trimmed]; // Short lines stay intact — zero lonely runts
+
+    const maxNatural = isTelugu ? 32 : 44;
+    if (graphemeLength(trimmed) <= maxNatural) return [trimmed];
+
+    const totalLen = graphemeLength(trimmed);
+    const idealMid = totalLen * 0.5;
+    let bestIdx = -1;
+    let bestScore = Infinity;
+
+    let runningLen = 0;
+    for (let i = 0; i < words.length - 1; i++) {
+      runningLen += graphemeLength(words[i]) + (i > 0 ? 1 : 0);
+      // Forbid 1-word orphan on either side!
+      if (i === 0 || i === words.length - 2) continue;
+      let score = Math.abs(runningLen - idealMid);
+      const w = words[i];
+      // Strong bonus for breaking after natural musical caesura
+      if (/[,;:–—-]$/.test(w)) score -= 12;
+      else if (!isTelugu && /^(and|but|for|that|with|when|who|to|in|of|the|my|thy|his)$/i.test(words[i + 1])) score -= 5;
+      if (score < bestScore) {
+        bestScore = score;
+        bestIdx = i + 1;
+      }
+    }
+
+    if (bestIdx <= 0) return [trimmed];
+    return [words.slice(0, bestIdx).join(' '), words.slice(bestIdx).join(' ')];
+  }
+
+  /**
+   * Checks whether every line fits inside availW when set to nowrap.
+   */
+  function fitsWidth(el, availW) {
+    const prev = el.scrollWidth;
+    if (prev > availW + 2) return false;
+    const kids = el.querySelectorAll('.vc-lyric-line');
+    for (const k of kids) {
+      if (k.scrollWidth > availW + 2) return false;
+    }
+    return true;
+  }
+
+  /**
+   * Performs 2D binary-search auto-fit against BOTH horizontal line width and
+   * vertical inner stage height (header + progress strip + next cue included).
+   */
+  function fitLyricsTarget(targetEl, innerEl, availW, availH, opts = {}) {
+    if (!targetEl || !innerEl || availW < 80 || availH < 48) return 0;
+
+    const lineCount = Math.max(1, Number(opts.lineCount) || 2);
+    const scaleRatio = Math.max(0.20, Number(opts.scaleRatio) || 1);
+    const zoom = Math.max(0.5, Math.min(2.0, Number(opts.zoom) || 1));
+    const isLowerThird = Boolean(opts.isLowerThird);
+    const isSplit = Boolean(opts.isSplit);
+    const isTelugu = Boolean(opts.isTelugu);
+
+    // Optical ceilings at 1920x1080 virtual units (noble proportions, never cartoonish)
+    let baseCeil;
+    if (isLowerThird) {
+      baseCeil = lineCount <= 2 ? 62 : 48;
+    } else if (isSplit) {
+      baseCeil = lineCount <= 2 ? 78 : lineCount === 3 ? 66 : 54;
+    } else {
+      baseCeil = lineCount <= 1 ? 112 : lineCount === 2 ? 98 : lineCount === 3 ? 84 : lineCount === 4 ? 72 : 60;
+    }
+
+    const minFloor = (isLowerThird ? 20 : isSplit ? 24 : 30) * scaleRatio;
+    const ceilPx = Math.max(minFloor + 4, baseCeil * scaleRatio * zoom);
+    const lineDivs = Array.from(targetEl.querySelectorAll('.vc-lyric-line'));
+    const allLines = lineDivs.length ? lineDivs : Array.from(targetEl.children);
+
+    // Pass 1: Keep every musical phrase cleanly on its own single line
+    allLines.forEach((d) => { d.style.whiteSpace = 'nowrap'; });
+    let lo = minFloor;
+    let hi = ceilPx;
+    for (let i = 0; i < 9; i++) {
+      const mid = (lo + hi) * 0.5;
+      targetEl.style.fontSize = mid.toFixed(1) + 'px';
+      const fitsW = fitsWidth(targetEl, availW);
+      const fitsH = innerEl.scrollHeight <= availH + 2;
+      if (fitsW && fitsH) lo = mid; else hi = mid;
+    }
+
+    const comfortThreshold = (isLowerThird ? 32 : isSplit ? 34 : 44) * scaleRatio;
+
+    // Pass 2: If single-line nowrap forced text smaller than sanctuary comfort,
+    // allow balanced wrapping and re-solve 2D height with text-wrap: balance
+    if (lo < comfortThreshold) {
+      allLines.forEach((d) => {
+        d.style.whiteSpace = '';
+        d.style.textWrap = 'balance';
+      });
+      let bLo = minFloor;
+      let bHi = ceilPx;
+      for (let i = 0; i < 9; i++) {
+        const mid = (bLo + bHi) * 0.5;
+        targetEl.style.fontSize = mid.toFixed(1) + 'px';
+        const fitsW = targetEl.scrollWidth <= availW + 4;
+        const fitsH = innerEl.scrollHeight <= availH + 2;
+        if (fitsW && fitsH) bLo = mid; else bHi = mid;
+      }
+      if (bLo > lo * 1.05) {
+        lo = bLo;
+      } else {
+        allLines.forEach((d) => { d.style.whiteSpace = 'nowrap'; });
+      }
+    }
+
+    // Apply slightly tighter breathing floor for Telugu vertical diacritics
+    const finalPx = Math.max(isLowerThird ? 10 : 12, lo * (isTelugu ? 0.96 : 1.0));
+    targetEl.style.fontSize = finalPx.toFixed(1) + 'px';
+    return finalPx;
+  }
+
+  V2.autofit2d = {
+    graphemeLength,
+    balancePhraseLine,
+    fitLyricsTarget
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Worship Lyrics Cue, Section, Repeat & Paging Engine
+ * - Native Telugu & English section labels (పల్లవి, అనుపల్లవి, చరణం / Chorus, Verse)
+ * - Structured repeat/return badges ((2), (x3), ||ఈలాటిదా|| -> ↻ ×2 / ↩ ఈలాటిదా)
+ * - Bilingual / Transliteration dual-line splitting (" ||| " or " // ")
+ * - Dynamic 2L / 4L / Auto stanza sub-paging without lonely 1-line orphan tails
+ * - Sequence-accurate Next-Line Lookahead & progress strip
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+
+  function getSectionLabel(rawLbl, isTelugu) {
+    const clean = String(rawLbl || '').replace(/\.$/, '').trim().toUpperCase();
+    if (!clean) return '';
+    const m = clean.match(/^([A-Z]+)(\d*)$/);
+    const code = m ? m[1] : clean;
+    const num = m && m[2] ? m[2] : '';
+
+    if (isTelugu) {
+      if (code === 'C' || code === 'CHORUS') return num && num !== '1' ? `పల్లవి ${num}` : 'పల్లవి';
+      if (code === 'P' || code === 'AP') return 'అనుపల్లవి';
+      if (code === 'V' || code === 'VERSE') return num ? `చరణం ${num}` : 'చరణం';
+      if (code === 'R' || code === 'REFRAIN') return 'పల్లవి';
+      if (code === 'B' || code === 'BRIDGE') return num ? `బ్రిడ్జ్ ${num}` : 'బ్రిడ్జ్';
+      if (code === 'T' || code === 'TAG') return 'ట్యాగ్';
+      if (code === 'I' || code === 'INTRO') return 'ప్రారంభం';
+      if (code === 'O' || code === 'OUTRO') return 'ముగింపు';
+    } else {
+      if (code === 'C' || code === 'CHORUS') return num && num !== '1' ? `Chorus ${num}` : 'Chorus';
+      if (code === 'P' || code === 'AP') return 'Pre-Chorus';
+      if (code === 'V' || code === 'VERSE') return num ? `Verse ${num}` : 'Verse';
+      if (code === 'R' || code === 'REFRAIN') return 'Refrain';
+      if (code === 'B' || code === 'BRIDGE') return num ? `Bridge ${num}` : 'Bridge';
+      if (code === 'T' || code === 'TAG') return num ? `Tag ${num}` : 'Tag';
+      if (code === 'I' || code === 'INTRO') return 'Intro';
+      if (code === 'O' || code === 'OUTRO') return 'Outro';
+    }
+    return clean;
+  }
+
+  /**
+   * Parses a single lyric line into clean display text + optional secondary
+   * transliteration/translation + structured repeat/return musical badges.
+   */
+  function parseLineWithCues(rawLine, opts = {}) {
+    let text = String(rawLine || '').trim();
+    const badges = [];
+    let secondary = '';
+
+    // 1. Optional bilingual/transliteration split: "Primary ||| Secondary" or "Primary // Secondary"
+    const biMatch = text.match(/^(.*?)\s*(?:\|\|\||\/\/)\s*(.+)$/);
+    if (biMatch) {
+      text = biMatch[1].trim();
+      secondary = biMatch[2].trim();
+    }
+
+    // 2. Extract structured return-to-chorus cue: ||ఈలాటిదా||
+    const retMatches = text.match(/\|\|([^|\n]{1,42})\|\|/g);
+    if (retMatches) {
+      retMatches.forEach((tok) => {
+        const inner = tok.replace(/\|\|/g, '').trim();
+        if (inner && opts.showRepeatBadges !== false && !opts.hideRepeatCues) {
+          badges.push({ type: 'return', label: `↩ ${inner}` });
+        }
+      });
+      text = text.replace(/\|\|[^|\n]{1,42}\|\|/g, '').trim();
+    }
+
+    // 3. Extract repeat count cue: (2), (x2), (×3), [2]
+    const repMatch = text.match(/[\(\[]\s*[x×]?\s*(\d{1,2})\s*[\)\]]\s*$/i);
+    if (repMatch) {
+      const count = parseInt(repMatch[1], 10);
+      if (count >= 2 && count <= 12 && opts.showRepeatBadges !== false && !opts.hideRepeatCues) {
+        badges.push({ type: 'repeat', label: `↻ ×${count}` });
+      }
+      text = text.slice(0, repMatch.index).trim();
+    }
+
+    // 4. Optional ChordPro stripping for congregation display
+    if (opts.stripChords !== false) {
+      text = text.replace(/\[[A-G][^\]]{0,10}\]/g, '').replace(/[ \t]{2,}/g, ' ').trim();
+    }
+
+    return { text, secondary, badges };
+  }
+
+  /**
+   * Splits a stanza cleanly according to live density mode:
+   *  - '2l': max 2 lines per slide (balanced so 3 lines -> 2 + 1? No, keep 3 as 2+1 only when strictly 2l)
+   *  - '4l': max 4 lines per slide (balances 5 lines as 3 + 2 instead of 4 + 1!)
+   *  - 'auto': returns full stanza unless > 5 lines (splits evenly)
+   */
+  function chunkByDensity(rawText, densityMode = 'auto') {
+    const lines = String(rawText || '').split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return [[]];
+
+    if (densityMode === '2l') {
+      if (lines.length <= 2) return [lines];
+      const out = [];
+      for (let i = 0; i < lines.length; i += 2) out.push(lines.slice(i, i + 2));
+      return out;
+    }
+
+    if (densityMode === '4l') {
+      if (lines.length <= 4) return [lines];
+      if (lines.length === 5) return [lines.slice(0, 3), lines.slice(3)];
+      const out = [];
+      for (let i = 0; i < lines.length; i += 4) out.push(lines.slice(i, i + 4));
+      return out;
+    }
+
+    // Auto: keep natural stanza <= 5 lines; gracefully halve 6+ line stanzas
+    if (lines.length <= 5) return [lines];
+    const mid = Math.ceil(lines.length / 2);
+    return [lines.slice(0, mid), lines.slice(mid)];
+  }
+
+  /**
+   * Builds a sequence-aware progress strip for the active song.
+   */
+  function buildProgressMeta(songSlides, currentSlideIdx, sequenceArr) {
+    if (!Array.isArray(songSlides) || !songSlides.length) return { items: [], isLast: true, nextLabel: '' };
+    const order = (Array.isArray(sequenceArr) && sequenceArr.length)
+      ? sequenceArr.filter(i => i >= 0 && i < songSlides.length)
+      : songSlides.map((_, i) => i);
+
+    const pos = Math.max(0, order.indexOf(currentSlideIdx));
+    const items = order.map((slideIdx, idx) => ({
+      slideIdx,
+      label: (songSlides[slideIdx]?.label || `S${slideIdx + 1}`).replace(/\.$/, ''),
+      active: idx === pos
+    }));
+    const isLast = pos >= order.length - 1;
+    const nextSlide = !isLast ? songSlides[order[pos + 1]] : null;
+    return {
+      items,
+      position: pos,
+      total: order.length,
+      isLast,
+      nextSlide
+    };
+  }
+
+  /**
+   * Converts inline ChordPro `[G]Word [D/F#]line` into stacked HTML for ?mode=stage.
+   */
+  function renderChordProHtml(rawLine, escapeFn) {
+    const esc = typeof escapeFn === 'function' ? escapeFn : (s) => String(s || '');
+    const tokens = String(rawLine || '').split(/(\[[A-G][^\]]{0,10}\])/g);
+    let out = '';
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (/^\[[A-G][^\]]{0,10}\]$/.test(t)) {
+        const chord = t.slice(1, -1);
+        const nextText = (tokens[i + 1] && !/^\[/.test(tokens[i + 1])) ? tokens[++i] : '\u00A0';
+        const chunk = nextText.slice(0, 6);
+        const rest = nextText.slice(6);
+        out += `<span class="vc-chord-pair"><sup class="vc-chord-tag">${esc(chord)}</sup><span>${esc(chunk)}</span></span>${esc(rest)}`;
+      } else {
+        out += esc(t);
+      }
+    }
+    return out;
+  }
+
+  V2.lyricsCues = {
+    getSectionLabel,
+    parseLineWithCues,
+    chunkByDensity,
+    buildProgressMeta,
+    renderChordProHtml
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Multi-Verse Scripture Auto-Pagination Engine
+ * Splits long ranges (e.g., John 15:1-12) into commanding 2-verse or
+ * character-balanced broadcast pages so TV viewers read at 48-64vu!
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+
+  function paginateVerseRange(versesArray, opts = {}) {
+    if (!Array.isArray(versesArray) || versesArray.length <= 1) {
+      return {
+        pages: [versesArray || []],
+        totalPages: 1,
+        activePageIdx: 0,
+        activeVerses: versesArray || [],
+        isPaginated: false,
+        pageBadge: ''
+      };
+    }
+
+    const enabled = opts.enabled !== false;
+    const perPage = Math.max(1, Math.min(6, Number(opts.versesPerPage) || 2));
+    const maxChars = Math.max(180, Number(opts.maxCharsPerPage) || 340);
+
+    if (!enabled) {
+      return {
+        pages: [versesArray],
+        totalPages: 1,
+        activePageIdx: 0,
+        activeVerses: versesArray,
+        isPaginated: false,
+        pageBadge: ''
+      };
+    }
+
+    const pages = [];
+    let current = [];
+    let currentChars = 0;
+
+    for (const v of versesArray) {
+      const textLen = String(v?.te || v?.text || '').length + String(v?.en || '').length * 0.45;
+      const wouldExceedCount = current.length >= perPage;
+      const wouldExceedChars = current.length > 0 && (currentChars + textLen) > maxChars;
+      if (wouldExceedCount || wouldExceedChars) {
+        pages.push(current);
+        current = [v];
+        currentChars = textLen;
+      } else {
+        current.push(v);
+        currentChars += textLen;
+      }
+    }
+    if (current.length) pages.push(current);
+
+    const safeIdx = Math.max(0, Math.min(pages.length - 1, Number(opts.pageIndex) || 0));
+    const activeVerses = pages[safeIdx];
+    const isPaginated = pages.length > 1;
+    const pageBadge = isPaginated ? `${safeIdx + 1}/${pages.length}` : '';
+
+    return {
+      pages,
+      totalPages: pages.length,
+      activePageIdx: safeIdx,
+      activeVerses,
+      isPaginated,
+      pageBadge
+    };
+  }
+
+  V2.biblePager = {
+    paginateVerseRange
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Rear Stage Confidence Display (?mode=stage)
+ * Dedicated high-contrast pitch-black monitor for worship leaders & bands:
+ *  - Huge current slide + optional inline ChordPro chords above syllables
+ *  - Warm amber Next Slide lookahead
+ *  - Live song title, key badge, section pill, and tabular clock
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+  let clockTimer = null;
+
+  function escapeSimple(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function ensureStageMount() {
+    let root = document.getElementById('vcStageConfidenceRoot');
+    if (root) return root;
+    root = document.createElement('div');
+    root.id = 'vcStageConfidenceRoot';
+    root.className = 'vc-stage-confidence-root';
+    document.body.appendChild(root);
+    return root;
+  }
+
+  function renderStageConfidence(renderState) {
+    const root = ensureStageMount();
+    const s = renderState || {};
+    const isLiveLyrics = Boolean(s.lyricsIsLive);
+    const isLiveBible = Boolean(s.isLive);
+    const isTelugu = isLiveLyrics
+      ? (s.lyricsLang === 'te' || /[\u0C00-\u0C7F]/.test(s.lyricsText || ''))
+      : (s.lang === 'te' || s.lang === 'te_full');
+
+    const now = new Date();
+    const clockStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    let topTitle = 'STANDBY';
+    let badgeText = '';
+    let mainHtml = '<div class="vc-stage-idle">Ready for Program</div>';
+    let nextHtml = '';
+
+    if (isLiveLyrics) {
+      topTitle = `${s.lyricsSongNum ? '#' + s.lyricsSongNum + ' ' : ''}${s.lyricsTitle || 'Worship Song'}`;
+      badgeText = V2.lyricsCues ? V2.lyricsCues.getSectionLabel(s.lyricsSlideLabel || '', isTelugu) : (s.lyricsSlideLabel || '');
+      const rawLines = String(s.lyricsText || '').split('\n').map(l => l.trim()).filter(Boolean);
+      mainHtml = rawLines.map((ln) => {
+        const lineBody = (s.lyricsStageShowChords !== false && V2.lyricsCues)
+          ? V2.lyricsCues.renderChordProHtml(ln, escapeSimple)
+          : escapeSimple(ln.replace(/\[[A-G][^\]]{0,10}\]/g, ''));
+        return `<div class="vc-stage-line ${isTelugu ? 'vc-stage-te' : ''}">${lineBody}</div>`;
+      }).join('');
+      const nextRaw = String(s.lyricsNextLine || '').trim();
+      nextHtml = nextRaw
+        ? `<div class="vc-stage-next-lbl">NEXT</div><div class="vc-stage-next-txt ${isTelugu ? 'vc-stage-te' : ''}">${escapeSimple(nextRaw.replace(/\[[A-G][^\]]{0,10}\]/g, ''))}</div>`
+        : `<div class="vc-stage-next-lbl">END OF ARRANGEMENT</div>`;
+    } else if (isLiveBible) {
+      const refText = (typeof global.getFormattedCitation === 'function')
+        ? global.getFormattedCitation(s.bookId, s.chapter, s.verseStart, s.verseEnd, s.lang, s.wholeChapter)
+        : `Book ${s.bookId} ${s.chapter}:${s.verseStart || ''}`;
+      topTitle = refText;
+      badgeText = 'SCRIPTURE ON AIR';
+      const getTxt = typeof V2.getVerseText === 'function' ? V2.getVerseText : (typeof global.getCombinedVerseText === 'function' ? global.getCombinedVerseText : null);
+      let vs = s.verseStart;
+      let ve = s.verseEnd;
+      let pageLabel = '';
+      if (!s.wholeChapter && s.verseStart && s.verseEnd && s.verseEnd > s.verseStart && s.bibleAutoPaginate !== false && V2.biblePager && getTxt) {
+        const objs = [];
+        for (let vn = s.verseStart; vn <= s.verseEnd; vn++) {
+          objs.push({
+            num: vn,
+            te: getTxt(s.bookId, s.chapter, vn, vn, false, 'te') || '',
+            en: getTxt(s.bookId, s.chapter, vn, vn, false, 'en') || ''
+          });
+        }
+        const paged = V2.biblePager.paginateVerseRange(objs, {
+          enabled: true,
+          versesPerPage: s.bibleVersesPerPage || 2,
+          pageIndex: s.biblePageIndex || 0
+        });
+        if (paged.isPaginated && paged.activeVerses.length) {
+          vs = paged.activeVerses[0].num;
+          ve = paged.activeVerses[paged.activeVerses.length - 1].num;
+          pageLabel = ` (${paged.pageBadge})`;
+        }
+      }
+      const bodyTxt = getTxt
+        ? getTxt(s.bookId, s.chapter, vs, ve, s.wholeChapter, isTelugu ? 'te' : 'en')
+        : '';
+      topTitle = refText + pageLabel;
+      mainHtml = `<div class="vc-stage-line vc-stage-bible ${isTelugu ? 'vc-stage-te' : ''}">${escapeSimple(bodyTxt || refText)}</div>`;
+      nextHtml = `<div class="vc-stage-next-lbl">${pageLabel ? 'PAGINATED • LIVE PROGRAM' : 'LIVE PROGRAM'}</div>`;
+    }
+
+    root.innerHTML = `
+      <div class="vc-stage-topbar">
+        <div class="vc-stage-meta">
+          <span class="vc-stage-dot ${isLiveLyrics || isLiveBible ? 'live' : ''}"></span>
+          <span class="vc-stage-title">${escapeSimple(topTitle)}</span>
+          ${badgeText ? `<span class="vc-stage-pill">${escapeSimple(badgeText)}</span>` : ''}
+        </div>
+        <div class="vc-stage-clock">${clockStr}</div>
+      </div>
+      <div class="vc-stage-main">${mainHtml}</div>
+      <div class="vc-stage-footer">${nextHtml}</div>
+    `;
+  }
+
+  function startStageConfidenceMode(getStateFn) {
+    document.body.classList.add('vc-stage-confidence-mode');
+    const appRoot = document.getElementById('appRoot');
+    if (appRoot) appRoot.classList.add('hidden');
+    const pureRoot = document.getElementById('pureOverlayRoot');
+    if (pureRoot) pureRoot.classList.add('hidden');
+
+    const tick = () => renderStageConfidence(typeof getStateFn === 'function' ? getStateFn() : global.state);
+    tick();
+    if (clockTimer) clearInterval(clockTimer);
+    clockTimer = setInterval(tick, 1000);
+  }
+
+  V2.stageConfidence = {
+    renderStageConfidence,
+    startStageConfidenceMode
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Two-Way OBS WebSocket 5.x True Program Tally
+ * Verifies whether the VakyaCast Browser Source is actually ENABLED in the
+ * current OBS Program Scene — preventing "Live on Dock, Invisible on Stream"!
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+  const MATCH_RE = /vakyacast|bible.*lower|lt.*overlay|lower.?third/i;
+
+  function checkProgramSceneTally(sceneName) {
+    const sendFn = typeof V2.sendObsRequest === 'function' ? V2.sendObsRequest : global.sendObsWsRequest;
+    if (!sceneName || typeof sendFn !== 'function') return;
+    sendFn('GetSceneItemList', { sceneName });
+  }
+
+  function handleObsMessage(msg, targetState) {
+    if (!msg || !targetState) return false;
+    // op 7 response for GetSceneItemList
+    if (msg.op === 7 && msg.d?.requestType === 'GetSceneItemList' && msg.d?.responseData?.sceneItems) {
+      const items = msg.d.responseData.sceneItems;
+      const hit = items.find((it) => MATCH_RE.test(it.sourceName || '') || (it.inputKind === 'browser_source' && /bible|vakya/i.test(it.sourceName || '')));
+      if (hit) {
+        targetState.obsOverlaySceneVisible = Boolean(hit.sceneItemEnabled);
+        targetState.obsOverlaySourceName = hit.sourceName || '';
+      } else {
+        targetState.obsOverlaySceneVisible = false;
+        targetState.obsOverlaySourceName = '';
+      }
+      renderTallyIndicator(targetState);
+      return true;
+    }
+    // op 5 event: SceneItemEnableStateChanged
+    if (msg.op === 5 && msg.d?.eventType === 'SceneItemEnableStateChanged' && msg.d?.eventData) {
+      const curScene = typeof V2.getObsProgramScene === 'function' ? V2.getObsProgramScene() : global.obsCurrentProgramScene;
+      if (typeof curScene === 'string' && curScene) {
+        checkProgramSceneTally(curScene);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function renderTallyIndicator(s) {
+    const pill = document.getElementById('obsWsStatusPill');
+    if (!pill || !s) return;
+    const anyOnAir = Boolean(s.isLive || s.lyricsIsLive || s.mediaIsLive);
+    if (s.obsOverlaySceneVisible === false && anyOnAir) {
+      pill.textContent = '⚠ OBS Scene Hidden';
+      pill.className = 'vc-obs-tally-warn px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer';
+      pill.title = 'VakyaCast is ON AIR in Studio, but the VakyaCast Browser Source is hidden or missing in the active OBS Program Scene!';
+    } else if (s.obsOverlaySceneVisible === true && anyOnAir) {
+      pill.textContent = `● OBS LIVE${s.obsOverlaySourceName ? ': ' + s.obsOverlaySourceName : ''}`;
+      pill.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 cursor-pointer';
+      pill.title = 'Confirmed visible in active OBS Program Scene.';
+    }
+  }
+
+  V2.obsTally = {
+    checkProgramSceneTally,
+    handleObsMessage,
+    renderTallyIndicator
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Dual Preview (Staged / Green) + Program (On-Air / Red) Monitor
+ * Gives operators true broadcast switcher confidence inside Studio Monitor!
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+  let unregProgram = null;
+
+  function ensureDualMonitorUi() {
+    const card = document.getElementById('stagePreviewCard');
+    const headerRow = card?.querySelector(':scope > div:first-child');
+    if (!card || !headerRow) return null;
+
+    let toggleBtn = document.getElementById('btnToggleDualMonitor');
+    if (!toggleBtn) {
+      toggleBtn = document.createElement('button');
+      toggleBtn.id = 'btnToggleDualMonitor';
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'px-2 py-0.5 rounded text-[10px] font-semibold border border-white/10 bg-white/[0.05] text-zinc-300 hover:text-white transition';
+      toggleBtn.title = 'Toggle Side-by-Side Preview (Staged) & Program (On-Air) Monitor';
+      toggleBtn.textContent = 'Dual';
+      toggleBtn.addEventListener('click', () => {
+        const s = typeof V2.getState === 'function' ? V2.getState() : global.state;
+        if (!s) return;
+        s.dualMonitorMode = !s.dualMonitorMode;
+        syncDualMonitorLayout(s);
+        if (typeof global.renderStagePreview === 'function') global.renderStagePreview();
+        if (typeof global.scheduleSavePreferences === 'function') global.scheduleSavePreferences();
+      });
+      const syncBadge = document.getElementById('syncChannelBadge');
+      if (syncBadge && syncBadge.parentElement) {
+        syncBadge.parentElement.appendChild(toggleBtn);
+      } else {
+        headerRow.appendChild(toggleBtn);
+      }
+    }
+
+    let pgmWrap = document.getElementById('vcDualProgramWrap');
+    if (!pgmWrap) {
+      pgmWrap = document.createElement('div');
+      pgmWrap.id = 'vcDualProgramWrap';
+      pgmWrap.className = 'hidden vc-dual-program-wrap';
+      pgmWrap.innerHTML = `
+        <div class="vc-dual-label vc-dual-label-pgm">
+          <span class="vc-dual-dot-pgm"></span>
+          <span>PROGRAM • ON AIR</span>
+        </div>
+        <div id="vcDualProgramViewport" class="relative w-full aspect-video rounded-lg overflow-hidden border border-rose-500/45 bg-black">
+          <div id="vcDualProgramVirtualStage" class="pointer-events-none" style="position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:top left;"></div>
+        </div>
+      `;
+      const mainVp = document.getElementById('stagePreviewViewport');
+      if (mainVp && mainVp.parentElement) {
+        mainVp.insertAdjacentElement('afterend', pgmWrap);
+      }
+    }
+    return pgmWrap;
+  }
+
+  function syncDualMonitorLayout(s) {
+    const pgmWrap = ensureDualMonitorUi();
+    const toggleBtn = document.getElementById('btnToggleDualMonitor');
+    const previewVp = document.getElementById('stagePreviewViewport');
+    const dualOn = Boolean(s?.dualMonitorMode);
+
+    if (toggleBtn) {
+      toggleBtn.textContent = dualOn ? 'Dual ✓' : 'Dual';
+      toggleBtn.className = dualOn
+        ? 'px-2 py-0.5 rounded text-[10px] font-semibold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 transition'
+        : 'px-2 py-0.5 rounded text-[10px] font-semibold border border-white/10 bg-white/[0.05] text-zinc-300 hover:text-white transition';
+    }
+
+    if (!pgmWrap) return;
+    pgmWrap.classList.toggle('hidden', !dualOn);
+    if (previewVp) {
+      previewVp.classList.toggle('vc-preview-staged-ring', dualOn);
+    }
+
+    const pgmVp = document.getElementById('vcDualProgramViewport');
+    const pgmStage = document.getElementById('vcDualProgramVirtualStage');
+    if (dualOn && pgmVp && pgmStage && V2.virtualStage) {
+      if (!unregProgram) {
+        unregProgram = V2.virtualStage.registerVirtualStage(pgmVp, pgmStage, 'contain');
+      } else {
+        V2.virtualStage.applyScale(pgmVp, pgmStage, 'contain');
+      }
+    } else if (!dualOn && unregProgram) {
+      unregProgram();
+      unregProgram = null;
+      if (V2.videoDeck) V2.videoDeck.disposeAllVideosIn(pgmStage);
+      if (pgmStage) pgmStage.innerHTML = '';
+    }
+  }
+
+  function renderProgramMonitor(updateStageFn) {
+    const s = typeof V2.getState === 'function' ? V2.getState() : global.state;
+    if (!s?.dualMonitorMode) return;
+    const pgmStage = document.getElementById('vcDualProgramVirtualStage');
+    if (pgmStage && typeof updateStageFn === 'function') {
+      updateStageFn(pgmStage, true);
+    }
+  }
+
+  V2.dualMonitor = {
+    ensureDualMonitorUi,
+    syncDualMonitorLayout,
+    renderProgramMonitor
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================================
+ * VakyaCast v2 Unified Stage Look & Missing-Media Health Bar
+ * One calm contextual bar across Bible / Media / Lyrics showing:
+ *  - Active global link state (Linked vs Custom Override)
+ *  - Actionable amber fallback banner whenever a background video is missing
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
+
+  function updateGlobalInspectorStatus(s) {
+    if (!s) return;
+    let bar = document.getElementById('vcMediaHealthBanner');
+    if (!bar) {
+      const stageCard = document.getElementById('stagePreviewCard');
+      if (!stageCard) return;
+      bar = document.createElement('div');
+      bar.id = 'vcMediaHealthBanner';
+      bar.className = 'hidden vc-media-health-banner';
+      stageCard.appendChild(bar);
+    }
+
+    if (s.mediaHealthStatus === 'fallback_shader' && s.mediaHealthMessage) {
+      bar.classList.remove('hidden');
+      bar.innerHTML = `<span class="vc-health-dot"></span><span class="truncate">${s.mediaHealthMessage}</span>`;
+    } else {
+      bar.classList.add('hidden');
+      bar.textContent = '';
+    }
+
+    // Contextual Multi-Verse Bible Page Stepper (appears ONLY when a range spans 2+ pages!)
+    let pagerBar = document.getElementById('vcBiblePagerBar');
+    const pgMeta = V2._lastBiblePagination;
+    if (pgMeta && pgMeta.total > 1 && (s.presentationMode || 'lower_third') !== 'lower_third' && !s.lyricsIsLive) {
+      if (!pagerBar) {
+        const stageCard = document.getElementById('stagePreviewCard');
+        if (!stageCard) return;
+        pagerBar = document.createElement('div');
+        pagerBar.id = 'vcBiblePagerBar';
+        pagerBar.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-[11px] text-zinc-300';
+        pagerBar.innerHTML = `
+          <span id="vcBiblePagerLabel" class="font-medium tabular-nums"></span>
+          <div class="flex items-center gap-1">
+            <button id="btnVcBiblePagePrev" type="button" class="px-2 py-0.5 rounded bg-white/[0.07] hover:bg-white/[0.15] border border-white/10 text-white font-semibold">◀ Prev</button>
+            <button id="btnVcBiblePageNext" type="button" class="px-2 py-0.5 rounded bg-white/[0.07] hover:bg-white/[0.15] border border-white/10 text-white font-semibold">Next ▶</button>
+          </div>
+        `;
+        stageCard.appendChild(pagerBar);
+        pagerBar.querySelector('#btnVcBiblePagePrev')?.addEventListener('click', () => {
+          const st = typeof V2.getState === 'function' ? V2.getState() : null;
+          if (!st || !V2._lastBiblePagination) return;
+          st.biblePageIndex = Math.max(0, (st.biblePageIndex || 0) - 1);
+          if (typeof global.renderStagePreview === 'function') global.renderStagePreview();
+          if (st.isLive && typeof global.broadcastStateToOverlays === 'function') global.broadcastStateToOverlays();
+        });
+        pagerBar.querySelector('#btnVcBiblePageNext')?.addEventListener('click', () => {
+          const st = typeof V2.getState === 'function' ? V2.getState() : null;
+          if (!st || !V2._lastBiblePagination) return;
+          st.biblePageIndex = Math.min(V2._lastBiblePagination.total - 1, (st.biblePageIndex || 0) + 1);
+          if (typeof global.renderStagePreview === 'function') global.renderStagePreview();
+          if (st.isLive && typeof global.broadcastStateToOverlays === 'function') global.broadcastStateToOverlays();
+        });
+      }
+      pagerBar.classList.remove('hidden');
+      const lbl = pagerBar.querySelector('#vcBiblePagerLabel');
+      if (lbl) lbl.textContent = `Verses ${pgMeta.range} • Page ${pgMeta.idx + 1} of ${pgMeta.total}`;
+    } else if (pagerBar) {
+      pagerBar.classList.add('hidden');
+    }
+  }
+
+  V2.inspector = {
+    updateGlobalInspectorStatus
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
     // ============================================================================
     // 1. COMPLETE 66-BOOK MULTILINGUAL BIBLE METADATA DATABASE
     //    Includes: Telugu Concise (యోహాను), Telugu Full (యోహాను సువార్త),
@@ -3579,6 +5510,15 @@
         typoTracking: state.typoTracking,
         lyricsLtStyle: state.lyricsLtStyle,
         lyricsLtMaxLines: state.lyricsLtMaxLines,
+        lyricsDensityMode: state.lyricsDensityMode || 'auto',
+        lyricsSectionBadgeMode: state.lyricsSectionBadgeMode || 'pill',
+        lyricsShowRepeatBadges: state.lyricsShowRepeatBadges !== false,
+        lyricsShowProgressStrip: state.lyricsShowProgressStrip !== false,
+        lyricsShowBilingual: state.lyricsShowBilingual !== false,
+        lyricsStageShowChords: state.lyricsStageShowChords !== false,
+        bibleAutoPaginate: state.bibleAutoPaginate !== false,
+        bibleVersesPerPage: state.bibleVersesPerPage || 2,
+        dualMonitorMode: Boolean(state.dualMonitorMode),
         lyricsAgenda: Array.isArray(state.lyricsAgenda) ? state.lyricsAgenda : [],
         obsAutoSwitchScene: Boolean(state.obsAutoSwitchScene),
         obsCameraScene: state.obsCameraScene,
@@ -3616,7 +5556,7 @@
         'titleSeries', 'titleText', 'titleSubtitle', 'titleScripture', 'titleSpeaker', 'titleRole',
         'titleFormat', 'titleMotion', 'titleHoldMode', 'titleHoldSeconds', 'titlePosition', 'titleScalePercent',
         'lyricsMode', 'lyricsShowHeader',
-        'lyricsShowNextCue', 'lyricsStripChords', 'lyricsHideRepeatCues', 'lyricsAlign', 'lyricsScalePercent', 'typoAutoFit', 'typoSafeMargin', 'typoLineHeight', 'typoTracking', 'lyricsLtStyle', 'lyricsLtMaxLines', 'lyricsAgenda',
+        'lyricsShowNextCue', 'lyricsStripChords', 'lyricsHideRepeatCues', 'lyricsAlign', 'lyricsScalePercent', 'typoAutoFit', 'typoSafeMargin', 'typoLineHeight', 'typoTracking', 'lyricsLtStyle', 'lyricsLtMaxLines', 'lyricsDensityMode', 'lyricsSectionBadgeMode', 'lyricsShowRepeatBadges', 'lyricsShowProgressStrip', 'lyricsShowBilingual', 'lyricsStageShowChords', 'bibleAutoPaginate', 'bibleVersesPerPage', 'dualMonitorMode', 'lyricsAgenda',
         'obsAutoSwitchScene',
         'obsCameraScene', 'obsPictureScene', 'obsWsUrl', 'obsWsPassword'
       ];
@@ -3864,12 +5804,17 @@
             }
             if (obsCurrentProgramScene) {
               updateObsWsUiPill(`● OBS: ${obsCurrentProgramScene}`, 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40');
+              if (window.VakyaCastV2?.obsTally) window.VakyaCastV2.obsTally.checkProgramSceneTally(obsCurrentProgramScene);
             }
           }
           // op 5: Event (CurrentProgramSceneChanged)
           else if (msg.op === 5 && msg.d && msg.d.eventType === 'CurrentProgramSceneChanged' && msg.d.eventData) {
             obsCurrentProgramScene = msg.d.eventData.sceneName || '';
             updateObsWsUiPill(`● OBS: ${obsCurrentProgramScene}`, 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40');
+            if (window.VakyaCastV2?.obsTally) window.VakyaCastV2.obsTally.checkProgramSceneTally(obsCurrentProgramScene);
+          }
+          else if (window.VakyaCastV2?.obsTally && window.VakyaCastV2.obsTally.handleObsMessage(msg, state)) {
+            // Handled real OBS scene item visibility tally update
           }
         } catch (err) {}
       };
@@ -4549,25 +6494,27 @@
     function getSeasonalMotifSvg(motifKey, sizePx = 18, color = 'currentColor') {
       if (!motifKey || motifKey === 'none') return '';
       const baseStyle = 'display:inline-block; vertical-align:middle; flex-shrink:0;';
+      let raw = '';
       if (motifKey === 'bethlehem_star') {
         // Crisp 8-point Star of Bethlehem inline SVG (1px architectural broadcast motif — zero emoji)
-        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="${baseStyle} color:${color};"><path d="M12 1.5L13.35 9.15L19.5 4.5L14.85 10.65L22.5 12L14.85 13.35L19.5 19.5L13.35 14.85L12 22.5L10.65 14.85L4.5 19.5L9.15 13.35L1.5 12L9.15 10.65L4.5 4.5L10.65 9.15L12 1.5Z" fill="currentColor" fill-opacity="0.92"/></svg>`;
-      }
-      if (motifKey === 'xmas_candle') {
+        raw = `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="${baseStyle} color:${color};"><path d="M12 1.5L13.35 9.15L19.5 4.5L14.85 10.65L22.5 12L14.85 13.35L19.5 19.5L13.35 14.85L12 22.5L10.65 14.85L4.5 19.5L9.15 13.35L1.5 12L9.15 10.65L4.5 4.5L10.65 9.15L12 1.5Z" fill="currentColor" fill-opacity="0.92"/></svg>`;
+      } else if (motifKey === 'xmas_candle') {
         // Direct fill attributes (zero <style> .cls-* collisions across multiple SVGs on one page)
-        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="${baseStyle}"><rect fill="#f1edd8" height="55.57" width="30.74" x="50.46" y="43.31"/><path fill="#f1e175" d="M47.56,43.34l0,22a2.73,2.73,0,0,0,2.74,2.75h.41a2.74,2.74,0,0,0,2.74-2.74V51.46a2.21,2.21,0,0,1,2.2-2.2h0a2.2,2.2,0,0,1,2.19,2.2v6.59A2.93,2.93,0,0,0,60.73,61h0a2.93,2.93,0,0,0,2.93-2.92V52.19a2.93,2.93,0,0,1,2.93-2.93h0a2.93,2.93,0,0,1,2.92,2.93V65.36a2.93,2.93,0,0,0,2.93,2.93h0a2.93,2.93,0,0,0,2.93-2.93V50.7a1.46,1.46,0,0,1,1.46-1.46h0a1.47,1.47,0,0,1,1.47,1.45l.06,6a2.71,2.71,0,0,0,2.71,2.67h.38a2.7,2.7,0,0,0,2.7-2.7V43.22a5.76,5.76,0,0,0-5.76-5.76H53.45A5.89,5.89,0,0,0,47.56,43.34Z"/><rect fill="#553f07" height="5.85" width="44.39" x="43.5" y="98.94"/><polygon fill="#8b7847" points="81.09 116.5 50.82 116.5 46.2 104.79 85.52 104.79 81.09 116.5"/><rect fill="#553f07" height="5.19" width="1.46" x="64.88" y="34.56"/><path fill="#ea563a" d="M65.83,11.5c0,3.14,7.25,8,7.25,15.34s-7.25,7.39-7.25,7.39-7.24-.09-7.24-7.39S65.83,14.64,65.83,11.5Z"/><path fill="#f1e175" d="M65.62,20.78c0,1.52,3.51,3.89,3.51,7.44a3.52,3.52,0,1,1-7,0C62.1,24.67,65.62,22.3,65.62,20.78Z"/><path fill="#616834" d="M83.37,109.8s1.85-8.52.06-12c0,0,5.48-1.36,5.95-6.08,0,0,6.85.09,10.07-3.51,0,0-3.28,4.89-1.06,12.82,0,0-6.91,2-5.82,6.42A14.85,14.85,0,0,0,83.37,109.8Z"/><rect fill="#909650" height="1.46" transform="translate(-42.63 113.05) rotate(-53.26)" width="26.89" x="77.97" y="98.3"/><path fill="#616834" d="M84.1,108.65S92.2,105.4,94,102c0,0,4.2,3.78,8.37,1.53,0,0,3.76,5.72,8.55,6.37,0,0-5.89,0-11.21,6.31,0,0-5.5-4.64-8.58-1.23A14.87,14.87,0,0,0,84.1,108.65Z"/><rect fill="#909650" height="26.89" transform="translate(-16.17 201.6) rotate(-87.32)" width="1.46" x="96.8" y="95.83"/><circle fill="#ea563a" cx="85.56" cy="106.25" r="4.39"/><circle fill="#ea563a" cx="81.17" cy="112.11" r="4.39"/></svg>`;
-      }
-      if (motifKey === 'xmas_gold_star') {
-        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="${baseStyle}"><polygon fill="#f7edac" points="63.07 10.69 72.91 38.36 99.43 25.75 86.82 52.28 114.49 62.12 86.82 71.96 99.43 98.48 72.91 85.87 63.07 113.54 53.23 85.87 26.71 98.48 39.31 71.96 11.64 62.12 39.31 52.28 26.71 25.75 53.23 38.36 63.07 10.69"/><path fill="#f1e175" d="M99.43,99.23A.74.74,0,0,1,98.9,99L35.1,35.22a.76.76,0,0,1,1.07-1.07L100,98A.74.74,0,0,1,100,99,.73.73,0,0,1,99.43,99.23Z"/><path fill="#f1e175" d="M32.75,32.55a.75.75,0,0,1-.53-.22l-6-6a.76.76,0,1,1,1.07-1.07l6,6a.77.77,0,0,1,0,1.07A.79.79,0,0,1,32.75,32.55Z"/><path fill="#f1e175" d="M114.49,62.87H11.64a.75.75,0,1,1,0-1.5H114.49a.75.75,0,0,1,0,1.5Z"/><path fill="#f1e175" d="M94.15,31.79a.76.76,0,0,1-.53-1.29l5.28-5.28A.75.75,0,1,1,100,26.29l-5.28,5.27A.74.74,0,0,1,94.15,31.79Z"/><path fill="#f1e175" d="M38.92,87a.79.79,0,0,1-.53-.22.77.77,0,0,1,0-1.07L90,34.15A.75.75,0,0,1,91,35.22L39.45,86.8A.77.77,0,0,1,38.92,87Z"/><path fill="#f1e175" d="M26.71,99.23A.75.75,0,0,1,26.17,98L35.1,89a.75.75,0,1,1,1.07,1.06L27.24,99A.74.74,0,0,1,26.71,99.23Z"/><rect fill="#f1e175" height="102.85" width="1.5" x="62.32" y="10.69"/><path fill="#f1e175" d="M63.07,114.29a.74.74,0,0,1-.75-.75V10.69a.75.75,0,0,1,1.5,0V113.54A.75.75,0,0,1,63.07,114.29Z"/><rect fill="#dbc64d" height="6.76" transform="translate(-25.45 62.79) rotate(-45)" width="6.76" x="59.69" y="58.74"/><polygon fill="#f1e175" points="12.69 106.92 14.66 110.52 18.26 112.49 14.66 114.46 12.69 118.06 10.73 114.46 7.13 112.49 10.73 110.52 12.69 106.92"/><polygon fill="#f1e175" points="26.71 70.98 28.67 74.58 32.27 76.55 28.67 78.51 26.71 82.11 24.74 78.51 21.14 76.55 24.74 74.58 26.71 70.98"/><polygon fill="#f1e175" points="78.08 21.83 80.05 25.43 83.65 27.4 80.05 29.36 78.08 32.97 76.11 29.36 72.51 27.4 76.11 25.43 78.08 21.83"/><polygon fill="#f1e175" points="115.31 71.91 117.27 75.51 120.87 77.48 117.27 79.44 115.31 83.04 113.34 79.44 109.74 77.48 113.34 75.51 115.31 71.91"/></svg>`;
-      }
-      if (motifKey === 'xmas_gift') {
-        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="${baseStyle}"><g><rect height="34" fill="#7ea82d" width="52" x="6" y="27"/><rect height="4" fill="#729c22" width="52" x="6" y="27"/><rect height="12" fill="#7ea82d" width="58" x="3" y="15"/><rect height="46" fill="#dd4a43" width="12" x="26" y="15"/><path d="M27.658,6.317A6,6,0,0,0,22.292,3H14a6,6,0,0,0,0,12H32Z" fill="#dd4a43"/><path d="M32,15H22a6,6,0,0,1-6-6h0a6,6,0,0,1,6-6h.292a6,6,0,0,1,5.366,3.317Z" fill="#b0342e"/><path d="M36.342,6.317A6,6,0,0,1,41.708,3H50a6,6,0,0,1,0,12H32Z" fill="#dd4a43"/><path d="M32,15H42a6,6,0,0,0,6-6h0a6,6,0,0,0-6-6h-.292a6,6,0,0,0-5.366,3.317Z" fill="#b0342e"/><polygon points="38 36 38 15 26 15 26 37 32 22 38 36" fill="#d13e37"/><polygon points="21 42 17 37 10 39 20 15 32 15 21 42" fill="#dd4a43"/><polygon points="43 42 47 37 54 39 44 15 32 15 43 42" fill="#dd4a43"/><rect height="2" fill="#e66b65" transform="translate(-14.645 35.51) rotate(-68.547)" width="9.642" x="13.91" y="27.5"/><rect height="2" fill="#e66b65" transform="translate(-5.742 33.641) rotate(-68.973)" width="2.143" x="20.544" y="20"/><rect height="9" fill="#95c43b" width="2" x="9" y="49"/><rect height="2" fill="#95c43b" width="2" x="9" y="45"/></g></svg>`;
-      }
-      if (motifKey === 'xmas_tree') {
+        raw = `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="${baseStyle}"><rect fill="#f1edd8" height="55.57" width="30.74" x="50.46" y="43.31"/><path fill="#f1e175" d="M47.56,43.34l0,22a2.73,2.73,0,0,0,2.74,2.75h.41a2.74,2.74,0,0,0,2.74-2.74V51.46a2.21,2.21,0,0,1,2.2-2.2h0a2.2,2.2,0,0,1,2.19,2.2v6.59A2.93,2.93,0,0,0,60.73,61h0a2.93,2.93,0,0,0,2.93-2.92V52.19a2.93,2.93,0,0,1,2.93-2.93h0a2.93,2.93,0,0,1,2.92,2.93V65.36a2.93,2.93,0,0,0,2.93,2.93h0a2.93,2.93,0,0,0,2.93-2.93V50.7a1.46,1.46,0,0,1,1.46-1.46h0a1.47,1.47,0,0,1,1.47,1.45l.06,6a2.71,2.71,0,0,0,2.71,2.67h.38a2.7,2.7,0,0,0,2.7-2.7V43.22a5.76,5.76,0,0,0-5.76-5.76H53.45A5.89,5.89,0,0,0,47.56,43.34Z"/><rect fill="#553f07" height="5.85" width="44.39" x="43.5" y="98.94"/><polygon fill="#8b7847" points="81.09 116.5 50.82 116.5 46.2 104.79 85.52 104.79 81.09 116.5"/><rect fill="#553f07" height="5.19" width="1.46" x="64.88" y="34.56"/><path fill="#ea563a" d="M65.83,11.5c0,3.14,7.25,8,7.25,15.34s-7.25,7.39-7.25,7.39-7.24-.09-7.24-7.39S65.83,14.64,65.83,11.5Z"/><path fill="#f1e175" d="M65.62,20.78c0,1.52,3.51,3.89,3.51,7.44a3.52,3.52,0,1,1-7,0C62.1,24.67,65.62,22.3,65.62,20.78Z"/><path fill="#616834" d="M83.37,109.8s1.85-8.52.06-12c0,0,5.48-1.36,5.95-6.08,0,0,6.85.09,10.07-3.51,0,0-3.28,4.89-1.06,12.82,0,0-6.91,2-5.82,6.42A14.85,14.85,0,0,0,83.37,109.8Z"/><rect fill="#909650" height="1.46" transform="translate(-42.63 113.05) rotate(-53.26)" width="26.89" x="77.97" y="98.3"/><path fill="#616834" d="M84.1,108.65S92.2,105.4,94,102c0,0,4.2,3.78,8.37,1.53,0,0,3.76,5.72,8.55,6.37,0,0-5.89,0-11.21,6.31,0,0-5.5-4.64-8.58-1.23A14.87,14.87,0,0,0,84.1,108.65Z"/><rect fill="#909650" height="26.89" transform="translate(-16.17 201.6) rotate(-87.32)" width="1.46" x="96.8" y="95.83"/><circle fill="#ea563a" cx="85.56" cy="106.25" r="4.39"/><circle fill="#ea563a" cx="81.17" cy="112.11" r="4.39"/></svg>`;
+      } else if (motifKey === 'xmas_gold_star') {
+        raw = `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="${baseStyle}"><polygon fill="#f7edac" points="63.07 10.69 72.91 38.36 99.43 25.75 86.82 52.28 114.49 62.12 86.82 71.96 99.43 98.48 72.91 85.87 63.07 113.54 53.23 85.87 26.71 98.48 39.31 71.96 11.64 62.12 39.31 52.28 26.71 25.75 53.23 38.36 63.07 10.69"/><path fill="#f1e175" d="M99.43,99.23A.74.74,0,0,1,98.9,99L35.1,35.22a.76.76,0,0,1,1.07-1.07L100,98A.74.74,0,0,1,100,99,.73.73,0,0,1,99.43,99.23Z"/><path fill="#f1e175" d="M32.75,32.55a.75.75,0,0,1-.53-.22l-6-6a.76.76,0,1,1,1.07-1.07l6,6a.77.77,0,0,1,0,1.07A.79.79,0,0,1,32.75,32.55Z"/><path fill="#f1e175" d="M114.49,62.87H11.64a.75.75,0,1,1,0-1.5H114.49a.75.75,0,0,1,0,1.5Z"/><path fill="#f1e175" d="M94.15,31.79a.76.76,0,0,1-.53-1.29l5.28-5.28A.75.75,0,1,1,100,26.29l-5.28,5.27A.74.74,0,0,1,94.15,31.79Z"/><path fill="#f1e175" d="M38.92,87a.79.79,0,0,1-.53-.22.77.77,0,0,1,0-1.07L90,34.15A.75.75,0,0,1,91,35.22L39.45,86.8A.77.77,0,0,1,38.92,87Z"/><path fill="#f1e175" d="M26.71,99.23A.75.75,0,0,1,26.17,98L35.1,89a.75.75,0,1,1,1.07,1.06L27.24,99A.74.74,0,0,1,26.71,99.23Z"/><rect fill="#f1e175" height="102.85" width="1.5" x="62.32" y="10.69"/><path fill="#f1e175" d="M63.07,114.29a.74.74,0,0,1-.75-.75V10.69a.75.75,0,0,1,1.5,0V113.54A.75.75,0,0,1,63.07,114.29Z"/><rect fill="#dbc64d" height="6.76" transform="translate(-25.45 62.79) rotate(-45)" width="6.76" x="59.69" y="58.74"/><polygon fill="#f1e175" points="12.69 106.92 14.66 110.52 18.26 112.49 14.66 114.46 12.69 118.06 10.73 114.46 7.13 112.49 10.73 110.52 12.69 106.92"/><polygon fill="#f1e175" points="26.71 70.98 28.67 74.58 32.27 76.55 28.67 78.51 26.71 82.11 24.74 78.51 21.14 76.55 24.74 74.58 26.71 70.98"/><polygon fill="#f1e175" points="78.08 21.83 80.05 25.43 83.65 27.4 80.05 29.36 78.08 32.97 76.11 29.36 72.51 27.4 76.11 25.43 78.08 21.83"/><polygon fill="#f1e175" points="115.31 71.91 117.27 75.51 120.87 77.48 117.27 79.44 115.31 83.04 113.34 79.44 109.74 77.48 113.34 75.51 115.31 71.91"/></svg>`;
+      } else if (motifKey === 'xmas_gift') {
+        raw = `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="${baseStyle}"><g><rect height="34" fill="#7ea82d" width="52" x="6" y="27"/><rect height="4" fill="#729c22" width="52" x="6" y="27"/><rect height="12" fill="#7ea82d" width="58" x="3" y="15"/><rect height="46" fill="#dd4a43" width="12" x="26" y="15"/><path d="M27.658,6.317A6,6,0,0,0,22.292,3H14a6,6,0,0,0,0,12H32Z" fill="#dd4a43"/><path d="M32,15H22a6,6,0,0,1-6-6h0a6,6,0,0,1,6-6h.292a6,6,0,0,1,5.366,3.317Z" fill="#b0342e"/><path d="M36.342,6.317A6,6,0,0,1,41.708,3H50a6,6,0,0,1,0,12H32Z" fill="#dd4a43"/><path d="M32,15H42a6,6,0,0,0,6-6h0a6,6,0,0,0-6-6h-.292a6,6,0,0,0-5.366,3.317Z" fill="#b0342e"/><polygon points="38 36 38 15 26 15 26 37 32 22 38 36" fill="#d13e37"/><polygon points="21 42 17 37 10 39 20 15 32 15 21 42" fill="#dd4a43"/><polygon points="43 42 47 37 54 39 44 15 32 15 43 42" fill="#dd4a43"/><rect height="2" fill="#e66b65" transform="translate(-14.645 35.51) rotate(-68.547)" width="9.642" x="13.91" y="27.5"/><rect height="2" fill="#e66b65" transform="translate(-5.742 33.641) rotate(-68.973)" width="2.143" x="20.544" y="20"/><rect height="9" fill="#95c43b" width="2" x="9" y="49"/><rect height="2" fill="#95c43b" width="2" x="9" y="45"/></g></svg>`;
+      } else if (motifKey === 'xmas_tree') {
         // Cropped viewBox="0 0 278 512" (native 0 0 512 512 placed tree only on left half x:0..278)
-        return `<svg width="${Math.round(sizePx * 0.85)}" height="${sizePx}" viewBox="0 0 278 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="${baseStyle}"><g><path fill="#F3D042" d="M135.539,2.417c1.425-3.223,3.742-3.223,5.161,0l5.48,12.434c1.425,3.223,5.444,5.541,8.939,5.155l13.514-1.473c3.483-0.375,4.653,1.635,2.577,4.472l-8.027,10.967c-2.082,2.837-2.082,7.485,0,10.321l8.027,10.968c2.076,2.836,0.906,4.846-2.577,4.46l-13.514-1.46c-3.495-0.38-7.515,1.944-8.939,5.161l-5.48,12.428c-1.418,3.223-3.736,3.223-5.161,0l-5.486-12.428c-1.419-3.217-5.439-5.541-8.933-5.161l-13.508,1.46c-3.495,0.386-4.666-1.624-2.583-4.46l8.028-10.968c2.077-2.836,2.077-7.484,0-10.321l-8.028-10.967c-2.082-2.837-0.912-4.847,2.583-4.472l13.508,1.473c3.495,0.386,7.515-1.931,8.933-5.155L135.539,2.417z"/><path fill="#9D897E" d="M175.744,497.611c0,7.949-6.434,14.389-14.389,14.389h-46.488c-7.944,0-14.378-6.44-14.378-14.389v-91.298c0-7.949,6.434-14.383,14.378-14.383h46.488c7.955,0,14.389,6.434,14.389,14.383V497.611z"/><path fill="#917D73" d="M175.744,497.611v-91.298l-47.116-14.383h-14.619l-12.687,46.506L141.062,512h20.293C169.31,512,175.744,505.56,175.744,497.611z"/><path fill="#E99114" d="M241.631,325.752c-3.995-5.746-3.277-13.514,1.69-18.427l11.474-11.347c5.137-5.095,5.698-13.201,1.304-18.959l-42.233-55.325c-4.6-6.024-3.73-14.589,1.985-19.574l4.563-3.959c5.861-5.113,6.61-13.949,1.678-19.967l-72.853-88.926c-2.722-3.331-6.809-5.263-11.124-5.263c-4.304,0-8.39,1.932-11.124,5.263l-72.847,88.926c-4.931,6.018-4.189,14.854,1.677,19.967l4.569,3.959c5.716,4.985,6.579,13.551,1.98,19.574l-42.239,55.325c-4.388,5.758-3.826,13.864,1.316,18.959l11.468,11.347c4.961,4.913,5.679,12.681,1.69,18.427L2.575,371.878c-2.668,3.827-3.302,8.71-1.72,13.104c1.593,4.376,5.209,7.72,9.699,8.958l123.741,34.145c2.505,0.682,5.143,0.682,7.654,0l123.729-34.145c4.496-1.237,8.112-4.582,9.699-8.958c1.582-4.394,0.948-9.277-1.708-13.104L241.631,325.752z"/><path fill="#FFFFFF" d="M256.099,277.018l-3.241-4.244L1.628,373.441c-1.841,3.549-2.149,7.726-0.773,11.54c0.525,1.431,1.268,2.753,2.185,3.93l255.993-102.579C259.16,283.078,258.212,279.783,256.099,277.018z"/><path fill="#D8281C" d="M213.867,221.694c-4.6-6.024-3.73-14.589,1.985-19.574l4.563-3.959c5.861-5.113,6.61-13.949,1.678-19.967l-2.613-3.187L44.489,245.119l-24.355,31.9c-4.388,5.758-3.826,13.864,1.316,18.959l11.468,11.347c4.961,4.913,5.679,12.681,1.69,18.427L2.575,371.878c-0.35,0.501-0.67,1.026-0.948,1.564l251.231-100.667L213.867,221.694z"/><path fill="#69AF32" d="M10.555,393.939l123.741,34.145c2.505,0.682,5.143,0.682,7.654,0l123.729-34.145c4.496-1.237,8.112-4.582,9.699-8.958c1.582-4.394,0.948-9.277-1.708-13.104l-32.038-46.126c-3.995-5.746-3.277-13.514,1.69-18.427l11.474-11.347c2.668-2.65,4.092-6.121,4.238-9.646L3.04,388.911C4.917,391.319,7.537,393.106,10.555,393.939z"/><polygon fill="#FFFFFF" points="209.78,163.164 61.781,222.473 44.489,245.119 219.48,175.007"/></g></svg>`;
+        raw = `<svg width="${Math.round(sizePx * 0.85)}" height="${sizePx}" viewBox="0 0 278 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="${baseStyle}"><g><path fill="#F3D042" d="M135.539,2.417c1.425-3.223,3.742-3.223,5.161,0l5.48,12.434c1.425,3.223,5.444,5.541,8.939,5.155l13.514-1.473c3.483-0.375,4.653,1.635,2.577,4.472l-8.027,10.967c-2.082,2.837-2.082,7.485,0,10.321l8.027,10.968c2.076,2.836,0.906,4.846-2.577,4.46l-13.514-1.46c-3.495-0.38-7.515,1.944-8.939,5.161l-5.48,12.428c-1.418,3.223-3.736,3.223-5.161,0l-5.486-12.428c-1.419-3.217-5.439-5.541-8.933-5.161l-13.508,1.46c-3.495,0.386-4.666-1.624-2.583-4.46l8.028-10.968c2.077-2.836,2.077-7.484,0-10.321l-8.028-10.967c-2.082-2.837-0.912-4.847,2.583-4.472l13.508,1.473c3.495,0.386,7.515-1.931,8.933-5.155L135.539,2.417z"/><path fill="#9D897E" d="M175.744,497.611c0,7.949-6.434,14.389-14.389,14.389h-46.488c-7.944,0-14.378-6.44-14.378-14.389v-91.298c0-7.949,6.434-14.383,14.378-14.383h46.488c7.955,0,14.389,6.434,14.389,14.383V497.611z"/><path fill="#917D73" d="M175.744,497.611v-91.298l-47.116-14.383h-14.619l-12.687,46.506L141.062,512h20.293C169.31,512,175.744,505.56,175.744,497.611z"/><path fill="#E99114" d="M241.631,325.752c-3.995-5.746-3.277-13.514,1.69-18.427l11.474-11.347c5.137-5.095,5.698-13.201,1.304-18.959l-42.233-55.325c-4.6-6.024-3.73-14.589,1.985-19.574l4.563-3.959c5.861-5.113,6.61-13.949,1.678-19.967l-72.853-88.926c-2.722-3.331-6.809-5.263-11.124-5.263c-4.304,0-8.39,1.932-11.124,5.263l-72.847,88.926c-4.931,6.018-4.189,14.854,1.677,19.967l4.569,3.959c5.716,4.985,6.579,13.551,1.98,19.574l-42.239,55.325c-4.388,5.758-3.826,13.864,1.316,18.959l11.468,11.347c4.961,4.913,5.679,12.681,1.69,18.427L2.575,371.878c-2.668,3.827-3.302,8.71-1.72,13.104c1.593,4.376,5.209,7.72,9.699,8.958l123.741,34.145c2.505,0.682,5.143,0.682,7.654,0l123.729-34.145c4.496-1.237,8.112-4.582,9.699-8.958c1.582-4.394,0.948-9.277-1.708-13.104L241.631,325.752z"/><path fill="#FFFFFF" d="M256.099,277.018l-3.241-4.244L1.628,373.441c-1.841,3.549-2.149,7.726-0.773,11.54c0.525,1.431,1.268,2.753,2.185,3.93l255.993-102.579C259.16,283.078,258.212,279.783,256.099,277.018z"/><path fill="#D8281C" d="M213.867,221.694c-4.6-6.024-3.73-14.589,1.985-19.574l4.563-3.959c5.861-5.113,6.61-13.949,1.678-19.967l-2.613-3.187L44.489,245.119l-24.355,31.9c-4.388,5.758-3.826,13.864,1.316,18.959l11.468,11.347c4.961,4.913,5.679,12.681,1.69,18.427L2.575,371.878c-0.35,0.501-0.67,1.026-0.948,1.564l251.231-100.667L213.867,221.694z"/><path fill="#69AF32" d="M10.555,393.939l123.741,34.145c2.505,0.682,5.143,0.682,7.654,0l123.729-34.145c4.496-1.237,8.112-4.582,9.699-8.958c1.582-4.394,0.948-9.277-1.708-13.104l-32.038-46.126c-3.995-5.746-3.277-13.514,1.69-18.427l11.474-11.347c2.668-2.65,4.092-6.121,4.238-9.646L3.04,388.911C4.917,391.319,7.537,393.106,10.555,393.939z"/><polygon fill="#FFFFFF" points="209.78,163.164 61.781,222.473 44.489,245.119 219.48,175.007"/></g></svg>`;
       }
-      return '';
+      if (!raw) return '';
+      // Resolution-independent proportional em sizing inside locked 1920x1080 virtual stage!
+      if (window.VakyaCastV2?.motifs?.normalizeMotifSvg) {
+        return window.VakyaCastV2.motifs.normalizeMotifSvg(raw, motifKey, { sizeEm: sizePx >= 36 ? 1.25 : 1.0 });
+      }
+      return raw;
     }
 
     const THEME_SHADER_PAIRINGS = {
@@ -5821,10 +7768,19 @@
           vid.addEventListener('canplay', () => {
             if (isBackdropNodeActive(host) && vid.paused) vid.play().catch(() => {});
           });
-          vid.addEventListener('error', () => {
-            // Graceful visual fallback: hide broken video tag so shader/gradient fallback underneath remains crisp
-            vid.style.display = 'none';
-          });
+          if (window.VakyaCastV2?.videoDeck) {
+            window.VakyaCastV2.videoDeck.bindVideoHealth(vid, vid.getAttribute('src') || '', () => {
+              // Reveal live WebGL canvas fallback underneath automatically
+              const layer = vid.closest('.fs-backdrop-layer');
+              const cv = layer?.querySelector('canvas.fs-shader-canvas');
+              if (cv) cv.style.display = '';
+              if (window.VakyaCastV2?.inspector && typeof state === 'object') {
+                window.VakyaCastV2.inspector.updateGlobalInspectorStatus(state);
+              }
+            });
+          } else {
+            vid.addEventListener('error', () => { vid.style.display = 'none'; });
+          }
         }
         if (isActive) {
           if (vid.paused) vid.play().catch(() => {});
@@ -5836,8 +7792,35 @@
 
     function syncAllBackdropLayers(container, renderState) {
       if (!container) return;
+      // Update Dimmer/Blur/Blend uniforms in-place WITHOUT tearing down active <video> or <canvas>!
+      if (window.VakyaCastV2?.videoDeck && renderState) {
+        const dimmer = Math.max(0, Math.min(85, parseInt(renderState.fsDimmer, 10) ?? 24)) / 100;
+        const blurPx = Math.max(0, Math.min(24, parseInt(renderState.fsBgBlur, 10) || 0));
+        const texOp = Math.max(0, Math.min(25, parseInt(renderState.fsTextureOpacity, 10) ?? 10)) / 100;
+        const texKey = renderState.fsTexture || 'none';
+        const effTexOp = texKey === 'xmas_manger_silhouette' ? Math.min(0.72, texOp * 2.5) : texOp;
+        const preset = resolveShaderPresetObj(renderState.fsShaderPreset);
+        const isLightCanvas = (renderState.fsBackdropSource === 'shader' && preset.isLight);
+        const scrimRgba = isLightCanvas
+          ? `rgba(248, 246, 240, ${(dimmer * 0.55).toFixed(3)})`
+          : `rgba(4, 6, 12, ${dimmer.toFixed(3)})`;
+        const vignetteCss = isLightCanvas
+          ? `background: radial-gradient(ellipse at center, ${scrimRgba} 0%, rgba(235,230,220,${Math.min(0.45, dimmer * 0.6).toFixed(3)}) 100%);`
+          : `background: radial-gradient(ellipse at center, ${scrimRgba} 0%, rgba(2,4,10,${Math.min(0.92, dimmer + 0.22).toFixed(3)}) 100%);`;
+        container.querySelectorAll('.fs-backdrop-layer').forEach((layer) => {
+          window.VakyaCastV2.videoDeck.updateBackdropUniformsInPlace(layer, {
+            blurPx,
+            blendMode: renderState.fsBgBlend || 'normal',
+            vignetteCss,
+            texOpacity: effTexOp
+          });
+        });
+      }
       syncSanctuaryShaderCanvas(container, renderState);
       syncSanctuaryVideoPlayback(container);
+      if (window.VakyaCastV2?.inspector && renderState) {
+        window.VakyaCastV2.inspector.updateGlobalInspectorStatus(renderState);
+      }
     }
 
     function buildCardBackdropLayerIfDynamic(renderState, isLightCanvas, extraClass = '') {
@@ -5849,7 +7832,10 @@
     }
 
     function buildSanctuaryBackdropLayerMarkup(renderState, isLightCanvas) {
-      const src = renderState.fsBackdropSource || 'shader';
+      const fallbackCheck = window.VakyaCastV2?.rules
+        ? window.VakyaCastV2.rules.resolveEffectiveBackdropSource(renderState)
+        : { source: renderState.fsBackdropSource || 'shader', degraded: false };
+      const src = fallbackCheck.source;
       const preset = resolveShaderPresetObj(renderState.fsShaderPreset);
       const texKey = renderState.fsTexture || 'none';
       const texOp = Math.max(0, Math.min(25, parseInt(renderState.fsTextureOpacity, 10) ?? 10)) / 100;
@@ -5857,13 +7843,16 @@
       const blurPx = Math.max(0, Math.min(24, parseInt(renderState.fsBgBlur, 10) || 0));
       const texCss = getSanctuaryTextureCss(texKey, isLightCanvas);
       const effTexOp = texKey === 'xmas_manger_silhouette' ? Math.min(0.72, texOp * 2.5) : texOp;
-      const texMarkup = texCss && effTexOp > 0
-        ? `<div class="fs-texture-overlay" style="${texCss} opacity: ${effTexOp.toFixed(3)};"></div>`
+      const parallaxSvg = (texKey === 'xmas_manger_silhouette' && window.VakyaCastV2?.motifs)
+        ? window.VakyaCastV2.motifs.getMangerParallaxOverlaySvg(preset.refAccent || '#fde68a', Math.min(0.70, effTexOp))
         : '';
+      const texMarkup = parallaxSvg || (texCss && effTexOp > 0
+        ? `<div class="fs-texture-overlay" style="${texCss} opacity: ${effTexOp.toFixed(3)};"></div>`
+        : '');
 
       if (src === 'solid') {
         const showGrain = renderState.fsBackdrop === 'theme_solid' && !isLightCanvas;
-        const bgKey = `solid|${renderState.theme}|${renderState.fsBackdrop}|${texKey}|${texOp}`;
+        const bgKey = `solid|${renderState.theme}|${renderState.fsBackdrop}|${texKey}`;
         return `<div class="fs-backdrop-layer" data-bg-key="${escapeHtml(bgKey)}">${showGrain ? '<div class="fs-grain-layer"></div>' : ''}${texMarkup}</div>`;
       }
 
@@ -5884,28 +7873,30 @@
           mediaStyleParts.push(`mix-blend-mode: ${blendMode}; opacity: ${blendMode === 'screen' ? '0.80' : '0.88'};`);
         }
         const filterStyle = mediaStyleParts.join(' ');
-        const bgKey = `media|${mediaUrl}|${isVid ? 'v' : 'i'}|${blurPx}|${dimmer}|${texKey}|${texOp}|${blendMode}|${renderState.theme}|${renderState.fsShaderPreset}`;
+        // Structural mount key ONLY — changing Dimmer, Blur, Blend or Palette NEVER destroys/reloads <video>!
+        const bgKey = `media|${mediaUrl}|${isVid ? 'v' : 'i'}|${texKey}`;
         const mediaEl = isVid
           ? `<video class="fs-bg-video absolute inset-0 w-full h-full object-cover" src="${escapeHtml(mediaUrl)}" autoplay loop muted playsinline preload="auto" style="${filterStyle}"></video>`
-          : `<img class="absolute inset-0 w-full h-full object-cover" src="${escapeHtml(mediaUrl)}" alt="" style="${filterStyle}" onerror="this.style.display='none'" />`;
+          : `<img class="fs-bg-image absolute inset-0 w-full h-full object-cover" src="${escapeHtml(mediaUrl)}" alt="" style="${filterStyle}" onerror="this.style.display='none'" />`;
         return `
           <div class="fs-backdrop-layer" data-bg-key="${escapeHtml(bgKey)}" style="background: ${preset.cssFallback};">
+            <canvas class="fs-shader-canvas" style="opacity:0.95;"></canvas>
             ${mediaEl}
             ${texMarkup}
-            <div class="fs-dimmer-scrim" style="${vignetteCss}"></div>
+            <div class="fs-bg-scrim fs-dimmer-scrim" style="${vignetteCss}"></div>
           </div>
         `;
       }
 
       // Default: Live WebGL Cinematic Worship Engine (stable data-bg-key -> ZERO black blink when morphing palettes/energy!)
-      const bgKey = `shader|live_webgl|${blurPx}|${dimmer}|${texKey}|${texOp}`;
+      const bgKey = `shader|live_webgl|${texKey}`;
       const blurStyle = blurPx > 0 ? `filter: blur(${blurPx}px); transform: scale(1.05);` : '';
       return `
         <div class="fs-backdrop-layer" data-bg-key="${escapeHtml(bgKey)}">
           <div class="fs-shader-fallback absolute inset-0" style="background: ${preset.cssFallback}; ${blurStyle}"></div>
           <canvas class="fs-shader-canvas" style="${blurStyle}"></canvas>
           ${texMarkup}
-          <div class="fs-dimmer-scrim" style="${vignetteCss}"></div>
+          <div class="fs-bg-scrim fs-dimmer-scrim" style="${vignetteCss}"></div>
         </div>
       `;
     }
@@ -5988,6 +7979,7 @@
         renderState.wholeChapter, renderState.customOverride, renderState.lang, ltMode,
         renderState.theme, renderState.themeLinkShader, renderState.fsShaderPreset, renderState.fsBackdropSource,
         renderState.seasonalMotif,
+        renderState.bibleAutoPaginate !== false ? 'PG1' : 'PG0', renderState.biblePageIndex || 0, renderState.bibleVersesPerPage || 2,
         renderState.workbenchActionMode, renderState.highlightColor,
         (renderState.selectedTeWordIndices || []).join(','),
         (renderState.selectedEnWordIndices || []).join(','),
@@ -6022,9 +8014,35 @@
         `;
       }
 
-      // FULL-SCREEN: CHURCH TV READABILITY-FIRST ENGINE (3 BROADCAST LAYOUTS, ZERO CHEAP YELLOW BAR)
-      const teProcessed = buildProcessedVerseOverlayHtml(renderState.bookId, renderState.chapter, renderState.verseStart, renderState.verseEnd, renderState.wholeChapter, 'te', renderState);
-      const enProcessed = buildProcessedVerseOverlayHtml(renderState.bookId, renderState.chapter, renderState.verseStart, renderState.verseEnd, renderState.wholeChapter, 'en', renderState);
+      // FULL-SCREEN: CHURCH TV READABILITY-FIRST ENGINE (3 BROADCAST LAYOUTS + MULTI-VERSE AUTO-PAGINATION)
+      let effVerseStart = renderState.verseStart;
+      let effVerseEnd = renderState.verseEnd;
+      let pageBadgeHtml = '';
+      if (!renderState.wholeChapter && renderState.verseStart && renderState.verseEnd && renderState.verseEnd > renderState.verseStart && renderState.bibleAutoPaginate !== false && window.VakyaCastV2?.biblePager) {
+        const rangeObjs = [];
+        for (let vn = renderState.verseStart; vn <= renderState.verseEnd; vn++) {
+          const vt = (typeof getCombinedVerseText === 'function') ? getCombinedVerseText(renderState.bookId, renderState.chapter, vn, vn, false, 'te') : '';
+          const ve = (typeof getCombinedVerseText === 'function') ? getCombinedVerseText(renderState.bookId, renderState.chapter, vn, vn, false, 'en') : '';
+          rangeObjs.push({ num: vn, te: vt || '', en: ve || '' });
+        }
+        const paged = window.VakyaCastV2.biblePager.paginateVerseRange(rangeObjs, {
+          enabled: true,
+          versesPerPage: renderState.bibleVersesPerPage || 2,
+          pageIndex: renderState.biblePageIndex || 0
+        });
+        if (paged.isPaginated && paged.activeVerses.length) {
+          effVerseStart = paged.activeVerses[0].num;
+          effVerseEnd = paged.activeVerses[paged.activeVerses.length - 1].num;
+          pageBadgeHtml = ` <span class="vc-lyric-section-pill" style="font-size:0.55em;vertical-align:middle;">${escapeHtml(paged.pageBadge)}</span>`;
+          if (window.VakyaCastV2) window.VakyaCastV2._lastBiblePagination = { total: paged.totalPages, idx: paged.activePageIdx, range: `${renderState.verseStart}-${renderState.verseEnd}` };
+        } else if (window.VakyaCastV2) {
+          window.VakyaCastV2._lastBiblePagination = null;
+        }
+      } else if (window.VakyaCastV2) {
+        window.VakyaCastV2._lastBiblePagination = null;
+      }
+      const teProcessed = buildProcessedVerseOverlayHtml(renderState.bookId, renderState.chapter, effVerseStart, effVerseEnd, renderState.wholeChapter, 'te', renderState);
+      const enProcessed = buildProcessedVerseOverlayHtml(renderState.bookId, renderState.chapter, effVerseStart, effVerseEnd, renderState.wholeChapter, 'en', renderState);
 
       const isDual = ltMode === 'ref_dual';
       const isEnOnly = ltMode === 'ref_en';
@@ -6226,7 +8244,7 @@
           <div class="fs-mask w-full">
             <div class="fs-stage-ref w-full flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
               <span style="color: ${effTheme.badgeColor}; font-size: ${refSize}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
-                ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
+                ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}${pageBadgeHtml}
               </span>
               ${showParallelInHeader ? `
                 <span class="font-semibold opacity-85" style="color: ${effTheme.subColor}; font-size: ${subRefSize}rem; line-height: 1.38; letter-spacing: 0.02em; font-family: ${headerSecondaryFont}; font-variant-numeric: tabular-nums;">
@@ -6271,7 +8289,7 @@
           <div class="fs-mask w-full" style="${centeredMargin}">
             <div class="fs-stage-ref flex flex-wrap items-baseline justify-center gap-x-5 gap-y-1">
               <span style="color: ${effTheme.badgeColor}; font-size: ${refSize}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
-                ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
+                ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}${pageBadgeHtml}
               </span>
               ${showParallelInHeader ? `
                 <span class="font-semibold tracking-[0.10em] opacity-80" style="color: ${effTheme.subColor}; font-size: ${subRefSize}rem; line-height: 1.38; font-family: ${headerSecondaryFont};">
@@ -6378,13 +8396,69 @@
       const isTeluguSong = renderState.lyricsLang === 'te' || /[\u0C00-\u0C7F]/.test(renderState.lyricsText || '');
       const activeFontStack = isTeluguSong ? fontStack : enWorshipFont;
 
+      const cuesApi = window.VakyaCastV2?.lyricsCues;
+      const afApi = window.VakyaCastV2?.autofit2d;
+      const densityMode = renderState.lyricsDensityMode || 'auto';
+      const sectionBadgeMode = renderState.lyricsSectionBadgeMode || 'pill';
+      const showRepeatBadges = renderState.lyricsShowRepeatBadges !== false;
+      const showBilingual = renderState.lyricsShowBilingual !== false;
+      const showProgressStrip = renderState.lyricsShowProgressStrip !== false;
+
       const rawSlideText = renderState.lyricsText || 'Select a song from the Lyrics Studio';
       let cleanText = renderState.lyricsStripChords ? stripChordProTags(rawSlideText) : rawSlideText;
       if (renderState.lyricsHideRepeatCues) cleanText = cleanText.split('\n').map(stripRepeatCueMarkers).filter(Boolean).join('\n');
-      const lines = cleanText.split('\n').map(l => l.trim()).filter(Boolean);
+
+      // Apply live stanza sub-paging ('auto' | '2l' | '4l') across Full-Screen, Split & Lower-Third!
+      const rawAllLines = cleanText.split('\n').map(l => l.trim()).filter(Boolean);
+      const subIdx = Math.max(0, parseInt(renderState.lyricsSubStepIdx, 10) || 0);
+      const densityChunks = (lMode !== 'lower_third' && cuesApi && densityMode !== 'auto')
+        ? cuesApi.chunkByDensity(cleanText, densityMode)
+        : [rawAllLines];
+      const activeDenseIdx = Math.min(subIdx, Math.max(0, densityChunks.length - 1));
+      const lines = densityChunks[activeDenseIdx] || rawAllLines;
+
+      // Parse structured musical cues (repeat ×2, return ↩, bilingual secondary) per line
+      const parsedLines = lines.map((ln) => {
+        if (cuesApi) {
+          return cuesApi.parseLineWithCues(ln, {
+            stripChords: Boolean(renderState.lyricsStripChords),
+            hideRepeatCues: Boolean(renderState.lyricsHideRepeatCues),
+            showRepeatBadges
+          });
+        }
+        return { text: ln, secondary: '', badges: [] };
+      });
+
+      const renderParsedLinesHtml = (lhVal, padCss, allowBalanceSplit = true) => parsedLines.map((pl) => {
+        const displaySegments = (allowBalanceSplit && afApi && pl.text)
+          ? afApi.balancePhraseLine(pl.text, isTeluguSong)
+          : [pl.text];
+        const badgesHtml = (pl.badges || []).map((b) =>
+          `<span class="${b.type === 'repeat' ? 'vc-lyric-repeat-badge' : 'vc-lyric-return-badge'}">${escapeHtml(b.label)}</span>`
+        ).join(' ');
+        const segHtml = displaySegments.map((seg, si) =>
+          `<div class="vc-lyric-line" style="line-height: ${lhVal}; padding: ${padCss};">${escapeHtml(seg)}${si === displaySegments.length - 1 && badgesHtml ? ' ' + badgesHtml : ''}</div>`
+        ).join('');
+        const secHtml = (showBilingual && pl.secondary)
+          ? `<div class="vc-lyric-secondary-line">${escapeHtml(pl.secondary)}</div>`
+          : '';
+        return segHtml + secHtml;
+      }).join('');
+
       let nextCueRaw = renderState.lyricsStripChords ? stripChordProTags(renderState.lyricsNextLine || '') : (renderState.lyricsNextLine || '');
       if (renderState.lyricsHideRepeatCues) nextCueRaw = stripRepeatCueMarkers(nextCueRaw);
+      if (cuesApi && nextCueRaw) {
+        const parsedNext = cuesApi.parseLineWithCues(nextCueRaw, { stripChords: true, hideRepeatCues: true, showRepeatBadges: false });
+        nextCueRaw = parsedNext.text;
+      }
       const scaleMult = (renderState.lyricsScalePercent || 100) / 100;
+
+      const sectionLabelTxt = (sectionBadgeMode !== 'off' && renderState.lyricsSection && cuesApi)
+        ? cuesApi.getSectionLabel(renderState.lyricsSection, isTeluguSong)
+        : '';
+      const sectionPillHtml = sectionLabelTxt
+        ? `<span class="vc-lyric-section-pill">${escapeHtml(sectionLabelTxt)}${densityChunks.length > 1 ? ` ${activeDenseIdx + 1}/${densityChunks.length}` : ''}</span>`
+        : '';
 
       const stagedBadge = isStagedPreview
         ? `<div class="vc-staged-preview-badge absolute top-6 left-6 z-40 px-5 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-[24px] font-semibold tracking-wider text-zinc-200 uppercase">LYRICS PREVIEW • OFF AIR</div>`
@@ -6397,8 +8471,22 @@
       const safeMarginX = Math.max(2, Math.min(10, parseInt(renderState.typoSafeMargin, 10) || 5));
       const safeMarginY = Math.max(3, Math.round(safeMarginX * 0.85 * 10) / 10);
 
-      const subIdx = Math.max(0, parseInt(renderState.lyricsSubStepIdx, 10) || 0);
-      const contentKey = ['LYR', renderState.lyricsSongId, renderState.lyricsSlideIdx, subIdx, lMode, renderState.lyricsLtStyle || 'cinema_band', renderState.theme, renderState.themeLinkShader, renderState.fsShaderPreset, renderState.fsBackdropSource, renderState.seasonalMotif, safeMarginX, activeLh, activeTrack, scaleMult, isClearText ? '1' : '0', cleanText].join('|');
+      // Complete cache key — toggling Title, Next Cue, Align, Chords, Repeats, Density or Section Badge ALWAYS repaints!
+      const contentKey = [
+        'LYR2', renderState.lyricsSongId, renderState.lyricsSlideIdx, subIdx, lMode,
+        renderState.lyricsLtStyle || 'cinema_band', renderState.lyricsLtMaxLines || 2,
+        renderState.lyricsShowHeader ? 'H1' : 'H0',
+        renderState.lyricsShowNextCue ? 'N1' : 'N0',
+        renderState.lyricsAlign || 'center',
+        renderState.lyricsStripChords ? 'C1' : 'C0',
+        renderState.lyricsHideRepeatCues ? 'R0' : 'R1',
+        densityMode, sectionBadgeMode, showRepeatBadges ? 'B1' : 'B0',
+        showBilingual ? 'BI1' : 'BI0', showProgressStrip ? 'P1' : 'P0',
+        renderState.lyricsSection || '',
+        renderState.theme, renderState.themeLinkShader, renderState.fsShaderPreset, renderState.fsBackdropSource,
+        renderState.seasonalMotif, safeMarginX, activeLh, activeTrack, scaleMult,
+        isClearText ? '1' : '0', nextCueRaw, cleanText
+      ].join('|');
       const lyrStarInline = (renderState.seasonalMotif && renderState.seasonalMotif !== 'none') ? getSeasonalMotifSvg(renderState.seasonalMotif, 16, theme.badgeColor) + ' ' : '';
 
       // 1. TRUE BROADCAST LOWER-THIRD LYRICS (Wide Bottom-Anchored Band, Max 2 Lines + Smart Sub-Stepping + Auto-Fit)
@@ -6407,7 +8495,7 @@
         const maxLines = renderState.lyricsLtMaxLines || 2;
         const subChunks = getLowerThirdSubChunks(cleanText, maxLines);
         const activeSubIdx = Math.min(subIdx, subChunks.length - 1);
-        const ltLines = subChunks[activeSubIdx] || lines.slice(0, maxLines);
+        const ltLines = subChunks[activeSubIdx] || rawAllLines.slice(0, maxLines);
         const visCls = shouldShow ? 'lt-visible' : 'lt-hidden';
 
         const maxLen = ltLines.reduce((m, l) => Math.max(m, l.length), 0);
@@ -6417,7 +8505,11 @@
         const fontCqi = (baseCqi * scaleMult).toFixed(2) + 'cqi';
         const hdrCqi = (1.05 * scaleMult).toFixed(2) + 'cqi';
         const ltLh = isTeluguSong ? Math.max(1.38, userLh) : Math.max(1.18, userLh - 0.12);
-        const linesHtml = ltLines.map(ln => `<div style="line-height: ${ltLh.toFixed(2)}; padding: ${isTeluguSong ? '0.10em 0' : '0.04em 0'}; text-wrap: balance; overflow-wrap: break-word;">${escapeHtml(ln)}</div>`).join('');
+        const linesHtml = ltLines.map(ln => {
+          const pl = cuesApi ? cuesApi.parseLineWithCues(ln, { stripChords: true, hideRepeatCues: Boolean(renderState.lyricsHideRepeatCues), showRepeatBadges }) : { text: ln, secondary: '', badges: [] };
+          const bHtml = (pl.badges || []).map(b => `<span class="${b.type === 'repeat' ? 'vc-lyric-repeat-badge' : 'vc-lyric-return-badge'}">${escapeHtml(b.label)}</span>`).join(' ');
+          return `<div class="vc-lyric-line" style="line-height: ${ltLh.toFixed(2)}; padding: ${isTeluguSong ? '0.10em 0' : '0.04em 0'}; text-wrap: balance; overflow-wrap: break-word;">${escapeHtml(pl.text)}${bHtml ? ' ' + bHtml : ''}</div>`;
+        }).join('');
 
         const headerHtml = (renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
           <div style="color: ${theme.badgeColor}; font-size: ${hdrCqi}; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 0.5cqi; opacity: 0.92; font-family: ${activeFontStack}; display: inline-flex; align-items: center; gap: 0.35em;">
@@ -6509,21 +8601,21 @@
           ? `left: 0; border-right: 1px solid ${isLyrScLight ? scHair : scAccent + '55'}; box-shadow: 24px 0 56px rgba(0,0,0,0.72);`
           : `right: 0; border-left: 1px solid ${isLyrScLight ? scHair : scAccent + '55'}; box-shadow: -24px 0 56px rgba(0,0,0,0.72);`;
         const visCls = shouldShow ? 'fs-visible' : 'fs-hidden';
-        const linesHtml = lines.map(ln => `<div style="line-height: 1.48; padding: 0.12em 0; text-wrap: balance; overflow-wrap: break-word;">${escapeHtml(ln)}</div>`).join('');
+        const linesHtml = renderParsedLinesHtml(isTeluguSong ? '1.48' : '1.38', '0.12em 0', true);
         const textCqi = ((lines.length > 3 ? 5.6 : 7.0) * scaleMult).toFixed(2) + 'cqi';
         const scContentKey = `${contentKey}|${renderState.fsShaderPreset}|${renderState.themeLinkShader}|${renderState.fsBackdropSource}`;
         return `
           ${stagedBadge}
-          <div class="fs-wrapper ${animClass} ${isLyrScLight ? 'fs-theme-light' : ''} ${visCls} absolute top-0 bottom-0 z-20 overflow-hidden flex flex-col justify-center items-start text-left pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="width: ${splitW}%; ${edgeStyle} ${scBg} padding: 5% 6%; container-type: inline-size; font-family: ${activeFontStack}; ${scTextShadow}">
+          <div class="fs-wrapper ${animClass} ${isLyrScLight ? 'fs-theme-light' : ''} ${visCls} absolute top-0 bottom-0 z-20 overflow-hidden flex flex-col justify-center items-start text-left pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" data-fs-split="1" style="width: ${splitW}%; ${edgeStyle} ${scBg} padding: 5% 6%; container-type: inline-size; font-family: ${activeFontStack}; ${scTextShadow}">
             ${scBackdropHtml}
             <div class="fs-inner-stage relative z-10 w-full flex flex-col gap-3" data-fs-content-key="${escapeHtml(scContentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.3s ease;">
               ${renderState.lyricsShowHeader && renderState.lyricsTitle ? `
-                <div style="color: ${scAccent}; font-size: 3.4cqi; font-weight: 800; line-height: 1.38; display: inline-flex; align-items: center; gap: 0.32em;">
-                  ${lyrStarInline}${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} ` : ''}${escapeHtml(renderState.lyricsTitle)}
+                <div style="color: ${scAccent}; font-size: 3.4cqi; font-weight: 800; line-height: 1.38; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.32em;">
+                  ${lyrStarInline}${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} ` : ''}${escapeHtml(renderState.lyricsTitle)} ${sectionPillHtml}
                 </div>
                 <div style="width: 100%; height: 1px; background: linear-gradient(90deg, ${scAccent}aa 0%, ${scHair} 55%, transparent 100%);"></div>
-              ` : ''}
-              <div class="fs-stage-verse w-full" style="color: ${scTextCol}; font-size: ${textCqi}; font-weight: 700; letter-spacing: ${isTeluguSong ? '0' : '-0.01em'};">
+              ` : (sectionPillHtml ? `<div style="color: ${scAccent}; font-size: 2.8cqi;">${sectionPillHtml}</div>` : '')}
+              <div class="fs-stage-verse w-full flex flex-col items-start text-left" data-autofit-target="lyrics" data-autofit-split="1" data-autofit-lines="${parsedLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${scTextCol}; font-size: ${textCqi}; font-weight: 700; letter-spacing: ${isTeluguSong ? '0' : '-0.01em'};">
                 ${linesHtml}
               </div>
               ${renderState.lyricsShowNextCue && nextCueRaw ? `
@@ -6565,28 +8657,28 @@
       const pillBg = isLightCanvas ? 'rgba(15, 23, 42, 0.90)' : 'rgba(9, 13, 24, 0.56)';
       const alignCls = renderState.lyricsAlign === 'left' ? 'items-start text-left' : 'items-center text-center';
       const shadowCss = isLightCanvas ? '' : 'text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88), 0 0 30px rgba(255, 255, 255, 0.18);';
-      const linesHtml = lines.map(ln => `<div style="line-height: ${activeLh.toFixed(2)}; padding: ${isTeluguSong ? '0.16em 0' : '0.06em 0'}; text-wrap: balance; overflow-wrap: break-word;">${escapeHtml(ln)}</div>`).join('');
+      const linesHtml = renderParsedLinesHtml(activeLh.toFixed(2), isTeluguSong ? '0.16em 0' : '0.06em 0', true);
 
       return `
         ${stagedBadge}
         <div class="fs-wrapper ${animClass} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
           ${backdropLayerMarkup}
           <div class="fs-inner-stage relative z-10 w-full flex flex-col ${alignCls}" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.32s ease; gap: ${(1.5 * lScale).toFixed(3)}rem;">
-            ${renderState.lyricsShowHeader && renderState.lyricsTitle ? `
-              <div class="fs-stage-ref inline-flex items-center gap-2.5" style="padding-bottom: ${(0.45 * lScale).toFixed(3)}rem; border-bottom: 1px solid ${isLightCanvas ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.20)'};">
+            ${(renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
+              <div class="fs-stage-ref inline-flex flex-wrap items-center gap-3" style="padding-bottom: ${(0.45 * lScale).toFixed(3)}rem; border-bottom: 1px solid ${isLightCanvas ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.20)'};">
                 ${lyrStarInline}<span style="color: ${badgeColor}; font-size: ${headerSizeRem}rem; font-weight: 700; line-height: 1.38;">
                   ${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} · ` : ''}${escapeHtml(renderState.lyricsTitle)}
-                </span>
+                </span>${sectionPillHtml}
               </div>
-            ` : ''}
+            ` : (sectionPillHtml ? `<div class="fs-stage-ref" style="color: ${badgeColor}; font-size: ${headerSizeRem}rem;">${sectionPillHtml}</div>` : '')}
             <div class="fs-mask w-full">
-              <div class="fs-stage-verse w-full flex flex-col ${alignCls}" data-autofit-target="lyrics" data-autofit-lines="${lines.length}" data-autofit-zoom="${scaleMult}" style="color: ${textColor}; font-size: ${lyricSizeRem}rem; font-weight: 700; letter-spacing: ${activeTrack};">
+              <div class="fs-stage-verse w-full flex flex-col ${alignCls}" data-autofit-target="lyrics" data-autofit-lines="${parsedLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${textColor}; font-size: ${lyricSizeRem}rem; font-weight: 700; letter-spacing: ${activeTrack};">
                 ${linesHtml}
               </div>
             </div>
-            ${renderState.lyricsShowNextCue && nextCueRaw ? `
-              <div style="color: ${isLightCanvas ? 'rgba(15,23,42,0.48)' : 'rgba(226,232,240,0.52)'}; font-size: ${cueSizeRem}rem; font-weight: 500; line-height: 1.4; margin-top: ${(1.2 * lScale).toFixed(3)}rem;">
-                ${escapeHtml(nextCueRaw)}
+            ${renderState.lyricsShowNextCue ? `
+              <div style="color: ${isLightCanvas ? 'rgba(15,23,42,0.52)' : 'rgba(226,232,240,0.58)'}; font-size: ${cueSizeRem}rem; font-weight: 500; line-height: 1.4; margin-top: ${(1.0 * lScale).toFixed(3)}rem;">
+                ${nextCueRaw ? `Next: ${escapeHtml(nextCueRaw)}` : '▪ End'}
               </div>
             ` : ''}
           </div>
@@ -7111,6 +9203,15 @@
         lyricsLtStyle: state.lyricsLtStyle,
         lyricsLtMaxLines: state.lyricsLtMaxLines,
         lyricsSubStepIdx: state.lyricsSubStepIdx || 0,
+        lyricsDensityMode: state.lyricsDensityMode || 'auto',
+        lyricsSectionBadgeMode: state.lyricsSectionBadgeMode || 'pill',
+        lyricsShowRepeatBadges: state.lyricsShowRepeatBadges !== false,
+        lyricsShowProgressStrip: state.lyricsShowProgressStrip !== false,
+        lyricsShowBilingual: state.lyricsShowBilingual !== false,
+        lyricsStageShowChords: state.lyricsStageShowChords !== false,
+        bibleAutoPaginate: state.bibleAutoPaginate !== false,
+        biblePageIndex: state.biblePageIndex || 0,
+        bibleVersesPerPage: state.bibleVersesPerPage || 2,
         timestamp: Date.now()
       };
 
@@ -8427,7 +10528,7 @@
     function autoFitFullScreenStage(container) {
       if (!container) return;
 
-      // A. Lower-Third Lyrics Two-Way Auto-Fit (fills wide bottom band cleanly without wrapping into 3-4 lines!)
+      // A. Lower-Third Lyrics Two-Way 2D Auto-Fit (VakyaCastV2.autofit2d)
       const ltTarget = container.querySelector('[data-autofit-target="lyrics_lt"]');
       if (ltTarget && state.typoAutoFit !== false) {
         const ltWrap = container.querySelector('.lt-wrapper');
@@ -8439,30 +10540,14 @@
           const availW = ltTarget.clientWidth || wrapW * 0.90;
           const maxBandH = wrapH * (lineCount <= 2 ? 0.21 : 0.27);
           const scaleRatio = wrapW / 1920;
-          const ceilPx = (lineCount <= 2 ? 64 : 50) * scaleRatio * zoom;
-          let lo = Math.max(10, 18 * scaleRatio);
-          let hi = Math.max(lo + 2, ceilPx);
-          const lineDivs = Array.from(ltTarget.children);
-          lineDivs.forEach(d => { d.style.whiteSpace = 'nowrap'; });
-          for (let i = 0; i < 8; i++) {
-            const mid = (lo + hi) * 0.5;
-            ltTarget.style.fontSize = mid.toFixed(1) + 'px';
-            const fitsW = ltTarget.scrollWidth <= availW + 2;
-            const fitsH = ltTarget.scrollHeight <= maxBandH;
-            if (fitsW && fitsH) lo = mid; else hi = mid;
+          if (window.VakyaCastV2?.autofit2d) {
+            window.VakyaCastV2.autofit2d.fitLyricsTarget(ltTarget, ltTarget, availW, maxBandH, {
+              lineCount, scaleRatio, zoom, isLowerThird: true,
+              isTelugu: /[\u0C00-\u0C7F]/.test(ltTarget.textContent || '')
+            });
+          } else {
+            ltTarget.style.fontSize = Math.max(10, 44 * scaleRatio * zoom).toFixed(1) + 'px';
           }
-          // If even a small nowrap overflows a very long line, allow balanced wrap and fit height
-          if (lo < 30 * scaleRatio) {
-            lineDivs.forEach(d => { d.style.whiteSpace = ''; });
-            lo = Math.max(10, 18 * scaleRatio);
-            hi = Math.max(lo + 2, ceilPx);
-            for (let i = 0; i < 7; i++) {
-              const mid = (lo + hi) * 0.5;
-              ltTarget.style.fontSize = mid.toFixed(1) + 'px';
-              if (ltTarget.scrollHeight <= maxBandH) lo = mid; else hi = mid;
-            }
-          }
-          ltTarget.style.fontSize = Math.max(10, lo).toFixed(1) + 'px';
         }
         return;
       }
@@ -8483,38 +10568,18 @@
       const availH = Math.max(60, rootH - padY);
       const scaleRatio = rootW / 1920;
 
-      // B. Full-Screen Lyrics Two-Way Auto-Fit (grows to fill 90-94% TV safe box while keeping natural lines intact!)
+      // B. Full-Screen & Split Overlay Lyrics 2D Balanced-Phrase Auto-Fit
       const lyrTarget = inner.querySelector('[data-autofit-target="lyrics"]');
       if (lyrTarget && state.typoAutoFit !== false) {
         const lineCount = parseInt(lyrTarget.getAttribute('data-autofit-lines'), 10) || 2;
         const zoom = parseFloat(lyrTarget.getAttribute('data-autofit-zoom')) || 1;
-        const baseCeil1080 = lineCount <= 1 ? 156 : lineCount === 2 ? 136 : lineCount === 3 ? 116 : lineCount === 4 ? 94 : 76;
-        const ceilPx = baseCeil1080 * scaleRatio * zoom;
-        let lo = Math.max(12, 24 * scaleRatio);
-        let hi = Math.max(lo + 4, ceilPx);
-        const lineDivs = Array.from(lyrTarget.children);
-
-        // First try keeping each natural musical phrase on its own wide line (no awkward 2->4 wrapping!)
-        lineDivs.forEach(d => { d.style.whiteSpace = 'nowrap'; });
-        for (let i = 0; i < 8; i++) {
-          const mid = (lo + hi) * 0.5;
-          lyrTarget.style.fontSize = mid.toFixed(1) + 'px';
-          const fitsW = lyrTarget.scrollWidth <= availW + 2;
-          const fitsH = inner.scrollHeight <= availH;
-          if (fitsW && fitsH) lo = mid; else hi = mid;
+        const isSplit = lyrTarget.getAttribute('data-autofit-split') === '1';
+        if (window.VakyaCastV2?.autofit2d) {
+          window.VakyaCastV2.autofit2d.fitLyricsTarget(lyrTarget, inner, availW, availH, {
+            lineCount, scaleRatio: isSplit ? Math.min(1, rootW / 960) : scaleRatio, zoom,
+            isSplit, isTelugu: /[\u0C00-\u0C7F]/.test(lyrTarget.textContent || '')
+          });
         }
-        // If a line is too long for single-line nowrap at comfortable TV size, allow balanced auto-wrap & maximize height
-        if (lo < 46 * scaleRatio) {
-          lineDivs.forEach(d => { d.style.whiteSpace = ''; });
-          lo = Math.max(12, 24 * scaleRatio);
-          hi = Math.max(lo + 4, ceilPx);
-          for (let i = 0; i < 8; i++) {
-            const mid = (lo + hi) * 0.5;
-            lyrTarget.style.fontSize = mid.toFixed(1) + 'px';
-            if (inner.scrollHeight <= availH) lo = mid; else hi = mid;
-          }
-        }
-        lyrTarget.style.fontSize = Math.max(12, lo).toFixed(1) + 'px';
       }
 
       // C. Full-Screen Bible Two-Way Auto-Fit (grows short verses boldly, shrinks long multi-verse ranges cleanly!)
@@ -8623,14 +10688,19 @@
           existingFs.className = nextFs.className;
           existingFs.style.cssText = nextFs.style.cssText;
 
-          // Sync Sanctuary Backdrop Layer (WebGL Shader / Video / Image / Texture) ONLY when bg-key changes (zero blink on verse step!)
+          // Sync Sanctuary Backdrop Layer (A/B Video Crossfade + explicit decoder teardown + zero reload on slider drag!)
           const existingBg = existingFs.querySelector('.fs-backdrop-layer');
           const nextBg = nextFs.querySelector('.fs-backdrop-layer');
           if (existingBg && nextBg) {
             if (existingBg.getAttribute('data-bg-key') !== nextBg.getAttribute('data-bg-key')) {
-              existingBg.replaceWith(nextBg);
+              if (window.VakyaCastV2?.videoDeck) {
+                window.VakyaCastV2.videoDeck.swapBackdropLayer(existingFs, existingBg, nextBg, existingFs.firstChild);
+              } else {
+                existingBg.replaceWith(nextBg);
+              }
             }
           } else if (existingBg && !nextBg) {
+            if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(existingBg);
             existingBg.remove();
           } else if (!existingBg && nextBg) {
             existingFs.insertBefore(nextBg, existingFs.firstChild);
@@ -8653,8 +10723,11 @@
           }
 
           autoFitFullScreenStage(container);
-          syncSanctuaryShaderCanvas(container, renderSrc);
-          syncSanctuaryVideoPlayback(container);
+          syncAllBackdropLayers(container, renderSrc);
+          if (window.VakyaCastV2?.compositor) {
+            window.VakyaCastV2.compositor.applyPlane3SafeRect(container, renderSrc);
+            window.VakyaCastV2.compositor.updatePlane4Hud(container, isFullOverlay, renderSrc);
+          }
           const nowVisible = existingFs.classList.contains('fs-visible');
           if (nowVisible && (!wasVisible || contentChanged)) {
             playFullScreenGsapMotion(existingFs, state.animStyle);
@@ -8767,28 +10840,49 @@
       }
       // UNIVERSAL BACKDROP SYNC: Activates WebGL Shaders & Loop Videos in EVERY mode (Full-Screen, Scene Overlay, Lower-Third, Quote/Point, Lyrics & Message Title!)
       syncAllBackdropLayers(container, renderSrc);
+      if (window.VakyaCastV2?.compositor) {
+        window.VakyaCastV2.compositor.applyPlane3SafeRect(container, renderSrc);
+        window.VakyaCastV2.compositor.updatePlane4Hud(container, isFullOverlay, renderSrc);
+      }
     }
 
     function syncPreviewVirtualStageScale() {
       const vp = document.getElementById('stagePreviewViewport');
       const vStage = document.getElementById('previewVirtual1080Stage');
-      if (!vp || !vStage) return;
-      const w = vp.clientWidth;
-      if (w > 60) {
-        const s = w / 1920;
-        vStage.style.transform = `scale(${s.toFixed(5)})`;
+      if (vp && vStage) {
+        if (window.VakyaCastV2?.virtualStage) {
+          window.VakyaCastV2.virtualStage.applyScale(vp, vStage, 'contain');
+        } else {
+          const w = vp.clientWidth;
+          if (w > 60) vStage.style.transform = `scale(${(w / 1920).toFixed(5)})`;
+        }
       }
+      if (window.VakyaCastV2?.virtualStage) window.VakyaCastV2.virtualStage.syncAll();
     }
 
     function renderStagePreview() {
       syncPreviewVirtualStageScale();
       const vStage = document.getElementById('previewVirtual1080Stage') || document.getElementById('previewLowerThirdMount');
-      if (vStage) {
+      if (vStage && !document.body.classList.contains('vc-stage-confidence-mode')) {
         updateStageContainer(vStage, false);
       }
+      // DUAL MONITOR PROGRAM PREVIEW (only renders when user toggles Dual mode ON!)
+      if (window.VakyaCastV2?.dualMonitor) {
+        window.VakyaCastV2.dualMonitor.renderProgramMonitor(updateStageContainer);
+      }
+      // FIX HIDDEN DOUBLE-RENDER GPU/VIDEO LEAK:
+      // Mount #pureOverlayAnchor ONLY when ?mode=overlay (or Fullscreen Overlay Test) is actually visible!
+      const pureOverlayRoot = document.getElementById('pureOverlayRoot');
       const pureOverlayAnchor = document.getElementById('pureOverlayAnchor');
-      if (pureOverlayAnchor) {
+      if (pureOverlayAnchor && pureOverlayRoot && !pureOverlayRoot.classList.contains('hidden')) {
         updateStageContainer(pureOverlayAnchor, true);
+      }
+      // Rear Stage Confidence Display (?mode=stage)
+      if (document.body.classList.contains('vc-stage-confidence-mode') && window.VakyaCastV2?.stageConfidence) {
+        window.VakyaCastV2.stageConfidence.renderStageConfidence(getLiveRenderState());
+      }
+      if (window.VakyaCastV2?.obsTally) {
+        window.VakyaCastV2.obsTally.renderTallyIndicator(state);
       }
     }
 
@@ -9405,9 +11499,28 @@
       if (savedPrefsSync) {
         applyPrefsObjectToState(savedPrefsSync);
       }
+      // Run v1 -> v2 schema migration guard unconditionally so all new fields have deterministic defaults
+      if (window.VakyaCastV2?.schema) {
+        window.VakyaCastV2.schema.migrateState(state);
+      }
+      // Register live runtime accessors so decoupled v2 modules never depend on global.state lexical scoping
+      if (window.VakyaCastV2) {
+        window.VakyaCastV2.getState = () => state;
+        window.VakyaCastV2.getObsProgramScene = () => obsCurrentProgramScene;
+        window.VakyaCastV2.getVerseText = (bookId, ch, vs, ve, wc, langKey) => (typeof getCombinedVerseText === 'function' ? getCombinedVerseText(bookId, ch, vs, ve, wc, langKey) : '');
+        window.VakyaCastV2.sendObsRequest = (type, data) => (typeof sendObsWsRequest === 'function' ? sendObsWsRequest(type, data) : undefined);
+      }
 
+      // Dedicated Rear Stage Confidence Display (?mode=stage) for worship leaders & band
+      if (mode === 'stage') {
+        const savedStageState = safeGetStorage(STORAGE_KEY_STATE);
+        if (savedStageState) applySyncedPayload(savedStageState);
+        if (window.VakyaCastV2?.stageConfidence) {
+          window.VakyaCastV2.stageConfidence.startStageConfidenceMode(() => getLiveRenderState());
+        }
+      }
       // Safe Cold-Boot Policy: Never accidentally flash live on fresh OBS launch
-      if (mode === 'overlay') {
+      else if (mode === 'overlay') {
         const savedOverlayState = safeGetStorage(STORAGE_KEY_STATE);
         if (savedOverlayState) {
           applySyncedPayload(savedOverlayState);
@@ -9417,6 +11530,12 @@
         state.lyricsIsLive = savedOverlayState ? Boolean(savedOverlayState.lyricsIsLive) : false;
         if (!state.mediaIsLive) state.titlePhase = 'idle';
         enableFullscreenOverlayMode(false);
+        // Lock live overlay output to the IDENTICAL 1920x1080 virtual coordinate frame as Studio Monitor!
+        const ovRoot = document.getElementById('pureOverlayRoot');
+        const ovAnchor = document.getElementById('pureOverlayAnchor');
+        if (ovRoot && ovAnchor && window.VakyaCastV2?.virtualStage) {
+          window.VakyaCastV2.virtualStage.registerVirtualStage(ovRoot, ovAnchor, 'contain');
+        }
       } else {
         state.isLive = false;
         state.mediaIsLive = false;
@@ -9427,6 +11546,9 @@
           document.body.classList.add('dock-compact-mode');
         }
         syncUiControlsFromState();
+        if (window.VakyaCastV2?.dualMonitor) {
+          window.VakyaCastV2.dualMonitor.syncDualMonitorLayout(state);
+        }
         // Lock preference writes until both IndexedDB & local HTTP Bridge (/prefs) finish hydrating so cold boot NEVER clobbers saved prefs!
         bootPrefsHydrationLocked = true;
         Promise.allSettled([
@@ -10685,13 +12807,27 @@
         if (!file) return;
         const isVid = file.type.startsWith('video/') || /\.(mp4|webm)$/i.test(file.name);
         if (isVid) {
-          state.fsCustomBgUrl = URL.createObjectURL(file);
+          // Upload straight to Async Bridge ./backgrounds/ so OBS ?mode=overlay receives the REAL file (zero dead blob: URLs!)
+          let uploadedUrl = '';
+          if (window.VakyaCastV2?.videoDeck) {
+            const up = await window.VakyaCastV2.videoDeck.uploadBackgroundFile(file);
+            if (up && up.ok && up.url) {
+              uploadedUrl = up.url;
+            }
+          }
+          if (uploadedUrl) {
+            state.fsCustomBgUrl = uploadedUrl;
+            if (window.VakyaCastV2?.rules) window.VakyaCastV2.rules.clearMediaBroken(uploadedUrl);
+            showToast(`Saved Video to ./backgrounds/ (Shared with OBS): ${file.name}`);
+          } else {
+            state.fsCustomBgUrl = URL.createObjectURL(file);
+            showToast(`Loaded Local Video (Start Port 8765 Bridge to share with OBS): ${file.name}`);
+          }
           state.fsCustomBgKind = 'video';
           state.fsCustomBgLum = 0.25;
           if (state.fsDimmer < 42) state.fsDimmer = 45;
           state.fsBackdropSource = 'media';
-          try { await idbPutSetting('fs_custom_bg_blob_v1', { blob: file, kind: 'video', name: file.name }); } catch (_) {}
-          showToast(`Loaded Loop Video: ${file.name}`);
+          try { await idbPutSetting('fs_custom_bg_blob_v1', { blob: file, kind: 'video', name: file.name, bridgeUrl: uploadedUrl }); } catch (_) {}
         } else {
           const optimized = await compressAndNormalizeImage(file, 1920, 0.86);
           if (!optimized) return;
@@ -12149,6 +14285,13 @@
             ? 'lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition'
             : 'lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition';
         });
+        const dm = state.lyricsDensityMode || 'auto';
+        document.querySelectorAll('.lyrics-density-btn').forEach(btn => {
+          const active = btn.getAttribute('data-lyrics-density') === dm;
+          btn.className = active
+            ? 'lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition'
+            : 'lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition';
+        });
         const bf = state.lyricsBookFilter || 'all';
         document.querySelectorAll('.lyrics-book-btn').forEach(btn => {
           const active = btn.getAttribute('data-book-filter') === bf;
@@ -12738,6 +14881,29 @@
       document.getElementById('btnLyricsScanBgFolder')?.addEventListener('click', () => {
         refreshBridgeBackgroundsList();
         showToast('Scanned ./backgrounds/ — pick image/video or Upload above');
+      });
+      // v2 Live Lyrics Density Switcher (Auto | 2L | 4L) & Rear Stage Confidence Monitor
+      document.querySelectorAll('.lyrics-density-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.getAttribute('data-lyrics-density') || 'auto';
+          state.lyricsDensityMode = d;
+          state.lyricsSubStepIdx = 0;
+          document.querySelectorAll('.lyrics-density-btn').forEach(b => {
+            const act = b.getAttribute('data-lyrics-density') === d;
+            b.className = act
+              ? 'lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition'
+              : 'lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition';
+          });
+          syncLyricsUiPills();
+          renderStagePreview();
+          if (state.lyricsIsLive) broadcastStateToOverlays();
+          scheduleSavePreferences();
+        });
+      });
+      document.getElementById('btnOpenStageConfidence')?.addEventListener('click', () => {
+        const u = new URL(window.location.href);
+        u.searchParams.set('mode', 'stage');
+        window.open(u.toString(), 'VakyaCastStageMonitor', 'width=1280,height=720');
       });
 
       // 2-Pane Song & Custom SongBook Studio Modal
@@ -13403,6 +15569,15 @@
       if (payload.lyricsLtStyle) state.lyricsLtStyle = payload.lyricsLtStyle;
       if (payload.lyricsLtMaxLines) state.lyricsLtMaxLines = payload.lyricsLtMaxLines;
       if (typeof payload.lyricsSubStepIdx === 'number') state.lyricsSubStepIdx = payload.lyricsSubStepIdx;
+      if (payload.lyricsDensityMode) state.lyricsDensityMode = payload.lyricsDensityMode;
+      if (payload.lyricsSectionBadgeMode) state.lyricsSectionBadgeMode = payload.lyricsSectionBadgeMode;
+      if (payload.lyricsShowRepeatBadges !== undefined) state.lyricsShowRepeatBadges = Boolean(payload.lyricsShowRepeatBadges);
+      if (payload.lyricsShowProgressStrip !== undefined) state.lyricsShowProgressStrip = Boolean(payload.lyricsShowProgressStrip);
+      if (payload.lyricsShowBilingual !== undefined) state.lyricsShowBilingual = Boolean(payload.lyricsShowBilingual);
+      if (payload.lyricsStageShowChords !== undefined) state.lyricsStageShowChords = Boolean(payload.lyricsStageShowChords);
+      if (payload.bibleAutoPaginate !== undefined) state.bibleAutoPaginate = Boolean(payload.bibleAutoPaginate);
+      if (typeof payload.biblePageIndex === 'number') state.biblePageIndex = payload.biblePageIndex;
+      if (typeof payload.bibleVersesPerPage === 'number') state.bibleVersesPerPage = payload.bibleVersesPerPage;
       if (!memoryBibleBooksCache.te[state.bookId] || !memoryBibleBooksCache.en[state.bookId]) {
         ensureBookLoaded(state.bookId).then(() => {
           renderStagePreview();

@@ -1,0 +1,2145 @@
+<body class="min-h-screen flex flex-col">
+  <!-- Subtle SVG Liquid Glass Specular Filter (Scoped to compact pills/cards only — zero full-screen GPU cost) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="vakyacast-liquid-edge" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.04" numOctaves="2" seed="7" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="1.5" result="softNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- ==================== PURE OVERLAY CONTAINER (Used when ?mode=overlay) ==================== -->
+  <div id="pureOverlayRoot" class="hidden fixed inset-0 pointer-events-none z-50 flex">
+    <div id="pureOverlayAnchor" class="w-full h-full relative">
+      <!-- Dynamic Lower Third injected/synced here -->
+    </div>
+  </div>
+
+  <!-- ==================== STUDIO & DOCK ROOT ==================== -->
+  <div id="appRoot" class="flex-1 flex flex-col min-h-screen">
+
+    <!-- TOP HEADER / CALM BROADCAST TALLY BAR -->
+    <header class="bg-[#0b0b0e]/95 border-b border-white/[0.08] px-3 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-50 backdrop-blur-md">
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-md bg-white/[0.06] border border-white/10 flex items-center justify-center text-zinc-100 shrink-0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          </div>
+          <h1 class="text-sm font-semibold tracking-tight text-zinc-100">VakyaCast</h1>
+        </div>
+        <!-- TOP-LEVEL WORKSPACE SWITCHER: BIBLE | MEDIA | LYRICS (COMPLETELY SEPARATED) -->
+        <div class="flex items-center bg-[#111114] border border-white/[0.09] rounded-lg p-0.5">
+          <button id="btnWorkspaceBible" type="button" data-ws-target="bible" class="ws-switch-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-zinc-950 transition">
+            Bible
+          </button>
+          <button id="btnWorkspaceMedia" type="button" data-ws-target="media" class="ws-switch-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">
+            Media
+          </button>
+          <button id="btnWorkspaceLyrics" type="button" data-ws-target="lyrics" class="ws-switch-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">
+            Lyrics
+          </button>
+        </div>
+      </div>
+
+      <!-- DUAL SEARCH BARS: 1) QUICK REFERENCE (/)  2) FULL-BIBLE WORD CONCORDANCE (Ctrl+F) -->
+      <div id="headerSearchBars" class="order-3 sm:order-2 w-full sm:flex-1 sm:max-w-xl sm:mx-2 grid grid-cols-1 md:grid-cols-12 gap-1.5">
+        <div class="md:col-span-6 relative flex items-center">
+          <span class="absolute left-2.5 text-zinc-500 text-[11px] font-semibold pointer-events-none">/</span>
+          <span id="quickParsePreview" class="hidden"></span>
+          <input
+            id="quickCommandInput"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Go to ref (yoh 15:4, yoh 12)..."
+            class="w-full bg-[#111114] border border-white/[0.09] focus:border-white/30 rounded-lg pl-6 pr-2.5 py-1.5 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
+          />
+        </div>
+        <div class="md:col-span-6 relative flex items-center">
+          <span class="absolute left-2.5 text-zinc-500 text-[10px] font-semibold pointer-events-none">Ctrl+F</span>
+          <input
+            id="headerConcordanceTriggerInput"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search verse text..."
+            class="w-full bg-[#111114] border border-white/[0.09] focus:border-white/30 rounded-lg pl-12 pr-2.5 py-1.5 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
+          />
+        </div>
+      </div>
+
+      <!-- CALM ON-AIR CONTROLS + PROGRESSIVE TOOLS MENU -->
+      <div class="order-2 sm:order-3 flex items-center gap-1.5 relative">
+        <button
+          id="btnToggleLiveHeader"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide flex items-center gap-1.5 transition border border-white/15 bg-white hover:bg-zinc-200 text-zinc-950"
+          title="Shortcut: Spacebar or Enter"
+        >
+          <span id="headerLiveDot" class="w-2 h-2 rounded-full bg-zinc-950"></span>
+          <span id="headerLiveText">GO LIVE</span>
+        </button>
+
+        <button
+          id="btnPanicHide"
+          type="button"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 hover:text-white border border-white/[0.08] transition"
+          title="Instant Hide (Shortcut: Esc)"
+        >
+          Hide
+        </button>
+
+        <div class="relative">
+          <button
+            id="btnGlobalThemeToggle"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/[0.10] text-zinc-200 hover:text-white border border-white/[0.08] transition flex items-center gap-1.5"
+            title="Global Theme & Christmas Pack Switcher (Applies across Bible, Media, Lyrics & Message Title)"
+          >
+            <span id="globalThemeHeaderDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <span class="hidden sm:inline">Theme</span>
+          </button>
+          <div
+            id="globalThemePopoverMenu"
+            class="hidden fixed w-[296px] max-w-[calc(100vw-16px)] rounded-xl bg-[#121216] border border-white/10 p-2.5 z-[90] flex flex-col gap-2"
+            style="box-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.88);"
+          >
+            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.08]">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-300">Global Stage Look</span>
+              <label class="inline-flex items-center gap-1 text-[10px] text-zinc-300 cursor-pointer select-none" title="ON = Palette harmonizes Lower-Thirds, Cards, Split Panels & Full-Screen together">
+                <input id="chkThemeLinkShaderGlobal" type="checkbox" checked class="accent-amber-400 rounded" />
+                <span>Link All</span>
+              </label>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="text-[9.5px] font-medium uppercase tracking-wider text-zinc-500">Visual Engine</span>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-shader-engine="fluted_glass" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-semibold bg-white text-zinc-950 truncate transition">Fluted Glass</button>
+                <button type="button" data-shader-engine="eclipse_aura" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Eclipse Aura</button>
+                <button type="button" data-shader-engine="folded_silk" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">3D Silk</button>
+                <button type="button" data-shader-engine="gilded_beams" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Gilded Beams</button>
+                <button type="button" data-shader-engine="starlight_cathedral" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Starlight</button>
+                <button type="button" data-shader-engine="sanctuary_arch" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Stage Arch</button>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1 pt-1 border-t border-white/[0.06]">
+              <span class="text-[9.5px] font-medium uppercase tracking-wider text-zinc-500">Global Palette</span>
+              <div class="grid grid-cols-5 gap-1">
+                <button type="button" data-shader="holy_cobalt" class="global-shader-btn px-0.5 py-1 rounded border border-white bg-[#051233] text-[8.5px] font-medium text-sky-100 whitespace-nowrap transition text-center">Cobalt</button>
+                <button type="button" data-shader="gilded_sanctuary" class="global-shader-btn px-0.5 py-1 rounded border border-white/10 bg-[#1a0f04] text-[8.5px] font-medium text-amber-100 whitespace-nowrap transition text-center">Gilded</button>
+                <button type="button" data-shader="bethlehem_midnight" class="global-shader-btn px-0.5 py-1 rounded border border-white/10 bg-[#08122b] text-[8.5px] font-medium text-amber-100 whitespace-nowrap transition text-center">Bethlehem</button>
+                <button type="button" data-shader="violet_glass" class="global-shader-btn px-0.5 py-1 rounded border border-white/10 bg-[#1c0729] text-[8.5px] font-medium text-pink-100 whitespace-nowrap transition text-center">Violet</button>
+                <button type="button" data-shader="crimson_candlelight" class="global-shader-btn px-0.5 py-1 rounded border border-white/10 bg-[#24060b] text-[8.5px] font-medium text-amber-100 whitespace-nowrap transition text-center">Candle</button>
+                <button type="button" data-shader="emerald_covenant" class="global-shader-btn px-0.5 py-1 rounded border border-white/10 bg-[#051c14] text-[8.5px] font-medium text-emerald-100 whitespace-nowrap transition text-center">Emerald</button>
+                <button type="button" data-shader="arctic_cyan" class="global-shader-btn px-0.5 py-1 rounded border border-white/10 bg-[#041a26] text-[8.5px] font-medium text-cyan-100 whitespace-nowrap transition text-center">Cyan</button>
+                <button type="button" data-shader="rose_horizon" class="global-shader-btn px-0.5 py-1 rounded border border-white/10 bg-[#260714] text-[8.5px] font-medium text-rose-100 whitespace-nowrap transition text-center">Rose</button>
+                <button type="button" data-shader="nocturne_mono" class="global-shader-btn px-0.5 py-1 rounded border border-white/10 bg-[#121216] text-[8.5px] font-medium text-zinc-200 whitespace-nowrap transition text-center">Mono</button>
+                <button type="button" data-shader="soft_linen_light" class="global-shader-btn px-0.5 py-1 rounded border border-white/10 bg-[#ede6d6] text-[8.5px] font-semibold text-zinc-900 whitespace-nowrap transition text-center">Ivory</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1 border-t border-white/[0.06]">
+              <span class="text-[9.5px] font-medium uppercase tracking-wider text-zinc-500 shrink-0">Energy</span>
+              <div class="grid grid-cols-3 gap-1 flex-1 bg-[#09090b] p-0.5 rounded-lg border border-white/[0.08]">
+                <button type="button" data-fs-energy="calm" class="global-energy-btn py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Calm</button>
+                <button type="button" data-fs-energy="lift" class="global-energy-btn py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Lift</button>
+                <button type="button" data-fs-energy="peak" class="global-energy-btn py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Peak</button>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1 pt-1 border-t border-white/[0.06]">
+              <span class="text-[9.5px] font-medium uppercase tracking-wider text-zinc-500">Seasonal Packs</span>
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" data-seasonal-pack="xmas_eve" class="seasonal-pack-btn px-2 py-1 rounded-md border border-white/10 bg-[#0b1530] text-[10px] font-medium text-amber-100 hover:border-amber-400/70 truncate transition">Christmas Eve</button>
+                <button type="button" data-seasonal-pack="xmas_morning" class="seasonal-pack-btn px-2 py-1 rounded-md border border-white/10 bg-[#08241b] text-[10px] font-medium text-emerald-100 hover:border-amber-400/70 truncate transition">Sacred Evergreen</button>
+                <button type="button" data-seasonal-pack="xmas_candle" class="seasonal-pack-btn px-2 py-1 rounded-md border border-white/10 bg-[#2d0b11] text-[10px] font-medium text-rose-100 hover:border-amber-400/70 truncate transition">Candlelight</button>
+                <button type="button" data-seasonal-pack="xmas_ivory" class="seasonal-pack-btn px-2 py-1 rounded-md border border-white/10 bg-[#efe9dd] text-[10px] font-semibold text-[#143026] hover:border-amber-500/80 truncate transition">Snow Ivory</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-seasonal-pack="xmas_manger" class="seasonal-pack-btn px-1.5 py-1 rounded-md border border-amber-400/25 bg-[#091229] text-[10px] font-medium text-amber-200 hover:border-amber-400/70 truncate transition" title="Bethlehem Star + Empty Manger Night Sky video blended + Gold Star icon">Manger</button>
+                <button type="button" data-seasonal-pack="xmas_nativity" class="seasonal-pack-btn px-1.5 py-1 rounded-md border border-rose-400/25 bg-[#2a0c12] text-[10px] font-medium text-rose-200 hover:border-amber-400/70 truncate transition" title="Candlelight Crimson + Nativity Loop video blended + Candle icon">Nativity</button>
+                <button type="button" data-seasonal-pack="xmas_wisemen" class="seasonal-pack-btn px-1.5 py-1 rounded-md border border-emerald-400/25 bg-[#092119] text-[10px] font-medium text-emerald-200 hover:border-amber-400/70 truncate transition" title="Sacred Evergreen + Magi Camels video blended + Tree icon">Wise Men</button>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5 pt-1 border-t border-white/[0.06]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[9.5px] font-medium uppercase tracking-wider text-zinc-500">Emblem Icon</span>
+                <button type="button" data-seasonal-pack="classic_sunday" class="seasonal-pack-btn px-2 py-0.5 rounded border border-white/10 bg-white/[0.06] text-[10px] text-zinc-200 hover:bg-white/15 transition">Classic Sunday</button>
+              </div>
+              <div class="seasonal-motif-strip grid grid-cols-6 gap-1">
+                <button type="button" data-motif="none" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center text-[10px] text-zinc-400 transition" title="No Emblem (Off)"></button>
+                <button type="button" data-motif="bethlehem_star" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition" title="Bethlehem Star (Minimal)"></button>
+                <button type="button" data-motif="xmas_gold_star" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center transition" title="Gold Star"></button>
+                <button type="button" data-motif="xmas_candle" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center transition" title="Candle"></button>
+                <button type="button" data-motif="xmas_gift" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center transition" title="Gift"></button>
+                <button type="button" data-motif="xmas_tree" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center transition" title="Christmas Tree"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative">
+          <button
+            id="btnToolsMenuToggle"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 hover:text-white border border-white/[0.08] transition flex items-center gap-1"
+            title="Dock view, Word Search, Bible DB, OBS Setup & Shortcuts"
+          >
+            <span>Tools</span>
+            <span class="text-[10px] text-zinc-500">▾</span>
+          </button>
+
+          <div
+            id="toolsPopoverMenu"
+            class="hidden absolute right-0 mt-1.5 w-52 rounded-xl bg-[#121216] border border-white/10 p-1.5 z-50 flex flex-col gap-0.5"
+            style="box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.85);"
+          >
+            <button id="btnToggleDockCompact" type="button" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-200 hover:bg-white/[0.07] transition flex items-center justify-between">
+              <span>Dock Compact View</span>
+              <span class="text-[10px] text-zinc-500">OBS</span>
+            </button>
+            <button id="btnPopoutOverlay" type="button" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-200 hover:bg-white/[0.07] transition flex items-center justify-between">
+              <span>Pop-out Overlay</span>
+              <span class="text-[10px] text-zinc-500">↗</span>
+            </button>
+            <button id="btnToggleConcordanceDrawer" type="button" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-200 hover:bg-white/[0.07] transition flex items-center justify-between">
+              <span>Concordance Search</span>
+              <span class="text-[10px] text-zinc-500">Ctrl+F</span>
+            </button>
+            <div class="my-1 border-t border-white/[0.07]"></div>
+            <button id="btnOpenBibleSyncModal" type="button" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-200 hover:bg-white/[0.07] transition flex items-center justify-between">
+              <span>Offline Bible DB</span>
+              <span id="headerBibleDbStatus" class="text-[10px] text-emerald-400">OV+KJV</span>
+            </button>
+            <button id="btnOpenObsModal" type="button" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-200 hover:bg-white/[0.07] transition">
+              OBS Studio Setup
+            </button>
+            <button id="btnOpenHotkeysModal" type="button" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-200 hover:bg-white/[0.07] transition flex items-center justify-between">
+              <span>Keyboard Shortcuts</span>
+              <span class="text-[10px] text-zinc-500">?</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- OBS DOCK MODE: FOCUSED 1-AT-A-TIME VIEW SWITCHER (BIBLE WORKSPACE) -->
+    <nav id="dockViewNavBar" class="px-2.5 py-1.5 bg-[#0b0b0e] border-b border-white/[0.07] items-center gap-1">
+      <button type="button" data-dock-target="live" class="dock-nav-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-zinc-950 transition">Live</button>
+      <button type="button" data-dock-target="history" class="dock-nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition">History</button>
+      <button type="button" data-dock-target="queue" class="dock-nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition">Queue</button>
+      <button type="button" data-dock-target="style" class="dock-nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition">Look</button>
+    </nav>
+
+    <!-- MAIN WORKSPACE GRID -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 max-w-[1800px] w-full mx-auto">
+
+      <!-- ==================== LEFT / CENTER: FAST BIBLE PICKER DECK (7 COLS) ==================== -->
+      <section id="pickerColumnSection" class="lg:col-span-7 flex flex-col gap-2.5 min-w-0">
+
+        <!-- ACTIVE CITATION COMPOSER & INSTANT ACTION BAR -->
+        <div id="composerCard" class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 sm:p-3 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Selected Reference Preview</span>
+              <span id="liveStatusPill" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                STANDBY
+              </span>
+              <span id="autoHideCountdownBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                Auto-hide: 10s
+              </span>
+            </div>
+
+            <!-- Language & Naming Style Switcher -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <label for="selectPrimaryLang" class="text-[11px] text-slate-400">Language:</label>
+              <select
+                id="selectPrimaryLang"
+                class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-medium text-amber-300 focus:border-amber-500 outline-none"
+                title="Shortcut: Press L to cycle languages"
+              >
+                <option value="te">తెలుగు (Telugu - Concise: యోహాను)</option>
+                <option value="te_full">తెలుగు పూర్తి పేరు (Telugu Full: యోహాను సువార్త)</option>
+                <option value="en">English (John)</option>
+                <option value="hi">हिन्दी (Hindi: यूहन्ना)</option>
+                <option value="ta">தமிழ் (Tamil: யோவான்)</option>
+                <option value="custom">Custom Book Names</option>
+              </select>
+
+              <button
+                id="btnToggleBilingual"
+                type="button"
+                class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
+                title="Toggle English Sub-label under Telugu/Hindi/Tamil reference (Shortcut: B)"
+              >
+                Sub-label: OFF
+              </button>
+            </div>
+          </div>
+
+          <!-- Big Editable Reference Display + Step Controls -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center bg-slate-950/90 border border-slate-800/90 rounded-xl p-2.5">
+            <div class="md:col-span-6 flex flex-col gap-1">
+              <div class="flex items-center gap-1.5">
+                <input
+                  id="customCitationInput"
+                  type="text"
+                  value="యోహాను 15:4"
+                  class="w-full bg-transparent text-xl sm:text-2xl font-bold text-amber-400 focus:text-white border-b border-transparent focus:border-amber-500 outline-none py-0.5 telugu-font-sans"
+                  title="Click to manually edit or override the exact lower-third text"
+                />
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span id="englishParallelLabel">English: John 15:4</span>
+                <button id="btnCopyReference" type="button" class="text-slate-400 hover:text-amber-300 transition">📋 Copy</button>
+              </div>
+            </div>
+
+            <!-- Range & Verse Stepper Controls -->
+            <div class="md:col-span-6 flex flex-wrap items-center justify-end gap-1.5">
+              <!-- Step Verse Back/Forward -->
+              <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5" title="Step Single Verse (Arrow Left / Right)">
+                <button id="btnPrevVerse" type="button" class="px-2 py-1 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded transition">
+                  ◀ V-1
+                </button>
+                <span class="text-[10px] font-mono px-1.5 text-slate-400">Verse</span>
+                <button id="btnNextVerse" type="button" class="px-2 py-1 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded transition">
+                  V+1 ▶
+                </button>
+              </div>
+
+              <!-- Whole Chapter Mode Toggle Button (No Verse Picking Needed) -->
+              <button
+                id="btnSelectWholeChapter"
+                type="button"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 transition"
+                title="Present Whole Chapter without verse (e.g. యోహాను సువార్త 12వ అధ్యాయము) — Shortcut: C"
+              >
+                📖 Whole Ch (C)
+              </button>
+
+              <!-- Expand / Shrink Range (e.g. 15:4 -> 15:4-15) -->
+              <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5" title="Adjust Verse Range End (Shift + Left / Right)">
+                <button id="btnRangeShrink" type="button" class="px-2 py-1 text-xs font-medium text-amber-300 hover:bg-slate-800 rounded transition">
+                  −End
+                </button>
+                <button id="btnClearRange" type="button" class="px-1.5 py-1 text-[10px] font-mono text-slate-400 hover:text-white transition" title="Reset range to single verse">
+                  Single
+                </button>
+                <button id="btnRangeExpand" type="button" class="px-2 py-1 text-xs font-medium text-amber-300 hover:bg-slate-800 rounded transition">
+                  +End
+                </button>
+              </div>
+
+              <!-- Queue & Present Buttons -->
+              <button
+                id="btnAddToQueue"
+                type="button"
+                class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+                title="Add to Service Queue (Shift+Enter)"
+              >
+                + Queue
+              </button>
+              <button
+                id="btnPresentNow"
+                type="button"
+                class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-md shadow-amber-500/20 transition"
+                title="Present on Lower-Third Now (Enter)"
+              >
+                ▶ Present (Enter)
+              </button>
+            </div>
+          </div>
+
+          <!-- HIDDEN LEGACY SPINNERS (Kept in DOM for backwards JS compatibility; Fast 3-Box Tab-Jump Bar handles numeric jumps cleanly) -->
+          <div class="hidden" aria-hidden="true">
+            <input id="numChapterInput" type="number" min="1" max="150" value="15" />
+            <input id="numVerseStartInput" type="number" min="1" max="176" value="4" />
+            <input id="numVerseEndInput" type="number" min="1" max="176" value="" />
+            <button id="btnQuickRangePlus5" type="button">+5v</button>
+            <button id="btnQuickRangePlus10" type="button">+10v</button>
+          </div>
+
+          <!-- PRESENTATION MODE BAR (LOWER-THIRD | SCENE OVERLAY | FULL SCREEN + CONTENT MODE) -->
+          <div class="mt-2 pt-2 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-1.5 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <!-- 3-Mode Output Switcher: Lower-Third | Scene Overlay | Full Screen -->
+              <div class="inline-flex items-center rounded-lg bg-[#0b0b0e] p-0.5 border border-white/[0.09] mr-0.5">
+                <button id="btnPresModeLowerThird" type="button" data-pres-mode="lower_third" class="pres-mode-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-white text-zinc-950 transition" title="Compact Lower-Third Overlay over Camera">
+                  Lower-Third
+                </button>
+                <button id="btnPresModeSceneOverlay" type="button" data-pres-mode="scene_overlay" class="pres-mode-btn px-2 py-1 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white transition" title="Auto-Switch OBS to Book Overlay Scene + Verse Panel">
+                  Scene Overlay
+                </button>
+                <button id="btnPresModeFullScreen" type="button" data-pres-mode="full_screen" class="pres-mode-btn px-2 py-1 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white transition" title="Full-Screen Church TV Slide (Hotkey: Alt+F)">
+                  Full Screen
+                </button>
+              </div>
+              <button id="ltModeBtnRefOnly" type="button" data-lt-mode="ref_only" class="lt-mode-btn px-2 py-1 rounded-lg text-[11px] font-medium border border-white/[0.08] bg-white/[0.04] text-zinc-300 transition">
+                Ref Only
+              </button>
+              <button id="ltModeBtnRefTe" type="button" data-lt-mode="ref_te" class="lt-mode-btn px-2 py-1 rounded-lg text-[11px] font-semibold border border-white bg-white text-zinc-950 transition">
+                Telugu OV
+              </button>
+              <button id="ltModeBtnRefEn" type="button" data-lt-mode="ref_en" class="lt-mode-btn px-2 py-1 rounded-lg text-[11px] font-medium border border-white/[0.08] bg-white/[0.04] text-zinc-300 transition">
+                English KJV
+              </button>
+              <button id="ltModeBtnRefDual" type="button" data-lt-mode="ref_dual" class="lt-mode-btn px-2 py-1 rounded-lg text-[11px] font-medium border border-white/[0.08] bg-white/[0.04] text-zinc-300 transition">
+                Dual (TE+EN)
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <div id="composerClauseStepGroup" class="flex items-center gap-1">
+                <button id="btnPrevClause" type="button" class="px-1.5 py-0.5 rounded bg-white/[0.04] hover:bg-white/[0.09] text-[10px] text-zinc-300 border border-white/[0.08] transition" title="Previous Clause/Part (Alt + Left Arrow)">
+                  ◀ Part
+                </button>
+                <button id="btnNextClause" type="button" class="px-1.5 py-0.5 rounded bg-white/[0.04] hover:bg-white/[0.09] text-[10px] text-zinc-300 border border-white/[0.08] transition" title="Next Clause/Part (Alt + Right Arrow)">
+                  Part ▶
+                </button>
+              </div>
+              <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-zinc-400 hover:text-zinc-200">
+                <input id="chkInstantLiveOnPick" type="checkbox" class="rounded bg-zinc-900 border-zinc-700 accent-white" />
+                <span>Auto-Live</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- REQUIREMENT 1: SEPARATED FULL-BIBLE CONCORDANCE SEARCH PANEL (Ctrl+F) -->
+        <div id="concordanceSearchCard" class="hidden bg-slate-900/95 border border-sky-500/40 rounded-xl p-3 shadow-xl flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Full-Bible Concordance Search (Telugu OV BSI + English KJV)</span>
+              <span id="concordanceResultCount" class="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Ready</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnCloseConcordancePanel" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Close</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+            <div class="md:col-span-6 relative flex items-center">
+              <input
+                id="concordanceQueryInput"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Type Telugu (ప్రేమించెను, కాపరి), English (shepherd, abide), or Tanglish (preminchenu, kaapari)..."
+                class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-1.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none"
+              />
+            </div>
+            <div class="md:col-span-6 flex flex-wrap items-center gap-1.5">
+              <select id="selectConcordanceScope" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 outline-none">
+                <option value="ALL">Scope: All 66 Books</option>
+                <option value="OT">Old Testament (39)</option>
+                <option value="NT">New Testament (27)</option>
+                <option value="BOOK">Current Book Only</option>
+              </select>
+              <select id="selectConcordanceVersion" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 outline-none">
+                <option value="BOTH">Both (Telugu OV + KJV)</option>
+                <option value="TE">Telugu OV (BSI) Only</option>
+                <option value="EN">English KJV Only</option>
+              </select>
+              <button id="btnRunConcordanceSearch" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+                Search
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Topic & Phonetic Chips -->
+          <div class="flex flex-wrap items-center gap-1 text-[11px]">
+            <span class="text-slate-400 mr-1">Quick Queries:</span>
+            <button type="button" data-conc-chip="ప్రేమించెను" class="conc-quick-chip px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">ప్రేమించెను</button>
+            <button type="button" data-conc-chip="ద్రాక్షావల్లి" class="conc-quick-chip px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">ద్రాక్షావల్లి (Vine)</button>
+            <button type="button" data-conc-chip="కాపరి" class="conc-quick-chip px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">కాపరి (Shepherd)</button>
+            <button type="button" data-conc-chip="సమాధానము" class="conc-quick-chip px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">సమాధానము (Peace)</button>
+            <button type="button" data-conc-chip="విశ్వాసము" class="conc-quick-chip px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">విశ్వాసము (Faith)</button>
+            <button type="button" data-conc-chip="యెహోవా ఉత్తముడు" class="conc-quick-chip px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">యెహోవా ఉత్తముడు</button>
+            <button type="button" data-conc-chip="everlasting life" class="conc-quick-chip px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">everlasting life</button>
+          </div>
+
+          <div id="concordanceResultsList" class="max-h-[240px] overflow-y-auto divide-y divide-slate-800/70 border border-slate-800 rounded-lg bg-slate-950/80">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- REQUIREMENTS 2 & 3: COLLAPSIBLE VERSE WORKBENCH (PROGRESSIVE DISCLOSURE — CLICK OR PRESS H) -->
+        <div id="verseWorkbenchCard" class="bg-[#0f0f12] border border-white/[0.08] rounded-xl overflow-hidden flex flex-col">
+          <button
+            id="btnToggleWorkbenchDrawer"
+            type="button"
+            class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/[0.03] transition"
+            title="Expand or collapse Word Highlight & Clause Slicer (Shortcut: H)"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="workbenchChevron" class="text-xs text-zinc-400 transition-transform">▸</span>
+              <span class="text-xs font-semibold text-zinc-200">Highlight &amp; Slice Words</span>
+              <span id="workbenchSourceBadge" class="text-[11px] text-zinc-500 hidden sm:inline">BSI Telugu O.V. + KJV</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="workbenchSummaryBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-white/[0.05] text-zinc-400 border border-white/[0.07]">Full Verse</span>
+              <span class="text-[10px] text-zinc-500 hidden sm:inline">H</span>
+            </div>
+          </button>
+
+          <div id="workbenchDrawerBody" class="hidden px-3 pb-3 pt-1 border-t border-white/[0.07] flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Workbench Action Mode: Highlight Words in Full Verse vs Present Selected Part Only -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                id="btnWorkbenchModeHighlight"
+                type="button"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-white/15 bg-white text-zinc-950 transition"
+                title="Show full verse on Lower-Third and highlight selected words/clauses"
+              >
+                Highlight Words
+              </button>
+              <button
+                id="btnWorkbenchModePartOnly"
+                type="button"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white transition"
+                title="Present ONLY the selected clause or selected words (hides the rest of the verse)"
+              >
+                Present Part Only
+              </button>
+
+              <select
+                id="selectHighlightColor"
+                class="bg-[#111114] border border-white/10 rounded-lg px-2 py-1 text-[11px] font-medium text-zinc-200 outline-none"
+                title="Highlight Marker Style on Broadcast Overlay"
+              >
+                <option value="gold">Gold Marker</option>
+                <option value="cyan">Cyan Glow</option>
+                <option value="emerald">Emerald Underline</option>
+                <option value="crimson">Crimson Accent</option>
+              </select>
+
+              <button
+                id="btnClearWordSelection"
+                type="button"
+                class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white/[0.04] hover:bg-white/[0.10] text-zinc-400 hover:text-white border border-white/[0.08] transition"
+                title="Clear selected words and reset to Full Verse"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Clause Quick-Slicer Chips (Full Verse, Part a, Part b, Part c, Part d) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0b0b0e] border border-white/[0.07] rounded-lg px-2.5 py-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-zinc-500">Clauses:</span>
+              <div id="clauseChipsContainer" class="flex flex-wrap items-center gap-1">
+                <!-- Populated dynamically with Full, Part a, Part b, Part c... -->
+              </div>
+            </div>
+            <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-zinc-400">
+              <input id="chkAppendClauseLetter" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700 accent-white" />
+              <span>Append clause suffix (<span class="text-zinc-200 font-medium">a/b/c</span>)</span>
+            </label>
+          </div>
+
+          <!-- Interactive Word Token Clickers: Telugu OV (BSI) & English KJV -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <!-- Telugu OV (BSI) Word Tokens -->
+            <div class="p-2 rounded-lg bg-[#0b0b0e] border border-white/[0.07] flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-medium text-zinc-300">Telugu O.V. (BSI)</span>
+                <span id="teSelectionCountBadge" class="text-[10px] text-zinc-500">Full Verse</span>
+              </div>
+              <div id="teluguWordTokensContainer" class="flex flex-wrap gap-1 max-h-[115px] overflow-y-auto py-0.5 leading-relaxed">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- English KJV Word Tokens -->
+            <div class="p-2 rounded-lg bg-[#0b0b0e] border border-white/[0.07] flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-medium text-zinc-300">English KJV</span>
+                <span id="enSelectionCountBadge" class="text-[10px] text-zinc-500">Full Verse</span>
+              </div>
+              <div id="englishWordTokensContainer" class="flex flex-wrap gap-1 max-h-[115px] overflow-y-auto py-0.5 leading-relaxed">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- 4-STEP FULL-WIDTH BIBLE NAVIGATOR (BOOKS GRID → CHAPTERS → VERSES → LIVE CHAPTER VERSE FEED) + FAST TAB-JUMP BAR -->
+        <div id="pickerCard" class="bg-[#0f0f12] border border-white/[0.08] rounded-xl p-2.5 flex-1 flex flex-col gap-2 min-h-0">
+
+          <!-- FAST 3-BOX TAB-JUMP BAR (Book → Tab → Ch → Tab → Verse → Enter = BOOM LIVE) -->
+          <div class="flex flex-wrap items-center gap-1.5 bg-[#0b0b0e] border border-white/[0.08] rounded-lg p-1.5">
+            <div class="flex-1 min-w-[115px] relative flex items-center">
+              <span class="absolute left-2 text-[10px] font-semibold text-zinc-500 pointer-events-none">B</span>
+              <input
+                id="jumpBookInput"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Book (yoh, mat)..."
+                title="Fast Jump: Type Book → Tab → Chapter → Tab → Verse → Enter (Shortcut: B)"
+                class="w-full bg-[#121216] border border-white/[0.09] focus:border-white/35 rounded-md pl-6 pr-2 py-1 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition"
+              />
+            </div>
+            <span class="text-zinc-600 text-xs select-none">›</span>
+            <div class="w-16 relative flex items-center">
+              <span class="absolute left-1.5 text-[10px] font-semibold text-zinc-500 pointer-events-none">Ch</span>
+              <input
+                id="jumpChInput"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="15"
+                title="Chapter Number → Tab/Space/: to Verse (Same-Book Shortcut: G)"
+                class="w-full bg-[#121216] border border-white/[0.09] focus:border-white/35 rounded-md pl-6 pr-1.5 py-1 text-xs text-zinc-100 text-center tabular-nums placeholder-zinc-600 outline-none transition"
+              />
+            </div>
+            <span class="text-zinc-600 text-xs select-none">:</span>
+            <div class="w-20 relative flex items-center">
+              <span class="absolute left-1.5 text-[10px] font-semibold text-zinc-500 pointer-events-none">V</span>
+              <input
+                id="jumpVerseInput"
+                type="text"
+                autocomplete="off"
+                placeholder="4 / 4-7"
+                title="Verse or Range (e.g. 4 or 4-7, leave blank for Whole Ch) → Enter = LIVE"
+                class="w-full bg-[#121216] border border-white/[0.09] focus:border-white/35 rounded-md pl-5 pr-1.5 py-1 text-xs text-zinc-100 text-center tabular-nums placeholder-zinc-600 outline-none transition"
+              />
+            </div>
+            <button
+              id="btnJumpBarGoLive"
+              type="button"
+              class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white hover:bg-zinc-200 text-zinc-950 transition shrink-0"
+              title="Present this Book : Chapter : Verse LIVE (Enter)"
+            >
+              Go ↵
+            </button>
+          </div>
+
+          <!-- 4-STEP BREADCRUMB NAVIGATION TABS -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-white/[0.07] pb-2">
+            <div class="flex items-center gap-1">
+              <button id="navTabBooks" type="button" data-nav-step="books" class="nav-step-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">
+                Books (66)
+              </button>
+              <button id="navTabChapters" type="button" data-nav-step="chapters" class="nav-step-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">
+                Ch <span id="chapterCountLabel" class="text-[10px] opacity-75 tabular-nums">15</span>
+              </button>
+              <button id="navTabVerses" type="button" data-nav-step="verses" class="nav-step-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">
+                Verses <span id="verseCountLabel" class="text-[10px] opacity-75 tabular-nums">(27)</span>
+              </button>
+              <button id="navTabRead" type="button" data-nav-step="read" class="nav-step-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-zinc-950 transition">
+                Read Chapter
+              </button>
+            </div>
+            <div class="flex items-center gap-1">
+              <button
+                id="btnToggleFeedEnglish"
+                type="button"
+                class="px-2 py-1 rounded-md text-[11px] font-medium bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 hover:text-white border border-white/[0.08] transition"
+                title="Show English KJV line underneath each Telugu verse in the Chapter Feed"
+              >
+                + EN
+              </button>
+              <button
+                id="btnToggleRangeClickMode"
+                type="button"
+                class="px-2 py-1 rounded-md text-[11px] font-medium border border-white/[0.08] bg-white/[0.04] text-zinc-400 hover:text-white transition"
+                title="Range Click Mode (or hold Shift + Click any second verse)"
+              >
+                Range: ON
+              </button>
+            </div>
+          </div>
+
+          <!-- PANE 1: ALL 66 BOOKS COLOR-GROUPED MATRIX (ZERO SCROLLING) -->
+          <div id="navPaneBooks" class="hidden flex-1 flex flex-col gap-2 min-h-0">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1">
+                <button id="tabFilterAll" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white text-zinc-950">All (66)</button>
+                <button id="tabFilterOT" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.04] text-zinc-400 hover:text-white">OT (39)</button>
+                <button id="tabFilterNT" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.04] text-zinc-400 hover:text-white">NT (27)</button>
+              </div>
+              <input
+                id="bookFilterInput"
+                type="text"
+                placeholder="Filter book (yoh, ఆది)..."
+                class="w-44 bg-[#111114] border border-white/[0.09] focus:border-white/30 rounded-md px-2 py-1 text-xs text-white placeholder-zinc-500 outline-none"
+              />
+            </div>
+            <div id="bookListContainer" class="flex-1 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-1 content-start pr-0.5 min-h-[260px]">
+              <!-- Populated dynamically with all 66 color-grouped book tiles -->
+            </div>
+          </div>
+
+          <!-- PANE 2: CHAPTERS NUMBER GRID -->
+          <div id="navPaneChapters" class="hidden flex-1 flex flex-col gap-2 min-h-0">
+            <div id="chapterGridContainer" class="adaptive-num-grid flex-1 overflow-y-auto pr-0.5 min-h-[260px]">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- PANE 3: VERSES NUMBER GRID + WHOLE CHAPTER -->
+          <div id="navPaneVerses" class="hidden flex-1 flex flex-col gap-2 min-h-0">
+            <div class="flex items-center gap-1.5">
+              <button
+                id="btnWholeChapterGridTop"
+                type="button"
+                class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 bg-white/[0.06] hover:bg-white/[0.11] text-zinc-100 border border-white/10 transition telugu-font-sans"
+                title="Present entire chapter without verse numbers"
+              >
+                <span>పూర్తి అధ్యాయము (Whole Chapter)</span>
+                <span id="wholeChBadgePreview" class="text-[11px] px-2 py-0.5 rounded bg-black/40 text-amber-300 shrink-0 tabular-nums">15వ అధ్యాయము</span>
+              </button>
+              <button
+                id="btnOpenChapterFeedFromVerses"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.10] text-zinc-300 border border-white/[0.08] transition shrink-0"
+              >
+                Read All →
+              </button>
+            </div>
+            <div id="verseGridContainer" class="adaptive-num-grid flex-1 overflow-y-auto pr-0.5 min-h-[240px]">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- PANE 4: LIVE FULL-TEXT CHAPTER VERSE FEED (DEFAULT — READ ABOVE & BELOW) -->
+          <div id="navPaneRead" class="flex-1 flex flex-col gap-1.5 min-h-0">
+            <div class="flex items-center justify-between gap-2">
+              <span id="chapterFeedTitleLabel" class="text-xs font-semibold text-zinc-200 telugu-font-sans">యోహాను 15</span>
+              <input
+                id="chapterFeedFilterInput"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Filter inside chapter..."
+                class="w-44 sm:w-52 bg-[#111114] border border-white/[0.08] focus:border-white/30 rounded-md px-2 py-1 text-[11px] text-zinc-100 placeholder-zinc-500 outline-none"
+              />
+            </div>
+            <div id="chapterVerseFeedContainer" class="flex-1 overflow-y-auto flex flex-col gap-1 pr-0.5 min-h-[260px] max-h-[430px]">
+              <!-- Populated dynamically with every verse in the chapter (auto-centered on active verse) -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== RIGHT: LIVE BROADCAST PREVIEW + QUEUE + STYLE ENGINE (5 COLS) ==================== -->
+      <section id="rightColumnSection" class="lg:col-span-5 flex flex-col gap-2.5 min-w-0">
+
+        <!-- 16:9 LIVE BROADCAST STAGE PREVIEW -->
+        <div id="stagePreviewCard" class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 sm:p-3 shadow-lg flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Live 16:9 Output Monitor</span>
+              <span id="syncChannelBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                OBS Sync Ready
+              </span>
+            </div>
+            <!-- Stage Background Switcher -->
+            <div class="flex items-center gap-1 text-[11px]">
+              <button id="bgBtnWorship" type="button" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium">Stream Sim</button>
+              <button id="bgBtnChecker" type="button" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-white">Alpha Grid</button>
+              <button id="bgBtnGreen" type="button" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 hover:text-white">Chroma Green</button>
+            </div>
+          </div>
+
+          <!-- 16:9 Aspect Ratio Stage -->
+          <div id="stagePreviewViewport" class="relative w-full aspect-video rounded-lg overflow-hidden border border-slate-700/80 stage-worship-sim shadow-inner">
+            <!-- Simulated Camera Guides -->
+            <div id="stageSimOverlayDecor" class="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 opacity-50">
+              <div class="flex justify-between items-center text-[10px] font-mono text-slate-300">
+                <span>CAM 1 • 1080p60</span>
+                <span>SAFE TITLE AREA</span>
+              </div>
+              <div class="border border-dashed border-white/10 inset-4 absolute rounded pointer-events-none"></div>
+            </div>
+
+            <!-- ACTUAL LOWER-THIRD RENDER CONTAINER IN PREVIEW (True 1:1 Virtual 1920x1080 Broadcast Viewport) -->
+            <div id="previewLowerThirdMount" class="absolute inset-0 pointer-events-none overflow-hidden">
+              <div id="previewVirtual1080Stage" class="pointer-events-none" style="position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: top left; transform: scale(0.31);">
+                <!-- Rendered dynamically at true 1920x1080 parity by updateStageContainer() -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABS FOR: 1) HISTORY (PRIORITY DEFAULT)  2) QUEUE (Alt+1..9)  3) LOOK & MOTION  4) MEDIA  5) BOOK NAMES -->
+        <div id="rightPanelsCard" class="bg-[#0f0f12] border border-white/[0.08] rounded-xl p-3 flex-1 flex flex-col">
+          <div id="rightTabsStrip" class="flex flex-wrap items-center gap-1 border-b border-white/[0.07] pb-2 mb-3">
+            <button id="rightTabHistory" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-zinc-950 transition">
+              History
+            </button>
+            <button id="rightTabQueue" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-zinc-400 hover:text-white transition">
+              Queue (Alt+1..9)
+            </button>
+            <button id="rightTabStyle" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-zinc-400 hover:text-white transition">
+              Look &amp; Motion
+            </button>
+            <button id="rightTabMedia" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-zinc-400 hover:text-white transition">
+              Media
+            </button>
+            <button id="rightTabCustomLang" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] text-zinc-400 hover:text-white transition">
+              Books
+            </button>
+          </div>
+
+          <!-- TAB PANEL 1A: DEDICATED SERMON HISTORY (CLICK = LOAD TO PREVIEW, ▶ / ENTER = GO LIVE) -->
+          <div id="panelHistory" class="flex-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-zinc-400">Click to preview • <span class="text-zinc-200 font-semibold">▶</span> or <span class="text-zinc-200 font-semibold">Enter</span> to air • <span class="text-zinc-200 font-semibold">Alt+Z</span> back</span>
+              <button id="btnClearHistory" type="button" class="text-[11px] text-zinc-500 hover:text-rose-400 transition shrink-0">Clear</button>
+            </div>
+            <div id="historyChipsContainer" class="flex-1 flex flex-col gap-1.5 max-h-[300px] overflow-y-auto pr-0.5">
+              <!-- Populated dynamically with up to 40 persistent History rows -->
+            </div>
+          </div>
+
+          <!-- TAB PANEL 1B: SERVICE QUEUE / PINNED PROGRAM LIST (Alt+1..9) -->
+          <div id="panelQueue" class="hidden flex-1 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-zinc-400">Click to preview • <span class="text-zinc-200 font-semibold">▶</span> or <span class="text-zinc-200 font-semibold">Alt+1..9</span> to air</span>
+              <button id="btnResetDefaultPresets" type="button" class="text-[11px] text-zinc-500 hover:text-zinc-200 transition">Reset Samples</button>
+            </div>
+
+            <div id="queueListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[300px] overflow-y-auto pr-0.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- TAB PANEL 2: THEME, FONT STUDIO, POSITION & TIMING -->
+          <div id="panelStyle" class="hidden flex-1 flex flex-col gap-3 text-xs max-h-[420px] overflow-y-auto pr-1">
+            <!-- 10 Architectural Broadcast Templates + Classic Presets -->
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Broadcast Architecture Template</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                <button type="button" data-theme="royal_gold" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-amber-500 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                  <span class="font-semibold text-white truncate">Royal Gold</span>
+                </button>
+                <button type="button" data-theme="sacred_crimson" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0"></span>
+                  <span class="font-semibold text-slate-200 truncate">Sacred Ruby</span>
+                </button>
+                <button type="button" data-theme="minimal_glass" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+                  <span class="font-semibold text-slate-200 truncate">Cyan Glass</span>
+                </button>
+                <button type="button" data-theme="clean_light" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white shrink-0"></span>
+                  <span class="font-semibold text-slate-200 truncate">Broadcast Ivory</span>
+                </button>
+                <button type="button" data-theme="emerald_sanctuary" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span class="font-semibold text-slate-200 truncate">Emerald Gold</span>
+                </button>
+                <button type="button" data-theme="pure_minimal" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span>
+                  <span class="font-semibold text-slate-200 truncate">Floating Pill</span>
+                </button>
+                <button type="button" data-theme="beam_21st" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-orange-400 shrink-0"></span>
+                  <span class="font-semibold text-slate-200 truncate">21st Beam</span>
+                </button>
+                <button type="button" data-theme="ae_ribbon" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 shrink-0"></span>
+                  <span class="font-semibold text-slate-200 truncate">AE Split Ribbon</span>
+                </button>
+                <button type="button" data-theme="obsidian_hud" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0"></span>
+                  <span class="font-semibold text-slate-200 truncate">Obsidian HUD</span>
+                </button>
+                <button type="button" data-theme="swiss_grid" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-zinc-200 shrink-0"></span>
+                  <span class="font-semibold text-slate-200 truncate">Swiss Grid</span>
+                </button>
+                <button type="button" data-theme="xmas_bethlehem" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: linear-gradient(135deg, #0f1b38 45%, #fcd34d 100%);"></span>
+                  <span class="font-semibold text-amber-100 truncate">Bethlehem Star</span>
+                </button>
+                <button type="button" data-theme="xmas_evergreen" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: linear-gradient(135deg, #0b2d22 45%, #e9c46a 100%);"></span>
+                  <span class="font-semibold text-emerald-100 truncate">Sacred Evergreen</span>
+                </button>
+                <button type="button" data-theme="xmas_burgundy" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: linear-gradient(135deg, #420e16 45%, #f4c96b 100%);"></span>
+                  <span class="font-semibold text-rose-100 truncate">Candlelight Crimson</span>
+                </button>
+                <button type="button" data-theme="xmas_snow_ivory" class="theme-preset-btn px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-left flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: linear-gradient(135deg, #faf7f2 50%, #143026 100%);"></span>
+                  <span class="font-semibold text-stone-100 truncate">Silent Night Ivory</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Seasonal Pack Global Switcher (1-Click Christmas Pack + Manger Videos + Restore Classic Sunday) -->
+            <div class="rounded-lg border border-white/[0.08] bg-[#0f0f12] p-2 flex flex-col gap-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Seasonal Broadcast Pack</span>
+                <div class="flex items-center gap-3">
+                  <label class="inline-flex items-center gap-1 text-[10px] text-zinc-300 cursor-pointer select-none" title="ON = Theme auto-pairs matching Shader & Texture • OFF = Mix any theme with any backdrop">
+                    <input id="chkThemeLinkShader" type="checkbox" checked class="accent-amber-400 rounded" />
+                    <span>Link Shader</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1 text-[10px] text-zinc-300 cursor-pointer select-none" title="Optional subtle right-side festive icon anchor inside Bible Lower-Third verse banner">
+                    <input id="chkSeasonalCornerAccent" type="checkbox" class="accent-amber-400 rounded" />
+                    <span>Corner Accent</span>
+                  </label>
+                </div>
+              </div>
+              <div class="grid grid-cols-5 gap-1">
+                <button type="button" data-seasonal-pack="xmas_eve" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-[#0b1530] text-[9.5px] font-medium text-amber-100 hover:border-amber-400/60 truncate transition" title="Bethlehem Star theme + Starlight shader + Stars texture + Star emblem">Xmas Eve</button>
+                <button type="button" data-seasonal-pack="xmas_morning" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-[#08241b] text-[9.5px] font-medium text-emerald-100 hover:border-amber-400/60 truncate transition" title="Sacred Evergreen theme + Gilded Beams shader + Fine Grain + Star emblem">Xmas Morn</button>
+                <button type="button" data-seasonal-pack="xmas_candle" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-[#2d0b11] text-[9.5px] font-medium text-rose-100 hover:border-amber-400/60 truncate transition" title="Candlelight Crimson theme + Fluted Glass shader + Quiet Snowfall + Star emblem">Candlelight</button>
+                <button type="button" data-seasonal-pack="xmas_ivory" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-[#efe9dd] text-[9.5px] font-semibold text-[#143026] hover:border-amber-500/80 truncate transition" title="Silent Night Ivory (Light) + Soft Linen shader + Woven Linen + Star emblem">Snow Ivory</button>
+                <button type="button" data-seasonal-pack="classic_sunday" class="seasonal-pack-btn px-1.5 py-1 rounded border border-white/10 bg-white/[0.06] text-[9.5px] font-medium text-zinc-200 hover:bg-white/15 truncate transition" title="Restore regular Sunday theme, shader & texture (clears seasonal emblem)">Classic</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-seasonal-pack="xmas_manger" class="seasonal-pack-btn px-1.5 py-1 rounded border border-amber-400/25 bg-[#091229] text-[9.5px] font-medium text-amber-200 hover:border-amber-400/70 truncate transition" title="Bethlehem Star + Empty Manger Night Sky video (screen blend) + Gold Star icon">Manger</button>
+                <button type="button" data-seasonal-pack="xmas_nativity" class="seasonal-pack-btn px-1.5 py-1 rounded border border-rose-400/25 bg-[#2a0c12] text-[9.5px] font-medium text-rose-200 hover:border-amber-400/70 truncate transition" title="Candlelight Crimson + Nativity Scene video (soft-light blend) + Candle icon">Nativity</button>
+                <button type="button" data-seasonal-pack="xmas_wisemen" class="seasonal-pack-btn px-1.5 py-1 rounded border border-emerald-400/25 bg-[#092119] text-[9.5px] font-medium text-emerald-200 hover:border-amber-400/70 truncate transition" title="Sacred Evergreen + Wise Men Magi Camels video (screen blend) + Tree icon">Wise Men</button>
+              </div>
+              <div class="flex items-center gap-2 pt-0.5">
+                <span class="text-[9.5px] font-medium text-zinc-400 shrink-0">Emblem:</span>
+                <div class="seasonal-motif-strip flex-1 grid grid-cols-6 gap-1">
+                  <button type="button" data-motif="none" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center text-[10px] text-zinc-400 transition" title="No Emblem (Off)"></button>
+                  <button type="button" data-motif="bethlehem_star" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center text-amber-300 transition" title="Bethlehem Star (Minimal)"></button>
+                  <button type="button" data-motif="xmas_gold_star" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center transition" title="Gold Star"></button>
+                  <button type="button" data-motif="xmas_candle" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center transition" title="Candle"></button>
+                  <button type="button" data-motif="xmas_gift" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center transition" title="Gift"></button>
+                  <button type="button" data-motif="xmas_tree" class="seasonal-motif-btn h-7 rounded-md border border-white/10 bg-white/[0.04] hover:border-amber-400/60 flex items-center justify-center transition" title="Christmas Tree"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Core Controls: Screen Position (LT Only), Motion, Font, Auto-Hide -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div id="wrapScreenPosition">
+                <label for="selectScreenPosition" class="block text-[11px] text-zinc-400 mb-1">Lower-Third Position</label>
+                <select id="selectScreenPosition" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1.5 text-zinc-100 outline-none">
+                  <option value="bottom-left">Bottom Left (Standard)</option>
+                  <option value="bottom-center">Bottom Center (Wide Verse)</option>
+                  <option value="bottom-right">Bottom Right</option>
+                  <option value="top-left">Top Left</option>
+                  <option value="top-right">Top Right</option>
+                </select>
+              </div>
+              <div>
+                <label for="selectAnimStyle" class="block text-[11px] text-zinc-400 mb-1">Motion Choreography</label>
+                <select id="selectAnimStyle" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1.5 text-zinc-100 outline-none">
+                  <option value="broadcast_mask">Broadcast Mask (Crisp Rise)</option>
+                  <option value="sanctuary_dissolve">Sanctuary Dissolve (Calm Fade)</option>
+                  <option value="editorial_wipe">Editorial Wipe (Clip Reveal)</option>
+                </select>
+              </div>
+              <div>
+                <label for="selectFontFamily" class="block text-[11px] text-zinc-400 mb-1">Telugu &amp; Broadcast Font</label>
+                <select id="selectFontFamily" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1.5 text-zinc-100 outline-none">
+                  <option value="anek">Anek Telugu (Variable 300–800)</option>
+                  <option value="ramabhadra">Ramabhadra (Heavy Display)</option>
+                  <option value="suranna">Suranna (Classical Literary Serif)</option>
+                  <option value="sans">Noto Sans Telugu (Clean Bold)</option>
+                  <option value="serif">Noto Serif Telugu (Classic Literary)</option>
+                  <option value="mandali">Mandali (Modern Broadcast)</option>
+                  <option value="ntr">NTR (Sharp Headline)</option>
+                  <option value="mallanna">Mallanna (Rounded Editorial)</option>
+                  <option value="sree">Sree Krushnadevaraya</option>
+                  <option value="tenali">Tenali Ramakrishna</option>
+                  <option value="timmana">Timmana</option>
+                  <option value="gidugu">Gidugu</option>
+                </select>
+              </div>
+              <div>
+                <label for="selectAutoHide" class="block text-[11px] text-zinc-400 mb-1">Auto-Hide Timer</label>
+                <select id="selectAutoHide" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1.5 text-zinc-100 outline-none">
+                  <option value="0">Manual (Stay Until Hidden)</option>
+                  <option value="6">Auto-Hide after 6 sec</option>
+                  <option value="10">Auto-Hide after 10 sec</option>
+                  <option value="15">Auto-Hide after 15 sec</option>
+                  <option value="20">Auto-Hide after 20 sec</option>
+                  <option value="30">Auto-Hide after 30 sec</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Local PC Font Loader & Weight Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.07]">
+              <button id="btnScanLocalPcFonts" type="button" class="px-2.5 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.10] text-zinc-200 border border-white/[0.09] text-[11px] font-medium">
+                Scan PC Fonts
+              </button>
+              <label class="px-2.5 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.10] text-zinc-200 border border-white/[0.09] text-[11px] font-medium cursor-pointer">
+                <span>Load .TTF / .OTF</span>
+                <input id="inputCustomFontFile" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-zinc-400">Weight:</span>
+                <select id="selectFontWeight" class="bg-[#111114] border border-white/10 rounded-md px-1.5 py-0.5 text-[11px] text-zinc-100">
+                  <option value="600">600 SemiBold</option>
+                  <option value="700">700 Bold</option>
+                  <option value="800" selected>800 ExtraBold</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- CONTEXTUAL GROUP A: LOWER-THIRD OPTIONS (Hidden when Full-Screen or Scene Overlay is active) -->
+            <div id="styleGroupLowerThird" class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.07]">
+              <div class="flex items-center gap-2 flex-1">
+                <label for="rangeBadgeScale" class="text-[11px] text-zinc-400 whitespace-nowrap">Lower-Third Scale:</label>
+                <input id="rangeBadgeScale" type="range" min="80" max="150" value="105" class="w-full accent-white" />
+                <span id="scaleValueLabel" class="text-[11px] tabular-nums text-zinc-200 w-10 text-right">105%</span>
+              </div>
+              <label id="wrapShowBibleIcon" class="flex items-center gap-1.5 cursor-pointer text-[11px] text-zinc-300">
+                <input id="chkShowBibleIcon" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700 accent-white" />
+                <span>Emblem Icon</span>
+              </label>
+            </div>
+
+            <!-- CONTEXTUAL GROUP B: BIBLE SCENE OVERLAY OPTIONS (OBS Auto-Scene Switch: Center Stage ↔ Bible Overlay) -->
+            <div id="styleGroupSceneOverlay" class="hidden pt-2 border-t border-white/[0.07] flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-zinc-200">Bible Scene Overlay (OBS Auto-Switch)</span>
+                <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-zinc-300">
+                  <input id="chkObsBibleAutoSwitch" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700 accent-white" />
+                  <span>Auto-Switch Scene</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="obsBibleSceneInput" class="block text-[10px] text-zinc-400 mb-0.5">OBS Overlay Scene (Same as Media)</label>
+                  <input id="obsBibleSceneInput" type="text" value="Book Overlay" list="obsSceneListDatalist" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none" />
+                </div>
+                <div>
+                  <label for="selectBibleOverlayLayout" class="block text-[10px] text-zinc-400 mb-0.5">Overlay Panel Position</label>
+                  <select id="selectBibleOverlayLayout" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                    <option value="split_right">Right Panel (Pastor Left)</option>
+                    <option value="split_left">Left Panel (Pastor Right)</option>
+                    <option value="transparent_full">Full Transparent Scrim</option>
+                  </select>
+                </div>
+              </div>
+              <div id="wrapBibleSplitWidth" class="flex items-center gap-2">
+                <label for="rangeBibleSplitWidth" class="text-[11px] text-zinc-400 whitespace-nowrap">Panel Width:</label>
+                <input id="rangeBibleSplitWidth" type="range" min="34" max="58" value="44" class="w-full accent-white" />
+                <span id="bibleSplitWidthLabel" class="text-[11px] tabular-nums text-zinc-200 w-10 text-right">44%</span>
+              </div>
+            </div>
+
+            <!-- GLOBAL SANCTUARY BACKDROP LAB & MOTION (Works across Full-Screen, Scene Overlay & Lower-Thirds!) -->
+            <div id="styleGroupFullScreen" class="pt-2 border-t border-white/[0.07] flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-zinc-200">Backdrop Lab &amp; Motion (All Modes)</span>
+                <span id="fsContrastBadge" class="text-[10px] tabular-nums font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">AAA 15.8:1 ✓</span>
+              </div>
+
+              <!-- Separation Layout + Reference Position (Full-Screen Only) -->
+              <div id="wrapFsLayoutRow" class="grid grid-cols-12 gap-1.5 items-end">
+                <div class="col-span-8">
+                  <label for="selectFsLayout" class="block text-[10px] text-zinc-400 mb-0.5">Verse &amp; Ref Separation</label>
+                  <select id="selectFsLayout" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                    <option value="editorial" selected>Sanctuary Editorial (Default)</option>
+                    <option value="centered">Sanctuary Centered (Pure Type)</option>
+                    <option value="frosted_card">Two-Zone Frosted Verse Card</option>
+                    <option value="anchored_bar">Bottom-Anchored Sanctuary Bar</option>
+                    <option value="tag_header">Architectural Ref Tag</option>
+                    <option value="glass_pill">Liquid Glass Ref Pill</option>
+                  </select>
+                </div>
+                <div id="wrapFsRefPosition" class="col-span-4">
+                  <span class="block text-[10px] text-zinc-400 mb-0.5">Ref Position</span>
+                  <div class="inline-flex w-full rounded-lg bg-[#09090b] p-0.5 border border-white/[0.08]">
+                    <button type="button" data-ref-pos="top" class="fs-refpos-btn flex-1 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Top</button>
+                    <button type="button" data-ref-pos="bottom" class="fs-refpos-btn flex-1 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Bottom</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Backdrop Source Switcher -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] text-zinc-400">Backdrop:</span>
+                <div class="inline-flex rounded-lg bg-[#09090b] p-0.5 border border-white/[0.08]">
+                  <button type="button" data-bg-src="shader" class="fs-bgsrc-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Shader Lab</button>
+                  <button type="button" data-bg-src="media" class="fs-bgsrc-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Image / Video</button>
+                  <button type="button" data-bg-src="solid" class="fs-bgsrc-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Solid / Key</button>
+                </div>
+              </div>
+
+              <!-- SOURCE A: CINEMATIC LIVE WEBGL WORSHIP VISUAL ENGINE -->
+              <div id="fsBgPanelShader" class="flex flex-col gap-1.5">
+                <!-- 6 Optical Visual Engines (Cornelius Visual + GetGradients Grade) -->
+                <div class="grid grid-cols-3 gap-1">
+                  <button type="button" data-shader-engine="fluted_glass" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-semibold bg-white text-zinc-950 truncate transition">Fluted Glass</button>
+                  <button type="button" data-shader-engine="eclipse_aura" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Eclipse Aura</button>
+                  <button type="button" data-shader-engine="folded_silk" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">3D Folded Silk</button>
+                  <button type="button" data-shader-engine="gilded_beams" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Gilded Beams</button>
+                  <button type="button" data-shader-engine="starlight_cathedral" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Starlight</button>
+                  <button type="button" data-shader-engine="sanctuary_arch" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Stage Arch</button>
+                </div>
+                <!-- 10 Deep Perceptual Palettes (Pitch-Black Anchored) -->
+                <div class="grid grid-cols-5 gap-1">
+                  <button type="button" data-shader="holy_cobalt" class="fs-shader-btn px-1.5 py-1 rounded border border-white bg-[#051233] text-[9.5px] font-medium text-sky-100 truncate transition flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:linear-gradient(135deg,#02040a,#38bdf8)"></span><span>Cobalt</span></button>
+                  <button type="button" data-shader="gilded_sanctuary" class="fs-shader-btn px-1.5 py-1 rounded border border-white/10 bg-[#1a0f04] text-[9.5px] font-medium text-amber-100 truncate transition flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:linear-gradient(135deg,#050302,#f7ca62)"></span><span>Gilded</span></button>
+                  <button type="button" data-shader="bethlehem_midnight" class="fs-shader-btn px-1.5 py-1 rounded border border-white/10 bg-[#08122b] text-[9.5px] font-medium text-amber-100 truncate transition flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:linear-gradient(135deg,#0c1c4d,#fcd34d)"></span><span>Bethlehem</span></button>
+                  <button type="button" data-shader="violet_glass" class="fs-shader-btn px-1.5 py-1 rounded border border-white/10 bg-[#1c0729] text-[9.5px] font-medium text-pink-100 truncate transition flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:linear-gradient(135deg,#3b0a52,#f472b6)"></span><span>Violet</span></button>
+                  <button type="button" data-shader="crimson_candlelight" class="fs-shader-btn px-1.5 py-1 rounded border border-white/10 bg-[#24060b] text-[9.5px] font-medium text-amber-100 truncate transition flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:linear-gradient(135deg,#4f0b14,#f59e0b)"></span><span>Candle</span></button>
+                  <button type="button" data-shader="emerald_covenant" class="fs-shader-btn px-1.5 py-1 rounded border border-white/10 bg-[#051c14] text-[9.5px] font-medium text-emerald-100 truncate transition flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:linear-gradient(135deg,#063b2a,#5eead4)"></span><span>Emerald</span></button>
+                  <button type="button" data-shader="arctic_cyan" class="fs-shader-btn px-1.5 py-1 rounded border border-white/10 bg-[#041a26] text-[9.5px] font-medium text-cyan-100 truncate transition flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:linear-gradient(135deg,#07466b,#22d3ee)"></span><span>Cyan</span></button>
+                  <button type="button" data-shader="rose_horizon" class="fs-shader-btn px-1.5 py-1 rounded border border-white/10 bg-[#260714] text-[9.5px] font-medium text-rose-100 truncate transition flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:linear-gradient(135deg,#611033,#fb7185)"></span><span>Rose</span></button>
+                  <button type="button" data-shader="nocturne_mono" class="fs-shader-btn px-1.5 py-1 rounded border border-white/10 bg-[#121216] text-[9.5px] font-medium text-zinc-200 truncate transition flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:linear-gradient(135deg,#09090b,#d4d4dc)"></span><span>Mono</span></button>
+                  <button type="button" data-shader="soft_linen_light" class="fs-shader-btn px-1.5 py-1 rounded border border-white/10 bg-[#ede6d6] text-[9.5px] font-semibold text-zinc-900 truncate transition flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0 border border-zinc-400" style="background:#faf7f0"></span><span>Ivory</span></button>
+                </div>
+                <!-- Live Worship Energy Staging (Smooth GPU Uniform Lerp: Calm -> Lift -> Peak) -->
+                <div class="flex items-center gap-1.5 pt-0.5">
+                  <span class="text-[10px] text-zinc-400 shrink-0">Energy:</span>
+                  <div class="grid grid-cols-3 gap-1 flex-1 bg-[#09090b] p-0.5 rounded-lg border border-white/[0.08]">
+                    <button type="button" data-fs-energy="calm" class="fs-energy-btn py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Calm</button>
+                    <button type="button" data-fs-energy="lift" class="fs-energy-btn py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Lift</button>
+                    <button type="button" data-fs-energy="peak" class="fs-energy-btn py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Peak</button>
+                  </div>
+                </div>
+                <!-- Collapsible Optical Finish Controls (Fluted Glass, Panes, Stardust, Bloom, Prism, Grain) -->
+                <div class="rounded-lg bg-[#09090b] border border-white/[0.07]">
+                  <button id="btnToggleOpticalFinish" type="button" class="w-full px-2 py-1 flex items-center justify-between text-[10px] text-zinc-300 hover:text-white transition">
+                    <span class="flex items-center gap-1"><span id="opticalFinishChevron" class="inline-block transition-transform duration-150">▸</span> Optical Finish</span>
+                    <span id="opticalFinishSummary" class="text-[9.5px] text-zinc-500 tabular-nums">Glass 82% / Dust 48%</span>
+                  </button>
+                  <div id="opticalFinishBody" class="hidden px-2 pb-2 pt-1.5 border-t border-white/[0.06] grid grid-cols-2 gap-x-2.5 gap-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <label for="rangeFsFlutedGlass" class="text-[10px] text-zinc-400 w-10 shrink-0">Glass:</label>
+                      <input id="rangeFsFlutedGlass" type="range" min="0" max="100" value="82" class="w-full accent-white" />
+                      <span id="fsFlutedGlassLabel" class="text-[10px] tabular-nums text-zinc-300 w-8 text-right">82%</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <label for="rangeFsFlutedPanes" class="text-[10px] text-zinc-400 w-10 shrink-0">Panes:</label>
+                      <input id="rangeFsFlutedPanes" type="range" min="5" max="24" value="7" class="w-full accent-white" />
+                      <span id="fsFlutedPanesLabel" class="text-[10px] tabular-nums text-zinc-300 w-8 text-right">7</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <label for="rangeFsDustAmount" class="text-[10px] text-zinc-400 w-10 shrink-0">Dust:</label>
+                      <input id="rangeFsDustAmount" type="range" min="0" max="100" value="48" class="w-full accent-white" />
+                      <span id="fsDustAmountLabel" class="text-[10px] tabular-nums text-zinc-300 w-8 text-right">48%</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <label for="rangeFsBloomAmount" class="text-[10px] text-zinc-400 w-10 shrink-0">Bloom:</label>
+                      <input id="rangeFsBloomAmount" type="range" min="0" max="100" value="60" class="w-full accent-white" />
+                      <span id="fsBloomAmountLabel" class="text-[10px] tabular-nums text-zinc-300 w-8 text-right">60%</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <label for="rangeFsChromatic" class="text-[10px] text-zinc-400 w-10 shrink-0">Prism:</label>
+                      <input id="rangeFsChromatic" type="range" min="0" max="100" value="20" class="w-full accent-white" />
+                      <span id="fsChromaticLabel" class="text-[10px] tabular-nums text-zinc-300 w-8 text-right">20%</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <label for="rangeFsGrainAmount" class="text-[10px] text-zinc-400 w-10 shrink-0">Grain:</label>
+                      <input id="rangeFsGrainAmount" type="range" min="0" max="100" value="28" class="w-full accent-white" />
+                      <span id="fsGrainAmountLabel" class="text-[10px] tabular-nums text-zinc-300 w-8 text-right">28%</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <label for="rangeFsShaderSpeed" class="text-[10px] text-zinc-400 w-10 shrink-0">Speed:</label>
+                      <input id="rangeFsShaderSpeed" type="range" min="0" max="100" value="32" class="w-full accent-white" />
+                      <span id="fsShaderSpeedLabel" class="text-[10px] tabular-nums text-zinc-300 w-8 text-right">32%</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <label for="rangeFsShaderScale" class="text-[10px] text-zinc-400 w-10 shrink-0">Flow:</label>
+                      <input id="rangeFsShaderScale" type="range" min="60" max="180" value="100" class="w-full accent-white" />
+                      <span id="fsShaderScaleLabel" class="text-[10px] tabular-nums text-zinc-300 w-8 text-right">1.0x</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SOURCE B: PORTABLE IMAGE / VIDEO BACKGROUNDS (IndexedDB + Bridge ./backgrounds/) -->
+              <div id="fsBgPanelMedia" class="hidden flex flex-col gap-1.5">
+                <div class="flex items-center gap-1.5">
+                  <label class="flex-1 text-center px-2 py-1 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-[10px] font-semibold cursor-pointer transition">
+                    <span>Upload Image / MP4 / WebM</span>
+                    <input id="inputFsCustomBgFile" type="file" accept="image/*,video/mp4,video/webm" class="hidden" />
+                  </label>
+                  <button id="btnRefreshBridgeBgs" type="button" class="px-2 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 border border-white/10 text-[10px] font-medium transition" title="Scan ./backgrounds/ folder via Bridge">
+                    Scan Folder
+                  </button>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <label for="selectFsBgBlend" class="text-[10px] text-zinc-400 whitespace-nowrap">Video Blend:</label>
+                  <select id="selectFsBgBlend" class="flex-1 bg-[#111114] border border-white/10 rounded-lg px-2 py-0.5 text-[10px] text-zinc-100 outline-none" title="Blend video/image smoothly into the active Christmas or Sanctuary theme backdrop">
+                    <option value="normal">Normal (Full Video)</option>
+                    <option value="screen">Screen (Luminous Glow)</option>
+                    <option value="soft-light">Soft Light (Tinted Blend)</option>
+                    <option value="overlay">Overlay (Rich Contrast)</option>
+                  </select>
+                </div>
+                <div id="fsBgMediaList" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto text-[10px] text-zinc-400">
+                  <span>Upload any image/video or drop files into ./backgrounds/</span>
+                </div>
+              </div>
+
+              <!-- SOURCE C: SOLID / TRANSPARENT / KEYING -->
+              <div id="fsBgPanelSolid" class="hidden flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <select id="selectFsBackdrop" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                    <option value="theme_solid">Matte Sanctuary Canvas</option>
+                    <option value="frosted_glass">Frosted Camera / OBS Video Scrim</option>
+                    <option value="pure_black">Pure Black (LED / Keying)</option>
+                  </select>
+                </div>
+                <span id="pureBlackHintNote" class="hidden text-[10px] text-amber-300">Accent color only — canvas Pure Black</span>
+              </div>
+
+              <!-- Texture, Dimmer, Blur & Text Size -->
+              <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-white/[0.06]">
+                <div>
+                  <label for="selectFsTexture" class="block text-[10px] text-zinc-400 mb-0.5">Texture Overlay</label>
+                  <select id="selectFsTexture" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                    <option value="none">None</option>
+                    <option value="fine_grain">Fine Matte Grain</option>
+                    <option value="world_map">Subtle World Map</option>
+                    <option value="soft_linen">Soft Woven Linen</option>
+                    <option value="xmas_starfield">Bethlehem Stars</option>
+                    <option value="xmas_snow_dust">Quiet Snowfall</option>
+                    <option value="xmas_manger_silhouette">Manger Silhouette (Offline)</option>
+                  </select>
+                </div>
+                <div class="flex flex-col justify-end">
+                  <div class="flex items-center justify-between text-[10px] text-zinc-400 mb-0.5">
+                    <label for="rangeFsDimmer">Dimmer</label>
+                    <span id="fsDimmerLabel" class="tabular-nums text-zinc-300">24%</span>
+                  </div>
+                  <input id="rangeFsDimmer" type="range" min="0" max="85" value="24" class="w-full accent-white" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div class="flex items-center gap-1.5">
+                  <label for="rangeFsBgBlur" class="text-[10px] text-zinc-400 whitespace-nowrap">Blur:</label>
+                  <input id="rangeFsBgBlur" type="range" min="0" max="24" value="0" class="w-full accent-white" />
+                  <span id="fsBgBlurLabel" class="text-[10px] tabular-nums text-zinc-300 w-7 text-right">0px</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <label for="rangeFsScale" class="text-[10px] text-zinc-400 whitespace-nowrap">Zoom:</label>
+                  <input id="rangeFsScale" type="range" min="70" max="140" value="100" class="w-full accent-white" />
+                  <span id="fsScaleValueLabel" class="text-[10px] tabular-nums text-zinc-200 w-8 text-right">100%</span>
+                </div>
+              </div>
+
+              <!-- Typography Spacing & Auto-Fit Row (Shared with Lyrics) -->
+              <div class="grid grid-cols-12 gap-1.5 items-center pt-1 border-t border-white/[0.06]">
+                <label class="col-span-3 inline-flex items-center gap-1 text-[10px] text-zinc-200 cursor-pointer" title="Automatically scale text up/down to fill the Safe TV Box">
+                  <input id="chkTypoAutoFitBible" type="checkbox" checked class="accent-white" />
+                  <span>Auto-Fit</span>
+                </label>
+                <select id="selectTypoMarginBible" class="col-span-3 bg-[#111114] border border-white/10 rounded px-1.5 py-0.5 text-[10px] text-zinc-100 outline-none">
+                  <option value="3">Margin: Tight 3%</option>
+                  <option value="5" selected>Margin: 5%</option>
+                  <option value="8">Margin: Wide 8%</option>
+                </select>
+                <div class="col-span-3 flex items-center gap-1" title="Line Spacing (Telugu safe >= 1.38)">
+                  <span class="text-[10px] text-zinc-400">Lead</span>
+                  <input id="rangeTypoLhBible" type="range" min="115" max="180" value="144" class="w-full accent-white" />
+                </div>
+                <div class="col-span-3 flex items-center gap-1" title="English Tracking (Telugu auto-locked at 0)">
+                  <span class="text-[10px] text-zinc-400">Trk</span>
+                  <input id="rangeTypoTrackBible" type="range" min="-3" max="10" value="-1" class="w-full accent-white" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Persistent Profile Backup (Auto-saved in localStorage + IndexedDB) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+              <span class="text-[10px] text-emerald-400/90 font-mono">● Auto-Saved Across OBS Restarts</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btnExportSettingsProfile" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold">
+                  Export Profile
+                </button>
+                <label class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-[10px] font-semibold cursor-pointer">
+                  <span>Import Profile</span>
+                  <input id="inputImportSettingsProfile" type="file" accept=".json" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- MEDIA WORKSPACE: 4-TIER OPERATIONAL HIERARCHY (LIVE BAR → TYPE & CONTENT → COLLAPSIBLE FRAMING/OBS → DECK) -->
+          <div id="panelMedia" class="hidden flex-1 flex flex-col gap-2.5 text-xs">
+            <!-- LEVEL 1: IMMEDIATE LIVE ACTION BAR + DECK STEPPER -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/[0.07]">
+              <div class="flex items-center gap-1.5">
+                <span id="mediaLiveStatusPill" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.05] text-zinc-400 border border-white/[0.08]">
+                  ○ OFF AIR
+                </span>
+                <span id="obsWsStatusPill" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.03] text-zinc-400 border border-white/[0.07]" title="OBS WebSocket 5.x (ws://127.0.0.1:4455)">
+                  OBS WS: Connecting…
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <div id="mediaDeckStepButtons" class="flex items-center bg-[#0b0b0e] border border-white/[0.08] rounded-lg p-0.5">
+                  <button id="btnMediaDeckPrev" type="button" class="px-2 py-1 rounded text-[11px] text-zinc-400 hover:text-white transition" title="Previous Slide in Deck">◀</button>
+                  <button id="btnMediaDeckNext" type="button" class="px-2 py-1 rounded text-[11px] text-zinc-400 hover:text-white transition" title="Next Slide in Deck">▶</button>
+                </div>
+                <button id="btnPreviewPlayTitle" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/[0.09] text-xs font-medium transition" title="Play Opening → Hold → Closure off-air in Preview Monitor only">
+                  Preview
+                </button>
+                <button id="btnReplayTitle" type="button" class="hidden px-2 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/[0.09] text-xs font-medium transition" title="Restart Opening animation from t=0">
+                  ↻
+                </button>
+                <button id="btnPresentMediaNow" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition" title="Show On Air & Switch OBS Scene (Hotkey: Alt+P)">
+                  ▶ Show On Air (Alt+P)
+                </button>
+                <button id="btnHideMediaNow" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 hover:text-white border border-white/[0.09] text-xs font-medium transition" title="Hide & Return to Center Stage">
+                  Hide
+                </button>
+              </div>
+            </div>
+            <!-- SLIM PROGRESS BAR (Visible during playable Message Title sequence) -->
+            <div id="titleTimelineProgressWrap" class="hidden -mt-1.5 h-1 rounded-full bg-white/[0.06] overflow-hidden">
+              <div id="titleTimelineProgressFill" class="h-full bg-white/80 transition-none" style="width: 0%;"></div>
+            </div>
+
+            <!-- LEVEL 2: CONTEXTUAL MEDIA TYPE SWITCHER (Picture | Quote | Sermon Point | Map | Message Title) -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex flex-wrap items-center bg-[#0b0b0e] border border-white/[0.09] rounded-lg p-0.5">
+                <button type="button" data-media-type="picture" class="media-type-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-zinc-950 transition">Picture</button>
+                <button type="button" data-media-type="quote" class="media-type-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">Quote</button>
+                <button type="button" data-media-type="point" class="media-type-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">Sermon Point</button>
+                <button type="button" data-media-type="map" class="media-type-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">Map / Diagram</button>
+                <button type="button" data-media-type="title" class="media-type-btn px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition">Message Title</button>
+              </div>
+              <button id="btnPinMediaToDeck" type="button" class="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/[0.09] text-[11px] font-medium transition" title="Save current slide to Sunday Sermon Deck">
+                + Pin to Deck
+              </button>
+            </div>
+
+            <!-- CONTEXTUAL INPUT BLOCK: MESSAGE TITLE BLOCK (Opening → Hold → Closure) -->
+            <div id="mediaTitleBlockGroup" class="hidden flex flex-col gap-1.5 bg-[#0b0b0e] border border-white/[0.08] rounded-xl p-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+                <input id="mtSeriesInput" type="text" placeholder="Service / Series Name (optional, e.g. Christmas Eve Service)" class="sm:col-span-5 bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1 text-[11px] font-medium text-zinc-200 placeholder-zinc-500 outline-none" />
+                <input id="mtScriptureInput" type="text" placeholder="Scripture Ref (optional, e.g. యోహాను 1:5 • John 1:5)" class="sm:col-span-7 bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1 text-[11px] text-zinc-200 placeholder-zinc-500 outline-none" />
+              </div>
+              <input id="mtTitleInput" type="text" value="చీకటిలో ప్రకాశించే నిత్య వెలుగు" placeholder="Main Message Title (Telugu or English)..." class="w-full bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-2 text-sm font-bold text-white placeholder-zinc-500 outline-none" />
+              <input id="mtSubtitleInput" type="text" value="The Light That Shines in Darkness" placeholder="Subtitle / English Translation (optional)" class="w-full bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1.5 text-xs text-zinc-300 placeholder-zinc-500 outline-none" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <input id="mtSpeakerInput" type="text" placeholder="Speaker Name (optional, e.g. Rev. John Wesley)" class="bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1 text-[11px] font-medium text-zinc-200 placeholder-zinc-500 outline-none" />
+                <input id="mtRoleInput" type="text" placeholder="Role / Title (optional, e.g. Senior Pastor)" class="bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1 text-[11px] text-zinc-300 placeholder-zinc-500 outline-none" />
+              </div>
+            </div>
+
+            <!-- CONTEXTUAL INPUT BLOCK: QUOTE / POINT TEXT (Shown ONLY in Quote or Sermon Point mode) -->
+            <div id="mediaTextCardGroup" class="hidden flex flex-col gap-1.5 bg-[#0b0b0e] border border-white/[0.08] rounded-xl p-2.5">
+              <div id="wrapMediaPointLabel" class="hidden flex items-center gap-2">
+                <span class="text-[11px] text-zinc-400 shrink-0">Label:</span>
+                <input id="mediaPointLabelInput" type="text" value="Point 1" placeholder="Point 1 / Key Truth..." class="w-40 bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2 py-1 text-xs font-semibold text-zinc-100 outline-none" />
+              </div>
+              <div id="wrapMediaQuoteText">
+                <textarea id="mediaQuoteTextarea" rows="2" placeholder="Paste or type a sermon quote (English or Telugu)..." class="w-full bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none resize-none">Expect great things from God; attempt great things for God.</textarea>
+              </div>
+            </div>
+
+            <!-- PRIMARY STAGED CARD: THUMBNAIL + TITLE / CHURCH SUBTITLE + 1-CLICK SUBTITLE PILLS -->
+            <div id="mediaDropZone" class="p-2.5 rounded-xl bg-[#0b0b0e] border border-dashed border-white/[0.12] hover:border-white/30 transition flex items-start gap-3">
+              <div id="wrapMediaDropThumb" class="w-20 aspect-video rounded-md overflow-hidden bg-[#121216] border border-white/[0.08] shrink-0 relative mt-0.5">
+                <img id="stagedMediaThumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23121216'/%3E%3C/svg%3E" alt="Staged Preview" class="w-full h-full object-contain" />
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                <input id="mediaTitleInput" type="text" value="William Carey" placeholder="Name / Author / Sermon Point Heading..." class="w-full bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1.5 text-xs font-semibold text-zinc-100 outline-none" />
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <input id="mediaSubtitleInput" type="text" value="Missionary to India • 1761–1834" placeholder="Subtitle / Years (e.g. 1703–1791)..." class="flex-1 min-w-[140px] bg-[#121216] border border-white/[0.09] focus:border-white/30 rounded-md px-2.5 py-1 text-[11px] text-zinc-300 outline-none" />
+                  <div id="wrapMediaSubModePills" class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-submode="role_years" class="media-submode-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white text-zinc-950 transition" title="Church Role + Life Years">Role + Years</button>
+                    <button type="button" data-submode="years" class="media-submode-btn px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.04] text-zinc-400 hover:text-white transition" title="Show Years Only (e.g. 1703–1791)">Years</button>
+                    <button type="button" data-submode="none" class="media-submode-btn px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.04] text-zinc-400 hover:text-white transition" title="Hide Subtitle (Name Only)">None</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CONTEXTUAL IMAGE FINDER (Smart Typo-Tolerant Multi-Engine Search) -->
+            <div id="mediaImageSourceGroup" class="flex flex-col gap-1.5 relative">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-100 border border-white/[0.09] cursor-pointer text-[11px] font-medium transition shrink-0">
+                  <span>Upload / Ctrl+V</span>
+                  <input id="inputMediaUploadFile" type="file" accept="image/*" class="hidden" />
+                </label>
+                <div class="inline-flex items-center bg-[#0b0b0e] border border-white/[0.08] rounded-lg p-0.5 shrink-0">
+                  <button type="button" data-search-src="smart" class="media-src-btn px-2 py-1 rounded text-[10px] font-semibold bg-white text-zinc-950 transition" title="Searches Wikipedia + Commons + Openverse with spell correction">Smart All</button>
+                  <button type="button" data-search-src="wiki" class="media-src-btn px-2 py-1 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition" title="Missionaries, pastors, Bible figures (typo-tolerant)">People</button>
+                  <button type="button" data-search-src="commons" class="media-src-btn px-2 py-1 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition" title="Historical maps, Jerusalem, Galilee, artifacts">Places/Maps</button>
+                  <button type="button" data-search-src="openverse" class="media-src-btn px-2 py-1 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition" title="Illustrations, Nativity, Christmas & church backgrounds">Art/Xmas</button>
+                </div>
+                <div class="relative flex-1 min-w-[160px]">
+                  <input id="wikiImageSearchInput" type="text" autocomplete="off" spellcheck="true" placeholder="Search any person, place, map or topic (typo-safe)..." class="w-full bg-[#111114] border border-white/[0.09] focus:border-white/30 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none" />
+                  <div id="mediaSearchSuggestBox" class="hidden absolute left-0 right-0 top-full mt-1 rounded-lg bg-[#141418] border border-white/15 py-1 z-50 flex flex-col" style="box-shadow: 0 12px 28px rgba(0,0,0,0.75);"></div>
+                </div>
+                <button id="btnSearchWikiImage" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-semibold transition shrink-0">
+                  Search
+                </button>
+              </div>
+              <!-- Auto-correction / Status Bar (shows "Showing results for..." on typos + Load More) -->
+              <div id="mediaSearchMetaBar" class="hidden flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] text-zinc-400">
+                <span id="mediaSearchCorrectionNote"></span>
+                <div class="flex items-center gap-1.5">
+                  <button id="btnSearchUseTop" type="button" class="hidden px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-zinc-100 font-medium transition">Use #1</button>
+                  <button id="btnSearchLoadMore" type="button" class="hidden px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-zinc-200 font-medium transition">Load More</button>
+                </div>
+              </div>
+              <!-- 12-Image Contact Sheet Results (Source + Orientation badges) -->
+              <div id="mediaSearchResultsStrip" class="hidden grid grid-cols-3 sm:grid-cols-6 gap-1.5 p-1.5 rounded-lg bg-[#0b0b0e] border border-white/[0.07]">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- LEVEL 3: COLLAPSIBLE PROGRESSIVE DISCLOSURE DRAWER (Framing, Layout, Zoom & OBS Scene) -->
+            <div class="bg-[#0b0b0e] border border-white/[0.08] rounded-xl overflow-hidden flex flex-col">
+              <button id="btnToggleMediaConfigDrawer" type="button" class="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-white/[0.03] transition">
+                <div class="flex items-center gap-2">
+                  <span id="mediaConfigChevron" class="text-xs text-zinc-400 transition-transform">▸</span>
+                  <span class="text-xs font-medium text-zinc-200">Layout, Framing &amp; OBS Scene</span>
+                </div>
+                <span id="mediaConfigSummaryBadge" class="text-[10px] text-zinc-500">Right Split • 34% • Book Overlay</span>
+              </button>
+              <div id="mediaConfigDrawerBody" class="hidden px-3 pb-3 pt-2 border-t border-white/[0.07] flex flex-col gap-2">
+                <!-- Message Title Format & Playback Controls (Shown ONLY in Message Title mode) -->
+                <div id="mediaTitleConfigGroup" class="hidden flex flex-col gap-2 pb-2 border-b border-white/[0.07]">
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <div>
+                      <label for="selectTitleFormat" class="block text-[10px] text-zinc-400 mb-0.5">Format</label>
+                      <select id="selectTitleFormat" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                        <option value="lt_cinematic">Lower-Third</option>
+                        <option value="lt_split_ribbon">Split Ribbon</option>
+                        <option value="center_card">Glass Card</option>
+                        <option value="full_bumper">Full-Screen Bumper</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="selectTitleMotion" class="block text-[10px] text-zinc-400 mb-0.5">Motion</label>
+                      <select id="selectTitleMotion" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                        <option value="broadcast_mask">Broadcast Rise</option>
+                        <option value="sanctuary_dissolve">Sanctuary Dissolve</option>
+                        <option value="editorial_wipe">Editorial Wipe</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="selectTitleHoldMode" class="block text-[10px] text-zinc-400 mb-0.5">Playback</label>
+                      <select id="selectTitleHoldMode" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                        <option value="auto">Auto-Close Timer</option>
+                        <option value="manual">Hold Until Close</option>
+                      </select>
+                    </div>
+                    <div id="wrapTitleHoldSeconds">
+                      <label for="selectTitleHoldSeconds" class="block text-[10px] text-zinc-400 mb-0.5">Hold Duration</label>
+                      <select id="selectTitleHoldSeconds" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                        <option value="5">5 seconds</option>
+                        <option value="8" selected>8 seconds</option>
+                        <option value="12">12 seconds</option>
+                        <option value="15">15 seconds</option>
+                        <option value="20">20 seconds</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 items-center text-[11px]">
+                    <div id="wrapTitlePosition">
+                      <label for="selectTitlePosition" class="block text-[10px] text-zinc-400 mb-0.5">Screen Anchor</label>
+                      <select id="selectTitlePosition" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                        <option value="bottom-left">Bottom Left</option>
+                        <option value="bottom-center">Bottom Center</option>
+                        <option value="top-left">Top Left</option>
+                      </select>
+                    </div>
+                    <div class="flex flex-col justify-end">
+                      <div class="flex items-center justify-between text-[10px] text-zinc-400 mb-0.5">
+                        <label for="rangeTitleScale">Title Scale</label>
+                        <span id="titleScaleLabel" class="tabular-nums text-zinc-200">100%</span>
+                      </div>
+                      <input id="rangeTitleScale" type="range" min="80" max="125" value="100" class="w-full accent-white" />
+                    </div>
+                  </div>
+                </div>
+                <div id="mediaStandardLayoutGroup" class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
+                  <select id="selectMediaLayout" class="sm:col-span-5 bg-[#121216] border border-white/10 rounded-lg px-2 py-1.5 text-[11px] text-zinc-100 font-medium outline-none">
+                    <option value="split_right_full" selected>Right Split (Book Overlay)</option>
+                    <option value="split_left_full">Left Split Panel</option>
+                    <option value="full_screen_media">Full-Screen (100% TV)</option>
+                    <option value="slide_right">Floating Right Card</option>
+                    <option value="slide_left">Floating Left Card</option>
+                    <option value="news_ots">Over-The-Shoulder Box</option>
+                    <option value="center_spotlight">Center Spotlight</option>
+                  </select>
+                  <select id="selectMediaFitMode" class="sm:col-span-4 bg-[#121216] border border-white/10 rounded-lg px-2 py-1.5 text-[11px] text-zinc-200 outline-none">
+                    <option value="smart" selected>Smart Auto-Fit (No Crop)</option>
+                    <option value="cover">Portrait Fill (Edge-to-Edge)</option>
+                    <option value="contain_blur">Book / Map Fit (Uncropped)</option>
+                  </select>
+                  <select id="selectMediaFocalPos" class="sm:col-span-3 bg-[#121216] border border-white/10 rounded-lg px-1.5 py-1.5 text-[11px] text-zinc-200 outline-none">
+                    <option value="top" selected>Frame: Top</option>
+                    <option value="center">Frame: Mid</option>
+                    <option value="bottom">Frame: Low</option>
+                  </select>
+                </div>
+
+                <div id="mediaStandardOptionsRow" class="flex flex-wrap items-center gap-3 text-[11px]">
+                  <div id="wrapMediaSplitWidth" class="flex items-center gap-2 flex-1 min-w-[140px]">
+                    <span class="text-zinc-400 whitespace-nowrap">Split Width:</span>
+                    <input id="rangeMediaSplitWidth" type="range" min="26" max="48" value="34" class="w-full accent-white" />
+                    <span id="mediaSplitWidthLabel" class="tabular-nums text-zinc-200 w-8 text-right">34%</span>
+                  </div>
+                  <div id="wrapMediaZoom" class="flex items-center gap-2 flex-1 min-w-[130px]">
+                    <span class="text-zinc-400 whitespace-nowrap">Zoom:</span>
+                    <input id="rangeMediaZoom" type="range" min="100" max="160" value="100" class="w-full accent-white" />
+                    <span id="mediaZoomLabel" class="tabular-nums text-zinc-200 w-9 text-right">100%</span>
+                  </div>
+                  <label class="flex items-center gap-1.5 cursor-pointer text-zinc-300">
+                    <input id="chkMediaShowCaption" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700 accent-white" />
+                    <span>Show Caption</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 cursor-pointer text-zinc-300">
+                    <input id="chkMediaStagedPreview" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700 accent-white" />
+                    <span>Stage Preview</span>
+                  </label>
+                </div>
+
+                <div class="pt-2 border-t border-white/[0.07] flex flex-wrap items-center gap-2 text-[11px]">
+                  <label class="flex items-center gap-1.5 cursor-pointer font-medium text-zinc-300 shrink-0">
+                    <input id="chkObsAutoSwitchScene" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700 accent-white" />
+                    <span>OBS Scene Switch</span>
+                  </label>
+                  <div class="flex flex-wrap items-center gap-1.5 flex-1">
+                    <input id="obsCameraSceneInput" type="text" value="Center Stage" list="obsSceneListDatalist" class="w-28 bg-[#121216] border border-white/10 rounded-md px-2 py-1 text-[11px] text-zinc-200 outline-none" />
+                    <span class="text-zinc-500">↔</span>
+                    <input id="obsPictureSceneInput" type="text" value="Book Overlay" list="obsSceneListDatalist" class="w-28 bg-[#121216] border border-white/10 rounded-md px-2 py-1 text-[11px] text-zinc-100 outline-none" />
+                    <datalist id="obsSceneListDatalist"></datalist>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button id="btnObsJumpCamera" type="button" class="px-2 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.11] text-[10px] text-zinc-300 border border-white/[0.08]">Cam</button>
+                    <button id="btnObsJumpPicture" type="button" class="px-2 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.11] text-[10px] text-zinc-200 border border-white/[0.08]">Book</button>
+                    <button id="btnObsWsReconnect" type="button" class="px-2 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.11] text-[10px] text-zinc-300 border border-white/[0.08]">↻</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LEVEL 4: SUNDAY SLIDE DECK & PRESETS -->
+            <div class="flex items-center justify-between text-[11px] text-zinc-500">
+              <span>Slide Deck &amp; Presets (Click to Stage • Double-Click to Air)</span>
+              <button id="btnClearMediaDeck" type="button" class="text-zinc-500 hover:text-rose-400 transition">Clear Deck</button>
+            </div>
+            <div id="mediaPresetGallery" class="grid grid-cols-3 gap-2 max-h-[175px] overflow-y-auto pr-0.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- LYRICS WORKSPACE: 4-TIER WORSHIP OPERATOR STUDIO (COMPLETELY SEPARATED FROM BIBLE & MEDIA) -->
+          <div id="panelLyrics" class="hidden flex-1 flex flex-col gap-2 text-xs">
+            <!-- TIER 1: LIVE ACTION + MODE SWITCHER + INTERLUDE CLEAR-TEXT -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/[0.07]">
+              <div class="flex items-center gap-1.5">
+                <span id="lyricsLiveStatusPill" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.05] text-zinc-400 border border-white/[0.08]">
+                  ○ OFF AIR
+                </span>
+                <div class="inline-flex rounded-lg bg-[#09090b] p-0.5 border border-white/[0.08]">
+                  <button type="button" data-lyrics-mode="full_screen" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Full-Screen</button>
+                  <button type="button" data-lyrics-mode="lower_third" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Lower-Third</button>
+                  <button type="button" data-lyrics-mode="scene_overlay" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Scene Overlay</button>
+                </div>
+                <div class="inline-flex rounded-lg bg-[#09090b] p-0.5 border border-white/[0.08]" title="Live stanza density (splits long verses cleanly without editing song)">
+                  <button type="button" data-lyrics-density="auto" class="lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Auto</button>
+                  <button type="button" data-lyrics-density="2l" class="lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">2L</button>
+                  <button type="button" data-lyrics-density="4l" class="lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">4L</button>
+                </div>
+                <button id="btnOpenStageConfidence" type="button" class="px-2 py-0.5 rounded-md bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[10px] font-medium transition" title="Open Rear Stage Confidence Monitor (?mode=stage) for worship band & chords">Stage</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnLyricsPrevSlide" type="button" class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[11px] transition" title="Previous Slide (←)">◀</button>
+                <button id="btnLyricsNextSlide" type="button" class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[11px] transition" title="Next Slide (→)">▶</button>
+                <button id="btnLyricsShowAir" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition">
+                  ▶ Show Lyrics
+                </button>
+                <button id="btnLyricsClearText" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 border border-white/[0.09] text-[11px] font-medium transition" title="Fade out lyrics only, keep moving Sanctuary backdrop on TV (Interlude)">
+                  Interlude
+                </button>
+                <button id="btnLyricsHideAir" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 border border-white/[0.09] text-xs font-medium transition">
+                  Hide
+                </button>
+              </div>
+            </div>
+
+            <!-- TIER 2: FAST SONG FINDER + DYNAMIC SONGBOOKS + SUNDAY AGENDA -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div id="lyricsBookFilterBar" class="inline-flex flex-wrap rounded-lg bg-[#09090b] p-0.5 border border-white/[0.08] gap-0.5">
+                  <!-- Populated dynamically with Built-in + Custom SongBooks -->
+                </div>
+                <div class="flex items-center gap-1">
+                  <button id="btnLyricsNewBook" type="button" class="px-2 py-0.5 rounded-md bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[10px] font-medium transition" title="Create a Custom SongBook (e.g. Carols 2025, Youth)">
+                    + SongBook
+                  </button>
+                  <button id="btnLyricsPinAgenda" type="button" class="px-2 py-0.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/[0.09] text-[10px] font-medium transition">
+                    + Agenda
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-12 gap-1.5">
+                <input id="lyricsSearchInput" type="text" placeholder="Search #, title, or lyric..." class="col-span-7 bg-[#09090b] border border-white/10 focus:border-white/30 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 outline-none telugu-font-sans" />
+                <button id="btnLyricsNewSong" type="button" class="col-span-3 px-2 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-[11px] transition">
+                  + New Song
+                </button>
+                <button id="btnLyricsOpenEditModal" type="button" class="col-span-2 px-2 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/[0.09] text-[11px] font-medium transition" title="Edit active song in VideoPsalm Studio">
+                  Edit
+                </button>
+              </div>
+
+              <!-- Compact Song Results + Sunday Agenda Row -->
+              <div class="grid grid-cols-12 gap-2">
+                <div class="col-span-8 flex flex-col gap-1">
+                  <div id="lyricsSongList" class="max-h-[112px] overflow-y-auto flex flex-col gap-1 pr-0.5 bg-[#09090b]/70 border border-white/[0.06] rounded-lg p-1">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+                <div class="col-span-4 flex flex-col gap-1">
+                  <div class="flex items-center justify-between text-[10px] text-zinc-400 px-0.5">
+                    <span>Sunday Agenda</span>
+                    <div class="flex items-center gap-1">
+                      <button id="btnLyricsAgendaPrev" type="button" class="px-1 rounded bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 transition" title="Previous Song in Agenda">◀</button>
+                      <button id="btnLyricsAgendaNext" type="button" class="px-1 rounded bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 transition" title="Next Song in Agenda">▶</button>
+                      <button id="btnLyricsClearAgenda" type="button" class="text-zinc-500 hover:text-rose-400 transition ml-0.5">Clear</button>
+                    </div>
+                  </div>
+                  <div id="lyricsAgendaList" class="max-h-[94px] overflow-y-auto flex flex-col gap-1 pr-0.5 bg-[#09090b]/70 border border-white/[0.06] rounded-lg p-1">
+                    <span class="text-[10px] text-zinc-500 p-1">Pin worship songs here</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TIER 3: ACTIVE SONG HEADER + SECTION JUMP BAR + COLOR-CODED SLIDE GRID -->
+            <div class="flex flex-col gap-1.5 pt-1 border-t border-white/[0.07]">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span id="lyricsActiveSongTitle" class="text-xs font-semibold text-zinc-100 truncate telugu-font-sans">Select a song</span>
+                  <span id="lyricsVerifiedBadge" class="hidden px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ Verified</span>
+                  <span id="lyricsLtSubStepBadge" class="hidden px-1.5 py-0.5 rounded text-[9px] tabular-nums font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">LT 1/2</span>
+                </div>
+                <!-- Instant Musical Section Jump Pills (C1 V1 V2 V3 B1) -->
+                <div id="lyricsSectionJumpBar" class="flex flex-wrap items-center gap-1">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+              <div id="lyricsSlideGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-[228px] overflow-y-auto pr-0.5 pb-1">
+                <!-- Color-coded musical slide cards -->
+              </div>
+            </div>
+
+            <!-- TIER 4: DIRECT CONTEXTUAL LOOK, BACKDROP, ANIMATION & LOWER-THIRD STUDIO DRAWER -->
+            <div class="rounded-lg bg-[#09090b] border border-white/[0.07]">
+              <button id="btnToggleLyricsLookDrawer" type="button" class="w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-white/[0.03] transition rounded-lg">
+                <span class="text-[11px] font-medium text-zinc-200 flex items-center gap-1.5">
+                  <span id="lyricsLookChevron" class="inline-block transition-transform duration-150">▸</span>
+                  Look, Background, Motion &amp; Animation
+                </span>
+                <span id="lyricsLookSummaryBadge" class="text-[10px] text-zinc-400">Holy Cobalt / Fluted Glass</span>
+              </button>
+              <div id="lyricsLookDrawerBody" class="hidden px-2.5 pb-2.5 pt-2 border-t border-white/[0.06] flex flex-col gap-2">
+                <!-- CONTEXTUAL GROUP 1: FULL-SCREEN BACKDROP LAB (Hidden in Lower-Third / Scene Overlay) -->
+                <div id="lyricsLookFullScreenGroup" class="flex flex-col gap-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="inline-flex rounded-lg bg-[#121216] p-0.5 border border-white/[0.08]">
+                      <button type="button" data-lyr-bgsrc="shader" class="lyr-bgsrc-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Shader Lab</button>
+                      <button type="button" data-lyr-bgsrc="media" class="lyr-bgsrc-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Image / Video</button>
+                      <button type="button" data-lyr-bgsrc="solid" class="lyr-bgsrc-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Solid / Key</button>
+                    </div>
+                    <span id="lyricsContrastBadge" class="text-[10px] tabular-nums font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">AAA 16.4:1 ✓</span>
+                  </div>
+
+                  <!-- Live Visual Engines + Deep Palettes + Verse/Chorus Energy Staging -->
+                  <div id="lyricsBgSubShader" class="flex flex-col gap-1.5">
+                    <div class="grid grid-cols-3 gap-1">
+                      <button type="button" data-lyr-engine="fluted_glass" class="lyr-engine-btn py-1 rounded text-[10px] font-semibold bg-white text-zinc-950 truncate transition">Fluted Glass</button>
+                      <button type="button" data-lyr-engine="eclipse_aura" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Eclipse Aura</button>
+                      <button type="button" data-lyr-engine="folded_silk" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">3D Silk</button>
+                      <button type="button" data-lyr-engine="gilded_beams" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Gilded Beams</button>
+                      <button type="button" data-lyr-engine="starlight_cathedral" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Starlight</button>
+                      <button type="button" data-lyr-engine="sanctuary_arch" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Stage Arch</button>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1">
+                      <button type="button" data-lyr-shader="holy_cobalt" class="lyr-shader-btn py-1 rounded border border-white bg-[#051233] text-[9px] font-medium text-sky-100 truncate">Cobalt</button>
+                      <button type="button" data-lyr-shader="gilded_sanctuary" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#1a0f04] text-[9px] font-medium text-amber-100 truncate">Gilded</button>
+                      <button type="button" data-lyr-shader="bethlehem_midnight" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#08122b] text-[9px] font-medium text-amber-100 truncate">Bethlehem</button>
+                      <button type="button" data-lyr-shader="violet_glass" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#1c0729] text-[9px] font-medium text-pink-100 truncate">Violet</button>
+                      <button type="button" data-lyr-shader="crimson_candlelight" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#24060b] text-[9px] font-medium text-amber-100 truncate">Candle</button>
+                      <button type="button" data-lyr-shader="emerald_covenant" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#051c14] text-[9px] font-medium text-emerald-100 truncate">Emerald</button>
+                      <button type="button" data-lyr-shader="arctic_cyan" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#041a26] text-[9px] font-medium text-cyan-100 truncate">Cyan</button>
+                      <button type="button" data-lyr-shader="rose_horizon" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#260714] text-[9px] font-medium text-rose-100 truncate">Rose</button>
+                      <button type="button" data-lyr-shader="nocturne_mono" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#121216] text-[9px] font-medium text-zinc-200 truncate">Mono</button>
+                      <button type="button" data-lyr-shader="soft_linen_light" class="lyr-shader-btn py-1 rounded border border-white/10 bg-[#ede6d6] text-[9px] font-semibold text-zinc-900 truncate">Ivory</button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[10px] text-zinc-400 shrink-0">Energy:</span>
+                      <div class="grid grid-cols-3 gap-1 flex-1 bg-[#121216] p-0.5 rounded-lg border border-white/[0.08]">
+                        <button type="button" data-lyr-energy="calm" class="lyr-energy-btn py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Calm</button>
+                        <button type="button" data-lyr-energy="lift" class="lyr-energy-btn py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Lift</button>
+                        <button type="button" data-lyr-energy="peak" class="lyr-energy-btn py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Peak</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Custom Image / Video Upload -->
+                  <div id="lyricsBgSubMedia" class="hidden flex items-center gap-1.5">
+                    <label class="flex-1 text-center px-2 py-1 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-[10px] font-semibold cursor-pointer transition">
+                      <span>Upload Image / MP4 / WebM</span>
+                      <input id="inputLyricsCustomBgFile" type="file" accept="image/*,video/mp4,video/webm" class="hidden" />
+                    </label>
+                    <button id="btnLyricsScanBgFolder" type="button" class="px-2 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 border border-white/10 text-[10px] transition">Scan ./backgrounds/</button>
+                  </div>
+
+                  <!-- Texture, Dimmer, Speed -->
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <select id="selectLyricsTexture" class="bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-zinc-100 outline-none">
+                      <option value="none">Tex: None</option>
+                      <option value="fine_grain">Tex: Grain</option>
+                      <option value="world_map">Tex: World Map</option>
+                      <option value="soft_linen">Tex: Linen</option>
+                      <option value="xmas_starfield">Tex: Stars</option>
+                      <option value="xmas_snow_dust">Tex: Snowfall</option>
+                      <option value="xmas_manger_silhouette">Tex: Manger</option>
+                    </select>
+                    <div class="flex items-center gap-1">
+                      <span class="text-[10px] text-zinc-400">Dim</span>
+                      <input id="rangeLyricsDimmer" type="range" min="0" max="85" value="24" class="w-full accent-white" />
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <span class="text-[10px] text-zinc-400">Spd</span>
+                      <input id="rangeLyricsSpeed" type="range" min="0" max="100" value="32" class="w-full accent-white" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CONTEXTUAL GROUP 2: TRUE LOWER-THIRD STYLE & MAX LINES (Shown ONLY in Lower-Third mode) -->
+                <div id="lyricsLookLowerThirdGroup" class="hidden grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="selectLyricsLtStyle" class="block text-[10px] text-zinc-400 mb-0.5">Lower-Third Style</label>
+                    <select id="selectLyricsLtStyle" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                      <option value="cinema_band">Cinema Gradient Band (Recommended)</option>
+                      <option value="frosted_bar">Frosted Glass Bar</option>
+                      <option value="solid_strip">Clean Solid Strip</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="selectLyricsLtMaxLines" class="block text-[10px] text-zinc-400 mb-0.5">Max Lines per Step</label>
+                    <select id="selectLyricsLtMaxLines" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                      <option value="2">2 Lines (Broadcast Standard)</option>
+                      <option value="3">3 Lines (Compact Phrase)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- CONTEXTUAL GROUP 3: SCENE OVERLAY SPLIT CONTROLS (Shown ONLY in Scene Overlay mode) -->
+                <div id="lyricsLookSceneOverlayGroup" class="hidden grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="selectLyricsSceneLayout" class="block text-[10px] text-zinc-400 mb-0.5">Overlay Split Side</label>
+                    <select id="selectLyricsSceneLayout" class="w-full bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">
+                      <option value="split_right">Right Split Panel (Book Overlay)</option>
+                      <option value="split_left">Left Split Panel</option>
+                      <option value="transparent_full">Transparent Full Canvas</option>
+                    </select>
+                  </div>
+                  <div class="flex flex-col justify-end">
+                    <div class="flex items-center justify-between text-[10px] text-zinc-400 mb-0.5">
+                      <label for="rangeLyricsSplitWidth">Split Width</label>
+                      <span id="lyricsSplitWidthLabel" class="tabular-nums text-zinc-300">44%</span>
+                    </div>
+                    <input id="rangeLyricsSplitWidth" type="range" min="34" max="58" value="44" class="w-full accent-white" />
+                  </div>
+                </div>
+
+                <!-- TYPOGRAPHY: AUTO-FIT, SAFE MARGIN, LINE SPACING, TRACKING & ALIGNMENT -->
+                <div class="grid grid-cols-12 gap-1.5 items-center pt-1 border-t border-white/[0.06]">
+                  <label class="col-span-2 inline-flex items-center gap-1 text-[10px] text-zinc-200 cursor-pointer" title="Automatically scale lyrics up/down to fill the Safe TV Box">
+                    <input id="chkTypoAutoFitLyrics" type="checkbox" checked class="accent-white" />
+                    <span>Auto-Fit</span>
+                  </label>
+                  <select id="selectTypoMarginLyrics" class="col-span-3 bg-[#121216] border border-white/10 rounded px-1.5 py-0.5 text-[10px] text-zinc-100 outline-none">
+                    <option value="3">Margin: Tight 3%</option>
+                    <option value="5" selected>Margin: 5%</option>
+                    <option value="8">Margin: Wide 8%</option>
+                  </select>
+                  <div class="col-span-3 flex items-center gap-1" title="Line Spacing (Telugu safe >= 1.38)">
+                    <span class="text-[10px] text-zinc-400">Lead</span>
+                    <input id="rangeTypoLhLyrics" type="range" min="115" max="180" value="144" class="w-full accent-white" />
+                    <span id="typoLhLyricsLabel" class="text-[9px] tabular-nums text-zinc-300 w-6">1.44</span>
+                  </div>
+                  <div class="col-span-3 flex items-center gap-1" title="English Tracking (Telugu auto-locked at 0 so ligatures stay crisp)">
+                    <span class="text-[10px] text-zinc-400">Trk</span>
+                    <input id="rangeTypoTrackLyrics" type="range" min="-3" max="10" value="-1" class="w-full accent-white" />
+                  </div>
+                  <button id="btnLyricsToggleAlign" type="button" class="col-span-1 py-0.5 rounded bg-white/[0.06] hover:bg-white/[0.14] text-zinc-200 border border-white/10 text-[10px]" title="Toggle Center / Left Align">
+                    ≡
+                  </button>
+                </div>
+
+                <!-- SHARED ANIMATION, ZOOM & DISPLAY TOGGLES -->
+                <div class="grid grid-cols-12 gap-1.5 items-center pt-1 border-t border-white/[0.06]">
+                  <select id="selectLyricsAnimStyle" class="col-span-3 bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-zinc-100 outline-none">
+                    <option value="broadcast_mask">Anim: Mask</option>
+                    <option value="sanctuary_dissolve">Anim: Dissolve</option>
+                    <option value="editorial_wipe">Anim: Wipe</option>
+                  </select>
+                  <div class="col-span-4 flex items-center gap-1">
+                    <span class="text-[10px] text-zinc-400">Zoom</span>
+                    <input id="rangeLyricsScale" type="range" min="70" max="140" value="100" class="w-full accent-white" />
+                    <span id="lyricsScaleLabel" class="text-[10px] tabular-nums text-zinc-200 w-8 text-right">100%</span>
+                  </div>
+                  <div class="col-span-5 flex items-center justify-end gap-2 text-[10px] text-zinc-300">
+                    <label class="inline-flex items-center gap-1 cursor-pointer" title="Show quiet Song Title pill on TV">
+                      <input id="chkLyricsShowHeader" type="checkbox" class="accent-white" />
+                      <span>Title</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer" title="Show dimmed next line cue">
+                      <input id="chkLyricsShowNextCue" type="checkbox" class="accent-white" />
+                      <span>Cue</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer" title="Hide [G], [Am] chords on TV">
+                      <input id="chkLyricsStripChords" type="checkbox" checked class="accent-white" />
+                      <span>No Chords</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer" title="Hide ||Repeat|| and (2) cues on TV (keeps source intact)">
+                      <input id="chkLyricsHideRepeatCues" type="checkbox" class="accent-white" />
+                      <span>Clean ||</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DEDICATED 2-PANE SONG & CUSTOM SONGBOOK STUDIO MODAL -->
+          <div id="lyricsSongStudioModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-4xl bg-[#0f0f12] border border-white/15 rounded-xl shadow-2xl flex flex-col max-h-[88vh] overflow-hidden">
+              <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-semibold text-zinc-100">Song &amp; SongBook Studio (VideoPsalm Syntax)</h3>
+                  <p class="text-[11px] text-zinc-400">English uses Inter Bold • Telugu zero-clip safe • Saved offline in IndexedDB</p>
+                </div>
+                <button id="btnCloseLyricsModal" type="button" class="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-zinc-300 text-xs">✕ Close</button>
+              </div>
+              <div class="p-4 grid grid-cols-1 md:grid-cols-12 gap-4 overflow-y-auto flex-1">
+                <!-- LEFT PANE: SONG AUTHORING & SONGBOOK CREATOR -->
+                <div class="md:col-span-7 flex flex-col gap-2.5">
+                  <div class="grid grid-cols-12 gap-2">
+                    <input id="lyricsEditTitleInput" type="text" placeholder="Song Title (English or Telugu)..." class="col-span-6 bg-[#141418] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 outline-none telugu-font-sans" />
+                    <input id="lyricsEditNumInput" type="text" placeholder="#Num" class="col-span-2 bg-[#141418] border border-white/10 rounded-lg px-2 py-1.5 text-xs text-zinc-100 outline-none tabular-nums" />
+                    <select id="lyricsEditBookSelect" class="col-span-4 bg-[#141418] border border-white/10 rounded-lg px-2 py-1.5 text-xs text-zinc-100 outline-none">
+                      <!-- Built-in + Custom SongBooks -->
+                    </select>
+                  </div>
+
+                  <!-- Song Model v2 Metadata: Playback Sequence, Musical Key & Worship Tags -->
+                  <div class="grid grid-cols-12 gap-1.5">
+                    <input id="lyricsEditSequenceInput" type="text" placeholder="Order (optional): C1 V1 C1 V2 C1" class="col-span-5 bg-[#141418] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-200 outline-none" title="Optional worship arrangement order for → stepping" />
+                    <input id="lyricsEditKeyInput" type="text" placeholder="Key (e.g. G)" class="col-span-2 bg-[#141418] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-200 outline-none" title="Operator-only musical key (never shown on TV)" />
+                    <input id="lyricsEditTagsInput" type="text" placeholder="Tags: Praise, Christmas, Communion" class="col-span-5 bg-[#141418] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-zinc-200 outline-none" />
+                  </div>
+
+                  <!-- Quick Inline Custom SongBook Creator -->
+                  <div id="lyricsNewBookInlineBar" class="hidden flex items-center gap-1.5 p-2 rounded-lg bg-white/[0.04] border border-white/10">
+                    <input id="inputNewSongBookName" type="text" placeholder="New SongBook Name (e.g. Carols 2025, Youth)..." class="flex-1 bg-[#09090b] border border-white/10 rounded px-2 py-1 text-xs text-zinc-100 outline-none" />
+                    <select id="selectNewSongBookLang" class="bg-[#09090b] border border-white/10 rounded px-2 py-1 text-xs text-zinc-100 outline-none">
+                      <option value="te">Telugu</option>
+                      <option value="en">English</option>
+                    </select>
+                    <button id="btnConfirmCreateSongBook" type="button" class="px-2.5 py-1 rounded bg-white text-zinc-950 font-semibold text-xs">Create</button>
+                  </div>
+
+                  <!-- 1-Click Section Insert Chips + Auto-Format 2-Line Helper -->
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1">
+                      <button type="button" data-ins-sec="C1" class="lyr-ins-sec px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[10px] font-semibold">+ C1</button>
+                      <button type="button" data-ins-sec="V1" class="lyr-ins-sec px-2 py-0.5 rounded bg-white/[0.07] text-zinc-200 border border-white/15 text-[10px] font-semibold">+ V1</button>
+                      <button type="button" data-ins-sec="V2" class="lyr-ins-sec px-2 py-0.5 rounded bg-white/[0.07] text-zinc-200 border border-white/15 text-[10px] font-semibold">+ V2</button>
+                      <button type="button" data-ins-sec="V3" class="lyr-ins-sec px-2 py-0.5 rounded bg-white/[0.07] text-zinc-200 border border-white/15 text-[10px] font-semibold">+ V3</button>
+                      <button type="button" data-ins-sec="P1" class="lyr-ins-sec px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/35 text-[10px] font-semibold">+ P1</button>
+                      <button type="button" data-ins-sec="B1" class="lyr-ins-sec px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/35 text-[10px] font-semibold">+ B1</button>
+                      <button type="button" data-ins-sec="T1" class="lyr-ins-sec px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[10px] font-semibold">+ T1</button>
+                    </div>
+                    <button id="btnLyricsAutoFormat2Line" type="button" class="px-2 py-0.5 rounded bg-white/[0.07] hover:bg-white/[0.14] text-zinc-200 border border-white/15 text-[10px] font-medium transition" title="Split pasted text cleanly into 2-line musical phrases">
+                      Auto-Split 2-Line
+                    </button>
+                  </div>
+
+                  <textarea id="lyricsVideoPsalmTextarea" rows="12" placeholder="C1&#10;First musical phrase&#10;Second musical phrase&#10;&#10;V1&#10;Verse line 1&#10;Verse line 2" class="w-full flex-1 bg-[#141418] border border-white/10 rounded-lg p-3 text-xs text-zinc-100 outline-none leading-relaxed telugu-font-sans"></textarea>
+                </div>
+
+                <!-- RIGHT PANE: LIVE SLIDE BREAKDOWN & LOWER-THIRD LINE CHECK -->
+                <div class="md:col-span-5 flex flex-col gap-2">
+                  <div class="flex items-center justify-between text-[11px] text-zinc-400">
+                    <span class="font-medium text-zinc-200">Live Slide Preview</span>
+                    <span id="lyricsModalSlideCount" class="tabular-nums">0 slides</span>
+                  </div>
+                  <div id="lyricsModalLivePreview" class="flex-1 max-h-[340px] overflow-y-auto flex flex-col gap-1.5 pr-1">
+                    <!-- Populated live as you type -->
+                  </div>
+                </div>
+              </div>
+              <div class="px-4 py-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 bg-[#0b0b0e]">
+                <div class="flex items-center gap-2">
+                  <button id="btnLyricsSaveVerified" type="button" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition">
+                    Save ✓ Verified
+                  </button>
+                  <button id="btnLyricsDeleteOrReset" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs transition">
+                    Delete Song
+                  </button>
+                  <button id="btnLyricsCopyVp" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 border border-white/10 text-xs transition">
+                    Copy VideoPsalm Text
+                  </button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/10 text-xs cursor-pointer transition">
+                    <span>Import .json / .vpc / .txt</span>
+                    <input id="inputImportVideoPsalmFile" type="file" accept=".json,.vpc,.txt" class="hidden" />
+                  </label>
+                  <button id="btnExportVerifiedSongs" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 border border-white/10 text-xs transition">
+                    Export SongBooks
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB PANEL 3: CUSTOM BOOK NAMES / ANY LANGUAGE EDITOR -->
+          <div id="panelCustomLang" class="hidden flex-1 flex flex-col gap-2.5 text-xs">
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Customize book names for any regional dialect or language. Selecting <strong>"Custom Book Names"</strong> in the language menu uses your custom labels below.
+            </p>
+            <div class="flex items-center gap-2">
+              <button id="btnCopyTeluguToCustom" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+                Load Telugu Defaults
+              </button>
+              <button id="btnCopyEnglishToCustom" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+                Load English Defaults
+              </button>
+              <button id="btnSaveCustomBookNames" type="button" class="ml-auto px-3 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
+                Save Changes
+              </button>
+            </div>
+            <div id="customBooksEditorList" class="max-h-[180px] overflow-y-auto border border-slate-800 rounded-lg divide-y divide-slate-800/60 bg-slate-950/60 p-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER BAR WITH WORKSPACE-AWARE QUICK HOTKEY STRIP -->
+    <footer class="bg-[#09090b] border-t border-white/[0.08] px-3 py-1.5 text-[11px] text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+      <div id="footerHintsBible" class="flex flex-wrap items-center gap-3">
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">/</kbd> Quick Ref</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Enter</kbd> Go Live</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Space</kbd> Show/Hide</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Esc</kbd> Hide All</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">← / →</kbd> Prev / Next Verse</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">C</kbd> Whole Ch</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Alt+F</kbd> Full Screen</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Shift+←/→</kbd> Range</span>
+      </div>
+      <div id="footerHintsMedia" class="hidden flex flex-wrap items-center gap-3">
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Enter</kbd> Play / Show On Air</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Space</kbd> Toggle Air</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Esc</kbd> Close / Hide</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">← / →</kbd> Prev / Next Deck Slide</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Ctrl+V</kbd> Paste Image</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Alt+P</kbd> Quick Air</span>
+      </div>
+      <div id="footerHintsLyrics" class="hidden flex flex-wrap items-center gap-3">
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Enter</kbd> Show Lyrics</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Space</kbd> Toggle Air</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">← / →</kbd> Prev / Next Stanza</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">C</kbd> Jump to Chorus</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white/[0.06] border border-white/[0.10] rounded text-zinc-200 tabular-nums">Esc</kbd> Hide Lyrics</span>
+      </div>
+      <div id="toastNotification" class="text-xs font-semibold text-amber-200 opacity-0 transition-opacity duration-300">
+        Ready
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL 1: OBS STUDIO SETUP & URL MODES ==================== -->
+  <div id="obsSetupModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-white">OBS Studio & Standalone Broadcast Setup</h2>
+          <p class="text-xs text-slate-400">Uses native HTML5 BroadcastChannel + LocalStorage sync (Just like Animated Lower Thirds, zero plugins required)</p>
+        </div>
+        <button id="btnCloseObsModal" type="button" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <!-- Automatic One-Click Setup Script Generator -->
+        <div class="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/10 border border-amber-500/40">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <h3 class="font-bold text-amber-300 text-sm">⚡ Automatic Setup (Windows 1-Click Installer)</h3>
+            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">Recommended</span>
+          </div>
+          <p class="text-slate-300 mb-2.5">
+            Download and run the automatic setup script in the same folder as this HTML file. It automatically creates <code class="text-amber-300 font-mono">C:\OBS-VakyaCast\</code>, generates <code class="text-emerald-300 font-mono">obs_dock.html</code> &amp; <code class="text-sky-300 font-mono">obs_overlay.html</code>, builds an importable OBS Scene JSON, creates a Standalone Desktop App shortcut, and copies the Dock URL to your clipboard!
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnDownloadBatSetup" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shadow">
+              ⬇ Download Auto-Setup Script (Setup-VakyaCast-OBS.bat)
+            </button>
+            <button id="btnDownloadBridgeBat" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition shadow">
+              🌐 Download Chrome-to-OBS Bridge (Start-Browser-To-OBS-Bridge.bat)
+            </button>
+            <button id="btnDownloadObsSceneJson" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 font-semibold transition">
+              📦 Download OBS Scene JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <h3 class="font-bold text-amber-400 mb-1">Manual Setup Inside OBS Studio (2 Minutes)</h3>
+          <ol class="list-decimal list-inside space-y-2 text-slate-300">
+            <li>
+              <strong>Add the Control Dock in OBS:</strong> Go to top menu <strong>Docks → Custom Browser Docks</strong>, set Dock Name to <code class="text-white">Bible Lower Third</code>, and paste this URL:
+              <div class="mt-1 flex items-center gap-1.5">
+                <code id="generatedDockUrlCode" class="flex-1 p-1.5 rounded bg-slate-900 text-emerald-300 font-mono select-all truncate">file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=dock</code>
+                <button id="btnCopyDockUrl" type="button" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold shrink-0">📋 Copy Dock URL</button>
+              </div>
+            </li>
+            <li>
+              <strong>Add the Transparent Overlay in OBS:</strong> In your Scene, click <strong>+ → Browser</strong>, uncheck <em>"Local file"</em>, set Width <code class="text-white">1920</code> &amp; Height <code class="text-white">1080</code>, and paste this URL:
+              <div class="mt-1 flex items-center gap-1.5">
+                <code id="generatedOverlayUrlCode" class="flex-1 p-1.5 rounded bg-slate-900 text-sky-300 font-mono select-all truncate">file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=overlay</code>
+                <button id="btnCopyOverlayUrl" type="button" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold shrink-0">📋 Copy Overlay URL</button>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <h3 class="font-bold text-emerald-400 mb-1">Standalone Mode (Outside OBS / Dual Monitor / Chroma Key)</h3>
+          <p>Click <strong>"↗ Pop-out Overlay"</strong> in the top bar. It opens a synchronized broadcast overlay window you can place on a second monitor/projector or capture via Window Capture.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <span class="text-slate-400">Preview View Mode right now:</span>
+          <button id="btnSwitchModeStudio" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">Studio Split View</button>
+          <button id="btnSwitchModeOverlayTest" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">Test Fullscreen Overlay View</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: KEYBOARD HOTKEYS GUIDE ==================== -->
+  <div id="hotkeysModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-base font-bold text-white">⌨️ Fast Presentation Keyboard Shortcuts</h2>
+        <button id="btnCloseHotkeysModal" type="button" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-300">Focus Smart Search Bar</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded font-mono font-bold">/ or Ctrl+K</kbd>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-300">Go Live / Update Verse</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded font-mono font-bold">Enter</kbd>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-300">Toggle Show / Hide</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-white rounded font-mono font-bold">Spacebar</kbd>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-300">Instant Panic Hide</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-rose-400 rounded font-mono font-bold">Escape</kbd>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-300">Next / Previous Verse</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-sky-300 rounded font-mono font-bold">→ or ←</kbd>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-300">Expand / Shrink Range</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded font-mono font-bold">Shift + →/←</kbd>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-300">Add Selection to Queue</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-indigo-300 rounded font-mono font-bold">Shift + Enter</kbd>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-300">Fire Queue Slot 1–9</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded font-mono font-bold">Alt + 1..9</kbd>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-300">Cycle Language</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded font-mono font-bold">L</kbd>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-300">Toggle Bilingual Sub-label</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-sky-300 rounded font-mono font-bold">B</kbd>
+        </div>
+      </div>
+      <div class="text-[11px] text-slate-400 bg-slate-950 p-3 rounded-lg border border-slate-800">
+        <strong>Smart Command Examples:</strong> Type <code class="text-amber-300 font-mono">yoh 15:4</code>, <code class="text-amber-300 font-mono">yoh 15:4-15</code>, <code class="text-amber-300 font-mono">jn 15 4 15</code>, <code class="text-amber-300 font-mono">ps 23:1-6</code>, <code class="text-amber-300 font-mono">1sam 3:1-10</code>, or <code class="text-amber-300 font-mono">యోహాను 15:4-15</code> and hit <strong>Enter</strong>!
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: FULL BILINGUAL BIBLE DATABASE MANAGER ==================== -->
+  <div id="bibleSyncModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Full 66-Book Bilingual Bible Engine (Telugu O.V. BSI + English KJV)</h2>
+          <p class="text-xs text-slate-400">పరిశుద్ధ గ్రంథము (O.V. Bible — Bible Society of India) &amp; 1769 King James Version (31,102 Verses × 2)</p>
+        </div>
+        <button id="btnCloseBibleSyncModal" type="button" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-400">IndexedDB Offline Cache Status (<code class="font-mono">VakyaCastBibleDB_v1</code>)</span>
+            <span id="bibleCacheStatsBadge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Ready</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="bibleSyncProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 18%;"></div>
+          </div>
+          <p id="bibleSyncStatusText" class="text-[11px] text-slate-400">
+            Core sermon chapters are pre-bundled inline. Any book you select automatically fetches from GitHub Raw CDN and caches in IndexedDB, or click below to cache all 66 books for 100% offline use.
+          </p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="btnSyncAll66BooksNow" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition">
+              Sync All 66 Books Offline Now (Telugu OV + KJV)
+            </button>
+            <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-semibold cursor-pointer transition">
+              <span>Import Local Bible JSON / XML</span>
+              <input id="inputImportBibleFiles" type="file" accept=".json,.xml" multiple class="hidden" />
+            </label>
+            <button id="btnDownloadOfflineBibleFetcherBat" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-semibold transition">
+              Download Offline Downloader (.BAT)
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+          <div class="font-bold text-amber-300">Supported Open-Source Bible Formats (Auto-Detected on Import):</div>
+          <ul class="list-disc list-inside text-[11px] text-slate-400 space-y-1">
+            <li><strong>aruljohn/Bible-telugu</strong> (BSI Telugu O.V. per-book JSON, e.g. <code class="text-slate-200">John.json</code>, <code class="text-slate-200">Psalms.json</code>)</li>
+            <li><strong>aruljohn/Bible-kjv</strong> (Cambridge 1769 KJV per-book JSON)</li>
+            <li><strong>godlytalias/Bible-Database</strong> (Single-file whole Bible <code class="text-slate-200">bible.json</code> with <code class="text-slate-200">Book[].Chapter[].Verse[]</code>)</li>
+            <li><strong>sajeevavahini/bibles</strong> (Single-file <code class="text-slate-200">Telugu Bible (BSI).xml</code>)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING EXIT BUTTON FOR FULLSCREEN OVERLAY TEST ==================== -->
+  <button
+    id="btnExitOverlayTest"
+    type="button"
+    class="hidden fixed top-3 right-3 z-50 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-xs font-bold text-amber-400 border border-slate-700 shadow-lg"
+  >
+    ← Back to Studio Control Panel
+  </button>
