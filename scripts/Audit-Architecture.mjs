@@ -98,10 +98,19 @@ const requiredDocs = [
   'docs/adr/ADR-006.md',
   'docs/adr/ADR-007.md',
   'docs/runbooks/SUNDAY_RECOVERY_RUNBOOK.md',
-  'docs/incidents/README.md'
+  'docs/incidents/README.md',
+  'docs/USER_MANDATES.md'
 ];
 const missingDocs = requiredDocs.filter((d) => !fs.existsSync(path.join(ROOT, d)));
-check('Complete docs/blueprint, ADR-001..007 & Runbook', missingDocs.length === 0, missingDocs.length ? `missing: ${missingDocs.join(', ')}` : `${requiredDocs.length}/${requiredDocs.length} present`);
+check('Complete docs/blueprint, ADR-001..007, Runbook & USER_MANDATES.md', missingDocs.length === 0, missingDocs.length ? `missing: ${missingDocs.join(', ')}` : `${requiredDocs.length}/${requiredDocs.length} present`);
+
+// 2b. Owner Mandate M-02: 0.00ms Synchronous <head> Receiver Guard (OBS Refresh NEVER flashes Studio UI)
+const headHtml = fs.readFileSync(path.join(ROOT, 'src/template/head.html'), 'utf8');
+check(
+  'Owner Mandate M-02: 0ms <head> vc-boot-receiver pre-paint guard hides #appRoot',
+  headHtml.includes('vc-boot-receiver') && headHtml.includes('display: none !important'),
+  'src/template/head.html'
+);
 
 // 3. Single Compiled Artifact (ADR-001)
 check('Root bible_lower_third_studio.html exists', fs.existsSync(path.join(ROOT, 'bible_lower_third_studio.html')));

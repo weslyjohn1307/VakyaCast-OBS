@@ -821,27 +821,27 @@
 
       if (isDual) {
         if (primaryLen <= 80) {
-          baseRefRem = 4.50; baseSubRefRem = 1.90; baseTeRem = 3.90; baseEnRem = 3.10;
+          baseRefRem = 4.90; baseSubRefRem = 1.95; baseTeRem = 3.85; baseEnRem = 3.05;
         } else if (primaryLen <= 200) {
-          baseRefRem = 4.20; baseSubRefRem = 1.80; baseTeRem = 3.50; baseEnRem = 2.75;
+          baseRefRem = 4.50; baseSubRefRem = 1.82; baseTeRem = 3.45; baseEnRem = 2.70;
         } else if (primaryLen <= 350) {
-          baseRefRem = 3.70; baseSubRefRem = 1.62; baseTeRem = 2.90; baseEnRem = 2.30;
+          baseRefRem = 3.95; baseSubRefRem = 1.65; baseTeRem = 2.85; baseEnRem = 2.25;
         } else if (primaryLen <= 560) {
-          baseRefRem = 3.30; baseSubRefRem = 1.48; baseTeRem = 2.45; baseEnRem = 1.95;
+          baseRefRem = 3.55; baseSubRefRem = 1.50; baseTeRem = 2.40; baseEnRem = 1.90;
         } else {
-          baseRefRem = 3.00; baseSubRefRem = 1.35; baseTeRem = 2.05; baseEnRem = 1.68;
+          baseRefRem = 3.20; baseSubRefRem = 1.38; baseTeRem = 2.00; baseEnRem = 1.65;
         }
       } else {
         if (primaryLen <= 75) {
-          baseRefRem = 5.20; baseSubRefRem = 2.10; baseTeRem = 4.70; baseEnRem = 4.00;
+          baseRefRem = 5.65; baseSubRefRem = 2.15; baseTeRem = 4.55; baseEnRem = 3.90;
         } else if (primaryLen <= 200) {
-          baseRefRem = 4.80; baseSubRefRem = 2.00; baseTeRem = 4.20; baseEnRem = 3.60;
+          baseRefRem = 5.15; baseSubRefRem = 2.02; baseTeRem = 4.05; baseEnRem = 3.50;
         } else if (primaryLen <= 350) {
-          baseRefRem = 4.30; baseSubRefRem = 1.82; baseTeRem = 3.50; baseEnRem = 3.00;
+          baseRefRem = 4.55; baseSubRefRem = 1.85; baseTeRem = 3.40; baseEnRem = 2.95;
         } else if (primaryLen <= 560) {
-          baseRefRem = 3.80; baseSubRefRem = 1.62; baseTeRem = 2.90; baseEnRem = 2.50;
+          baseRefRem = 4.00; baseSubRefRem = 1.65; baseTeRem = 2.85; baseEnRem = 2.45;
         } else {
-          baseRefRem = 3.40; baseSubRefRem = 1.48; baseTeRem = 2.40; baseEnRem = 2.10;
+          baseRefRem = 3.60; baseSubRefRem = 1.50; baseTeRem = 2.35; baseEnRem = 2.05;
         }
       }
 
@@ -934,7 +934,7 @@
               class="fs-stage-ref w-full flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"
               style="padding: ${hdrPadY}rem ${hdrPadX}rem; background: ${cardHeaderBg}; border-bottom: 1px solid ${hairlineColor}; border-top-left-radius: ${cardRadius}; border-top-right-radius: ${cardRadius};"
             >
-              <span style="color: ${effTheme.badgeColor}; font-size: ${(baseRefRem * 0.84 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+              <span style="color: ${effTheme.badgeColor}; font-size: ${(baseRefRem * 0.96 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
                 ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
@@ -959,7 +959,7 @@
               class="fs-stage-ref fs-liquid-glass-pill inline-flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1"
               style="padding: ${pillPadY}rem ${pillPadX}rem; background: ${pillBg}; border: 1px solid ${pillBorder}; border-radius: 9999px;"
             >
-              <span class="relative z-10" style="color: ${pillTextColor}; font-size: ${(baseRefRem * 0.86 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+              <span class="relative z-10" style="color: ${pillTextColor}; font-size: ${(baseRefRem * 0.96 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
                 ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
@@ -984,7 +984,7 @@
               class="fs-stage-ref fs-anchored-bar inline-flex flex-wrap items-baseline justify-center gap-x-5 gap-y-1"
               style="padding: ${barPadY}rem ${barPadX}rem; background: ${pillBg}; border: 1px solid ${pillBorder}; border-radius: ${barRadius};"
             >
-              <span style="color: ${pillTextColor}; font-size: ${(baseRefRem * 0.84 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+              <span style="color: ${pillTextColor}; font-size: ${(baseRefRem * 0.96 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
                 ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
@@ -1032,7 +1032,7 @@
               class="fs-stage-ref inline-flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1"
               style="padding: ${tagPadY}rem ${tagPadX}rem; background: ${tagSurfaceBg}; border: 1px solid ${tagBorderColor}; border-radius: 8px;"
             >
-              <span style="color: ${effTheme.badgeColor}; font-size: ${(baseRefRem * 0.90 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+              <span style="color: ${effTheme.badgeColor}; font-size: ${(baseRefRem * 0.98 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
                 ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `

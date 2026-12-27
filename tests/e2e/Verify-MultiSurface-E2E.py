@@ -140,17 +140,29 @@ def main():
             dock.wait_for_selector("#btnPresentNow", timeout=15000)
             time.sleep(0.6)
 
-            # 1. I-1 Zero-Flash Overlay Cold Boot
+            # 1. I-1 & M-02 Zero-Flash Overlay Cold Boot + Pre-Paint Studio Lock
             cold = overlay_visible_plates(overlay)
+            app_root_guard = overlay.evaluate("""() => {
+              const ar = document.getElementById('appRoot');
+              return {
+                hasGuardCls: document.documentElement.classList.contains('vc-boot-receiver'),
+                appDisplay: ar ? getComputedStyle(ar).display : 'missing'
+              };
+            }""")
             check("I-1 Zero-Flash Overlay Cold Boot", cold["visibleCount"] == 0, f"visible_plates={cold['visibleCount']}")
+            check("M-02 OBS Receiver Pre-Paint Lock (#appRoot hidden at 0ms)",
+                  app_root_guard["hasGuardCls"] and app_root_guard["appDisplay"] == "none",
+                  json.dumps(app_root_guard))
 
             # 2. I-6 Preview-First Safety: passive quick-ref lookup stages preview without hijacking overlay
+            studio.click("#btnPresModeLowerThird")
+            time.sleep(0.15)
             studio.fill("#quickCommandInput", "john 3:16")
             time.sleep(0.35)
             after_stage = overlay_visible_plates(overlay)
             check("I-6 Preview-First Safety (passive input does NOT go live)", after_stage["visibleCount"] == 0, f"visible_plates={after_stage['visibleCount']}")
 
-            # 3. I-2 Bible Present -> Live propagation to Overlay & Stage
+            # 3. I-2 Bible Present -> Live propagation to Overlay & Stage + M-01 Ref > Verse Check (Lower-Third)
             studio.click("#btnPresentNow")
             bible_synced = False
             bible_info = {}
@@ -161,9 +173,48 @@ def main():
                     bible_synced = True
                     break
             check("I-2 Bible Present propagates to ?mode=overlay", bible_synced, f"plates={bible_info.get('visibleCount')} text={bible_info.get('text', '')[:60]}")
+
+            lt_typo = overlay.evaluate("""() => {
+              const refEl = document.querySelector('#pureOverlayRoot .lt-stage-book');
+              const verseEl = document.querySelector('#pureOverlayRoot .lt-stage-verse > div > div:first-child')
+                || document.querySelector('#pureOverlayRoot .lt-stage-verse');
+              return {
+                refPx: refEl ? parseFloat(getComputedStyle(refEl).fontSize) : 0,
+                versePx: verseEl ? parseFloat(getComputedStyle(verseEl).fontSize) : 0,
+                refText: (refEl?.innerText || '').trim()
+              };
+            }""")
+            check("M-01 Lower-Third Bible Hierarchy: Reference > Verse",
+                  lt_typo["refPx"] > lt_typo["versePx"] and lt_typo["versePx"] > 0,
+                  f"ref={lt_typo['refPx']}px vs verse={lt_typo['versePx']}px ({lt_typo['refText']})")
             snap(studio, "01_studio_1440x900.png")
             snap(overlay, "02_overlay_bible_1920x1080.png")
             snap(dock, "05_dock_460x800.png")
+
+            # 3b. M-01 Full-Screen Bible Hierarchy Check (Reference > Verse even after autoFit)
+            studio.click("#btnPresModeFullScreen")
+            fs_typo = {"refPx": 0, "versePx": 0, "refText": ""}
+            for _ in range(25):
+                time.sleep(0.18)
+                fs_typo = overlay.evaluate("""() => {
+                  const refEl = document.querySelector('#pureOverlayRoot .fs-stage-ref > span:first-child')
+                    || document.querySelector('#pureOverlayRoot .fs-stage-ref');
+                  const verseEl = document.querySelector('#pureOverlayRoot .fs-stage-verse [data-autofit-node="1"]');
+                  return {
+                    refPx: refEl ? parseFloat(getComputedStyle(refEl).fontSize) : 0,
+                    versePx: verseEl ? parseFloat(getComputedStyle(verseEl).fontSize) : 0,
+                    refText: (refEl?.innerText || '').trim()
+                  };
+                }""")
+                if fs_typo["refPx"] > 0 and fs_typo["versePx"] > 0:
+                    break
+            check("M-01 Full-Screen Bible Hierarchy: Reference > Verse (post-autoFit)",
+                  fs_typo["refPx"] > fs_typo["versePx"] and fs_typo["versePx"] > 0,
+                  f"ref={fs_typo['refPx']}px vs verse={fs_typo['versePx']}px ({fs_typo['refText']})")
+            snap(overlay, "02b_overlay_bible_fs_1920x1080.png")
+            # Restore Lower-Third mode for calm default prefs
+            studio.click("#btnPresModeLowerThird")
+            time.sleep(0.2)
 
             # 4. I-4 Audience Screen Firewall on Bible Overlay
             bible_leaks = overlay.evaluate("""() => ({
@@ -173,6 +224,25 @@ def main():
             check("I-4 Audience Firewall (Bible): zero [2/4] broadcast tag on ?mode=overlay",
                   bible_leaks["broadcastTagCount"] == 0 and bible_leaks["stageStripCount"] == 0,
                   json.dumps(bible_leaks))
+
+            # 4b. M-02 OBS Browser Source Refresh Guard (reload ?mode=overlay while idle must NEVER show Studio UI or stale plate)
+            studio.keyboard.press("Escape")
+            time.sleep(0.35)
+            reset_bridge_idle()
+            overlay.reload(wait_until="domcontentloaded")
+            overlay.wait_for_selector("#pureOverlayRoot", timeout=15000)
+            time.sleep(0.45)
+            after_reload_guard = overlay.evaluate("""() => {
+              const ar = document.getElementById('appRoot');
+              return {
+                hasGuardCls: document.documentElement.classList.contains('vc-boot-receiver'),
+                appDisplay: ar ? getComputedStyle(ar).display : 'missing'
+              };
+            }""")
+            after_reload_plates = overlay_visible_plates(overlay)
+            check("M-02 OBS Refresh Safety: #appRoot stays display:none & 0 stale plates after reload()",
+                  after_reload_guard["hasGuardCls"] and after_reload_guard["appDisplay"] == "none" and after_reload_plates["visibleCount"] == 0,
+                  f"{json.dumps(after_reload_guard)} plates={after_reload_plates['visibleCount']}")
 
             # 5. Worship Lyrics 3-Screen Firewall (Overlay clean vs Stage confidence rich)
             studio.click("#btnWorkspaceLyrics")

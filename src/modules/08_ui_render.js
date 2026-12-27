@@ -1366,9 +1366,29 @@
             });
             if (inner.scrollHeight <= availH) lo = mid; else hi = mid;
           }
+          // M-01 Mandate: Reference MUST ALWAYS remain visibly larger (>= 1.18x) than the Verse body!
+          const refPrimaryEl = inner.querySelector('.fs-stage-ref > span:first-child') || inner.querySelector('.fs-stage-ref');
+          let refPx = refPrimaryEl ? (parseFloat(window.getComputedStyle(refPrimaryEl).fontSize) || 0) : 0;
+          let versePx = lo;
+          if (refPrimaryEl && refPx > 0) {
+            const targetRefPx = Math.max(refPx, Math.min(124 * scaleRatio, versePx * 1.20));
+            refPrimaryEl.style.fontSize = `${targetRefPx.toFixed(1)}px`;
+            refPx = targetRefPx;
+            if (versePx > refPx / 1.16) {
+              versePx = refPx / 1.18;
+            }
+          }
           nodes.forEach((n, idx) => {
-            n.style.fontSize = (idx === 1 ? lo * 0.80 : lo).toFixed(1) + 'px';
+            n.style.fontSize = (idx === 1 ? versePx * 0.80 : versePx).toFixed(1) + 'px';
           });
+          // Re-verify vertical fit after boosting reference so zero lines clip
+          if (inner.scrollHeight > availH && refPrimaryEl) {
+            const shrink = Math.max(0.62, (availH / inner.scrollHeight) * 0.98);
+            refPrimaryEl.style.fontSize = `${(refPx * shrink).toFixed(1)}px`;
+            nodes.forEach((n, idx) => {
+              n.style.fontSize = ((idx === 1 ? versePx * 0.80 : versePx) * shrink).toFixed(1) + 'px';
+            });
+          }
         }
       }
 

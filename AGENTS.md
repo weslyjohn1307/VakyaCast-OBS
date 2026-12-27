@@ -1,6 +1,6 @@
 # VakyaCast LT — Project Constitution (`AGENTS.md`)
 
-> **Lean Agent Entrypoint (<180 lines).** Detailed specs live on demand in `docs/blueprint/`, permanent decisions in `docs/adr/`, and path-scoped rules in `.cursor/rules/*.mdc`. Never bloat this file with directory trees, phase diaries, or append-only bug logs.
+> **Lean Agent Entrypoint (<180 lines).** **READ `docs/USER_MANDATES.md` FIRST** for Wesly's non-negotiable rules (append any new owner mandate there + add an automated test!). Detailed specs live on demand in `docs/blueprint/`, permanent decisions in `docs/adr/`, and path-scoped rules in `.cursor/rules/*.mdc`. Never bloat this file with directory trees, phase diaries, or append-only bug logs.
 
 ## 1. Identity & Runtime
 - **What:** Offline-first church broadcast presenter (**Bible Lower-Third / Full-Screen / Scene Overlay + Worship Lyrics + Sermon Media + Playable Message Title + Rear Stage Monitor**) for **OBS Studio (CEF)** and **Chrome/Edge**.
@@ -17,7 +17,7 @@
 
 ## 3. Non-Inferable Broadcast Gotchas (Hard Red Lines)
 1. **3-Screen Audience Firewall (`ADR-002`):** Congregation TV (`?mode=overlay`) MUST NEVER render operator or worship-band metadata (`C1`/`V1`/`V2` pills, `[2/4]` counter boxes, `"Next:"`, `"▪ End"`, live clock, shortcuts). Those belong strictly on `?mode=stage` and Operator Studio/Dock.
-2. **Zero-Flash Overlay Cold Boot (`ADR-004`):** `?mode=overlay` and `?mode=stage` ALWAYS initialize `isLive = false` + `visibility: hidden` and NEVER call `broadcastStateToOverlays()`.
+2. **Zero-Flash Overlay Cold Boot (`ADR-004`, `M-02`):** `?mode=overlay` and `?mode=stage` hide `#appRoot` synchronously at `0ms` in `<head>` (`html.vc-boot-receiver`), ALWAYS cold-boot `isLive = false` + `visibility: hidden` (never restore live state from stale `localStorage`), and NEVER call `broadcastStateToOverlays()`.
 3. **0ms Broadcast & Atomic Escape (`ADR-004`):** Emit sync packet and trigger OBS scene switch at `t = 0ms` BEFORE local exit animation. `Escape` clears all planes and executes at most **1** OBS `Center Stage` return switch.
 4. **Monotonic Sync Timestamps (`ADR-003`):** Reject incoming sync packets with `timestamp <= lastAppliedSyncTs`; sender stamps `Math.max(Date.now(), lastLocalMutationTs + 1)`.
 5. **GPU & Video Decoder Budget (`ADR-005`):** Always dispose outgoing `<video>` decoders (`pause() + removeAttribute('src') + load()`). WebGL rAF MUST pause when `document.hidden`, when off-air, or when covered by opaque video (`fsBgBlend === 'normal'`). Keep WebGL DPR/FPS lightweight for OBS encoder headroom.
@@ -28,6 +28,7 @@
 10. **Strict Shell Rule on Windows:** Shell is Windows PowerShell 5.1 — use `;` + `$LASTEXITCODE`, never `&&` / `||`.
 
 ## 4. Load-On-Demand Architecture & Design Map
+- **Owner's Non-Negotiable Mandates (MANDATORY):** `docs/USER_MANDATES.md` (M-01 Ref > Verse, M-02 OBS Refresh Guard, M-03..M-07)
 - **Vision, Personas & Non-Goals:** `docs/blueprint/Overview.md`
 - **Pinned Stack & Offline Constraints:** `docs/blueprint/Tech_stack.md`
 - **State Models, 5 FSMs & Invariants:** `docs/blueprint/Data_models.md`

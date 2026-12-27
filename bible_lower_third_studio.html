@@ -4,6 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VakyaCast — Bible Reference Lower-Third Studio & OBS Control Deck</title>
+  <!-- M-02 ZERO-FLASH OBS RECEIVER GUARD (Runs at 0.00ms BEFORE <body> parses so OBS Refresh can NEVER flash Studio UI!) -->
+  <script>
+    (function () {
+      var q = ((window.location.search || '') + (window.location.hash || '')).toLowerCase();
+      if (q.indexOf('mode=overlay') !== -1 || q.indexOf('mode=stage') !== -1) {
+        document.documentElement.classList.add('vc-boot-receiver');
+      }
+    })();
+  </script>
+  <style>
+    html.vc-boot-receiver,
+    html.vc-boot-receiver body {
+      background: transparent !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    html.vc-boot-receiver body > :not(#pureOverlayRoot):not(.vc-stage-confidence-root):not(svg),
+    html.vc-boot-receiver #appRoot,
+    html.vc-boot-receiver #obsModal,
+    html.vc-boot-receiver #shortcutsModal,
+    html.vc-boot-receiver #bibleImportModal {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  </style>
   <!-- Offline-First Vendor Bundles (100% Zero-Internet Sunday Service Reliability) -->
   <script src="vendor/tailwind-3.4.17.js"></script>
   <script src="vendor/gsap-3.12.5.min.js"></script>
@@ -12,9 +40,11 @@
   <script defer src="bibles/telugu_ov_bundle.js" onerror="void 0"></script>
   <script defer src="bibles/english_kjv_bundle.js" onerror="void 0"></script>
   <script defer src="songs/songs_church_bundle.js" onerror="void 0"></script>
+  <!-- Non-blocking web fonts (never stalls offline/slow church Wi-Fi on OBS Browser Source refresh) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&family=Anek+Telugu:wdth,wght@75..125,100..800&family=Gidugu&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Mallanna&family=Mandali&family=NTR&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Noto+Sans+Tamil:wght@500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;500;600;700;800;900&family=Noto+Serif+Telugu:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Ramabhadra&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&family=Sree+Krushnadevaraya&family=Suranna&family=Tenali+Ramakrishna&family=Timmana&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&family=Anek+Telugu:wdth,wght@75..125,100..800&family=Gidugu&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Mallanna&family=Mandali&family=NTR&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Noto+Sans+Tamil:wght@500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;600;700;800;900&family=Noto+Serif+Telugu:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Ramabhadra&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&family=Sree+Krushnadevaraya&family=Suranna&family=Tenali+Ramakrishna&family=Timmana&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
   <style>
 /* ============================================================================
  * VakyaCast LT — Unified Design Tokens (src/core/tokens.css)
@@ -8255,27 +8285,27 @@ body.vc-stage-confidence-mode {
 
       if (isDual) {
         if (primaryLen <= 80) {
-          baseRefRem = 4.50; baseSubRefRem = 1.90; baseTeRem = 3.90; baseEnRem = 3.10;
+          baseRefRem = 4.90; baseSubRefRem = 1.95; baseTeRem = 3.85; baseEnRem = 3.05;
         } else if (primaryLen <= 200) {
-          baseRefRem = 4.20; baseSubRefRem = 1.80; baseTeRem = 3.50; baseEnRem = 2.75;
+          baseRefRem = 4.50; baseSubRefRem = 1.82; baseTeRem = 3.45; baseEnRem = 2.70;
         } else if (primaryLen <= 350) {
-          baseRefRem = 3.70; baseSubRefRem = 1.62; baseTeRem = 2.90; baseEnRem = 2.30;
+          baseRefRem = 3.95; baseSubRefRem = 1.65; baseTeRem = 2.85; baseEnRem = 2.25;
         } else if (primaryLen <= 560) {
-          baseRefRem = 3.30; baseSubRefRem = 1.48; baseTeRem = 2.45; baseEnRem = 1.95;
+          baseRefRem = 3.55; baseSubRefRem = 1.50; baseTeRem = 2.40; baseEnRem = 1.90;
         } else {
-          baseRefRem = 3.00; baseSubRefRem = 1.35; baseTeRem = 2.05; baseEnRem = 1.68;
+          baseRefRem = 3.20; baseSubRefRem = 1.38; baseTeRem = 2.00; baseEnRem = 1.65;
         }
       } else {
         if (primaryLen <= 75) {
-          baseRefRem = 5.20; baseSubRefRem = 2.10; baseTeRem = 4.70; baseEnRem = 4.00;
+          baseRefRem = 5.65; baseSubRefRem = 2.15; baseTeRem = 4.55; baseEnRem = 3.90;
         } else if (primaryLen <= 200) {
-          baseRefRem = 4.80; baseSubRefRem = 2.00; baseTeRem = 4.20; baseEnRem = 3.60;
+          baseRefRem = 5.15; baseSubRefRem = 2.02; baseTeRem = 4.05; baseEnRem = 3.50;
         } else if (primaryLen <= 350) {
-          baseRefRem = 4.30; baseSubRefRem = 1.82; baseTeRem = 3.50; baseEnRem = 3.00;
+          baseRefRem = 4.55; baseSubRefRem = 1.85; baseTeRem = 3.40; baseEnRem = 2.95;
         } else if (primaryLen <= 560) {
-          baseRefRem = 3.80; baseSubRefRem = 1.62; baseTeRem = 2.90; baseEnRem = 2.50;
+          baseRefRem = 4.00; baseSubRefRem = 1.65; baseTeRem = 2.85; baseEnRem = 2.45;
         } else {
-          baseRefRem = 3.40; baseSubRefRem = 1.48; baseTeRem = 2.40; baseEnRem = 2.10;
+          baseRefRem = 3.60; baseSubRefRem = 1.50; baseTeRem = 2.35; baseEnRem = 2.05;
         }
       }
 
@@ -8368,7 +8398,7 @@ body.vc-stage-confidence-mode {
               class="fs-stage-ref w-full flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"
               style="padding: ${hdrPadY}rem ${hdrPadX}rem; background: ${cardHeaderBg}; border-bottom: 1px solid ${hairlineColor}; border-top-left-radius: ${cardRadius}; border-top-right-radius: ${cardRadius};"
             >
-              <span style="color: ${effTheme.badgeColor}; font-size: ${(baseRefRem * 0.84 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+              <span style="color: ${effTheme.badgeColor}; font-size: ${(baseRefRem * 0.96 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
                 ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
@@ -8393,7 +8423,7 @@ body.vc-stage-confidence-mode {
               class="fs-stage-ref fs-liquid-glass-pill inline-flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1"
               style="padding: ${pillPadY}rem ${pillPadX}rem; background: ${pillBg}; border: 1px solid ${pillBorder}; border-radius: 9999px;"
             >
-              <span class="relative z-10" style="color: ${pillTextColor}; font-size: ${(baseRefRem * 0.86 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+              <span class="relative z-10" style="color: ${pillTextColor}; font-size: ${(baseRefRem * 0.96 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
                 ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
@@ -8418,7 +8448,7 @@ body.vc-stage-confidence-mode {
               class="fs-stage-ref fs-anchored-bar inline-flex flex-wrap items-baseline justify-center gap-x-5 gap-y-1"
               style="padding: ${barPadY}rem ${barPadX}rem; background: ${pillBg}; border: 1px solid ${pillBorder}; border-radius: ${barRadius};"
             >
-              <span style="color: ${pillTextColor}; font-size: ${(baseRefRem * 0.84 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+              <span style="color: ${pillTextColor}; font-size: ${(baseRefRem * 0.96 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
                 ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
@@ -8466,7 +8496,7 @@ body.vc-stage-confidence-mode {
               class="fs-stage-ref inline-flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1"
               style="padding: ${tagPadY}rem ${tagPadX}rem; background: ${tagSurfaceBg}; border: 1px solid ${tagBorderColor}; border-radius: 8px;"
             >
-              <span style="color: ${effTheme.badgeColor}; font-size: ${(baseRefRem * 0.90 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
+              <span style="color: ${effTheme.badgeColor}; font-size: ${(baseRefRem * 0.98 * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.35em;">
                 ${fsStarMotifInline}${escapeHtml(headerPrimaryText)}
               </span>
               ${showParallelInHeader ? `
@@ -8999,15 +9029,15 @@ body.vc-stage-confidence-mode {
         const isEnOnly = ltMode === 'ref_en';
         const primaryLen = isEnOnly ? enProcessed.charLength : (isDual ? Math.max(teProcessed.charLength, enProcessed.charLength) : teProcessed.charLength);
 
-        let baseRefRem = 3.20, baseSubRem = 1.40, baseTeRem = 2.65, baseEnRem = 2.15;
+        let baseRefRem = 3.55, baseSubRem = 1.48, baseTeRem = 2.70, baseEnRem = 2.15;
         if (isDual) {
-          if (primaryLen <= 160) { baseRefRem = 2.95; baseTeRem = 2.35; baseEnRem = 1.85; }
-          else if (primaryLen <= 320) { baseRefRem = 2.60; baseTeRem = 1.95; baseEnRem = 1.55; }
-          else { baseRefRem = 2.30; baseTeRem = 1.65; baseEnRem = 1.32; }
+          if (primaryLen <= 160) { baseRefRem = 3.15; baseTeRem = 2.35; baseEnRem = 1.85; }
+          else if (primaryLen <= 320) { baseRefRem = 2.80; baseTeRem = 1.95; baseEnRem = 1.55; }
+          else { baseRefRem = 2.45; baseTeRem = 1.65; baseEnRem = 1.32; }
         } else {
-          if (primaryLen <= 150) { baseRefRem = 3.30; baseTeRem = 2.80; baseEnRem = 2.35; }
-          else if (primaryLen <= 320) { baseRefRem = 2.90; baseTeRem = 2.30; baseEnRem = 1.95; }
-          else { baseRefRem = 2.55; baseTeRem = 1.88; baseEnRem = 1.60; }
+          if (primaryLen <= 150) { baseRefRem = 3.55; baseTeRem = 2.75; baseEnRem = 2.30; }
+          else if (primaryLen <= 320) { baseRefRem = 3.10; baseTeRem = 2.30; baseEnRem = 1.95; }
+          else { baseRefRem = 2.70; baseTeRem = 1.88; baseEnRem = 1.60; }
         }
         const headerPrimaryText = isEnOnly ? splitEnCit : splitMainCit;
         const headerPrimaryFont = isEnOnly ? enFontStack : fontStack;
@@ -9177,6 +9207,10 @@ body.vc-stage-confidence-mode {
         enFontSize = '1.02rem';
       }
 
+      // M-01 Mandate: Scripture Reference MUST ALWAYS be visibly larger (>= 1.20x) than the Verse body!
+      const primaryVerseRem = showTeBlock ? parseFloat(teFontSize) : parseFloat(enFontSize);
+      const ltRefFontSize = `${Math.max(1.62, primaryVerseRem * 1.22).toFixed(2)}rem`;
+
       const ltDividerColor = isLtLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.13)';
       const ltTabBg = isLtLight
         ? 'linear-gradient(135deg, rgba(255, 253, 248, 0.99) 0%, rgba(244, 238, 226, 0.98) 100%)'
@@ -9205,7 +9239,7 @@ body.vc-stage-confidence-mode {
               >
                 <div class="lt-top-fillet" style="background: ${ltTopFillet}; border-top-left-radius: 6px; border-top-right-radius: 6px;"></div>
                 ${ltBannerStarSvg}
-                <span class="lt-stage-book text-lg sm:text-xl font-extrabold whitespace-nowrap" style="color: ${theme.badgeColor}; line-height: 1.40; letter-spacing: 0;">
+                <span class="lt-stage-book font-extrabold whitespace-nowrap" style="color: ${theme.badgeColor}; font-size: ${ltRefFontSize}; line-height: 1.40; letter-spacing: 0;">
                   ${escapeHtml(ltMode === 'ref_en' ? englishParallel : mainCitation)}
                 </span>
                 ${(showSub || ltMode === 'ref_dual') && renderState.lang !== 'en' && ltMode !== 'ref_en' ? `
@@ -10888,9 +10922,29 @@ body.vc-stage-confidence-mode {
             });
             if (inner.scrollHeight <= availH) lo = mid; else hi = mid;
           }
+          // M-01 Mandate: Reference MUST ALWAYS remain visibly larger (>= 1.18x) than the Verse body!
+          const refPrimaryEl = inner.querySelector('.fs-stage-ref > span:first-child') || inner.querySelector('.fs-stage-ref');
+          let refPx = refPrimaryEl ? (parseFloat(window.getComputedStyle(refPrimaryEl).fontSize) || 0) : 0;
+          let versePx = lo;
+          if (refPrimaryEl && refPx > 0) {
+            const targetRefPx = Math.max(refPx, Math.min(124 * scaleRatio, versePx * 1.20));
+            refPrimaryEl.style.fontSize = `${targetRefPx.toFixed(1)}px`;
+            refPx = targetRefPx;
+            if (versePx > refPx / 1.16) {
+              versePx = refPx / 1.18;
+            }
+          }
           nodes.forEach((n, idx) => {
-            n.style.fontSize = (idx === 1 ? lo * 0.80 : lo).toFixed(1) + 'px';
+            n.style.fontSize = (idx === 1 ? versePx * 0.80 : versePx).toFixed(1) + 'px';
           });
+          // Re-verify vertical fit after boosting reference so zero lines clip
+          if (inner.scrollHeight > availH && refPrimaryEl) {
+            const shrink = Math.max(0.62, (availH / inner.scrollHeight) * 0.98);
+            refPrimaryEl.style.fontSize = `${(refPx * shrink).toFixed(1)}px`;
+            nodes.forEach((n, idx) => {
+              n.style.fontSize = ((idx === 1 ? versePx * 0.80 : versePx) * shrink).toFixed(1) + 'px';
+            });
+          }
         }
       }
 
@@ -11909,16 +11963,16 @@ body.vc-stage-confidence-mode {
           window.VakyaCastV2.stageConfidence.startStageConfidenceMode(() => getLiveRenderState());
         }
       }
-      // Safe Cold-Boot Policy: Never accidentally flash live on fresh OBS launch
+      // Safe Cold-Boot Policy (M-02 / ADR-004): OBS Refresh NEVER flashes stale localStorage live on Program TV!
       else if (mode === 'overlay') {
         const savedOverlayState = safeGetStorage(STORAGE_KEY_STATE);
         if (savedOverlayState) {
           applySyncedPayload(savedOverlayState);
         }
-        state.isLive = savedOverlayState ? Boolean(savedOverlayState.isLive) : false;
-        state.mediaIsLive = savedOverlayState ? Boolean(savedOverlayState.mediaIsLive) : false;
-        state.lyricsIsLive = savedOverlayState ? Boolean(savedOverlayState.lyricsIsLive) : false;
-        if (!state.mediaIsLive) state.titlePhase = 'idle';
+        state.isLive = false;
+        state.mediaIsLive = false;
+        state.lyricsIsLive = false;
+        state.titlePhase = 'idle';
         enableFullscreenOverlayMode(false);
         // Lock live overlay output to the IDENTICAL 1920x1080 virtual coordinate frame as Studio Monitor!
         const ovRoot = document.getElementById('pureOverlayRoot');

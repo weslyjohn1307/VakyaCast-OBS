@@ -485,15 +485,15 @@
         const isEnOnly = ltMode === 'ref_en';
         const primaryLen = isEnOnly ? enProcessed.charLength : (isDual ? Math.max(teProcessed.charLength, enProcessed.charLength) : teProcessed.charLength);
 
-        let baseRefRem = 3.20, baseSubRem = 1.40, baseTeRem = 2.65, baseEnRem = 2.15;
+        let baseRefRem = 3.55, baseSubRem = 1.48, baseTeRem = 2.70, baseEnRem = 2.15;
         if (isDual) {
-          if (primaryLen <= 160) { baseRefRem = 2.95; baseTeRem = 2.35; baseEnRem = 1.85; }
-          else if (primaryLen <= 320) { baseRefRem = 2.60; baseTeRem = 1.95; baseEnRem = 1.55; }
-          else { baseRefRem = 2.30; baseTeRem = 1.65; baseEnRem = 1.32; }
+          if (primaryLen <= 160) { baseRefRem = 3.15; baseTeRem = 2.35; baseEnRem = 1.85; }
+          else if (primaryLen <= 320) { baseRefRem = 2.80; baseTeRem = 1.95; baseEnRem = 1.55; }
+          else { baseRefRem = 2.45; baseTeRem = 1.65; baseEnRem = 1.32; }
         } else {
-          if (primaryLen <= 150) { baseRefRem = 3.30; baseTeRem = 2.80; baseEnRem = 2.35; }
-          else if (primaryLen <= 320) { baseRefRem = 2.90; baseTeRem = 2.30; baseEnRem = 1.95; }
-          else { baseRefRem = 2.55; baseTeRem = 1.88; baseEnRem = 1.60; }
+          if (primaryLen <= 150) { baseRefRem = 3.55; baseTeRem = 2.75; baseEnRem = 2.30; }
+          else if (primaryLen <= 320) { baseRefRem = 3.10; baseTeRem = 2.30; baseEnRem = 1.95; }
+          else { baseRefRem = 2.70; baseTeRem = 1.88; baseEnRem = 1.60; }
         }
         const headerPrimaryText = isEnOnly ? splitEnCit : splitMainCit;
         const headerPrimaryFont = isEnOnly ? enFontStack : fontStack;
@@ -663,6 +663,10 @@
         enFontSize = '1.02rem';
       }
 
+      // M-01 Mandate: Scripture Reference MUST ALWAYS be visibly larger (>= 1.20x) than the Verse body!
+      const primaryVerseRem = showTeBlock ? parseFloat(teFontSize) : parseFloat(enFontSize);
+      const ltRefFontSize = `${Math.max(1.62, primaryVerseRem * 1.22).toFixed(2)}rem`;
+
       const ltDividerColor = isLtLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.13)';
       const ltTabBg = isLtLight
         ? 'linear-gradient(135deg, rgba(255, 253, 248, 0.99) 0%, rgba(244, 238, 226, 0.98) 100%)'
@@ -691,7 +695,7 @@
               >
                 <div class="lt-top-fillet" style="background: ${ltTopFillet}; border-top-left-radius: 6px; border-top-right-radius: 6px;"></div>
                 ${ltBannerStarSvg}
-                <span class="lt-stage-book text-lg sm:text-xl font-extrabold whitespace-nowrap" style="color: ${theme.badgeColor}; line-height: 1.40; letter-spacing: 0;">
+                <span class="lt-stage-book font-extrabold whitespace-nowrap" style="color: ${theme.badgeColor}; font-size: ${ltRefFontSize}; line-height: 1.40; letter-spacing: 0;">
                   ${escapeHtml(ltMode === 'ref_en' ? englishParallel : mainCitation)}
                 </span>
                 ${(showSub || ltMode === 'ref_dual') && renderState.lang !== 'en' && ltMode !== 'ref_en' ? `

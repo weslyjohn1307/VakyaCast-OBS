@@ -4,6 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VakyaCast — Bible Reference Lower-Third Studio & OBS Control Deck</title>
+  <!-- M-02 ZERO-FLASH OBS RECEIVER GUARD (Runs at 0.00ms BEFORE <body> parses so OBS Refresh can NEVER flash Studio UI!) -->
+  <script>
+    (function () {
+      var q = ((window.location.search || '') + (window.location.hash || '')).toLowerCase();
+      if (q.indexOf('mode=overlay') !== -1 || q.indexOf('mode=stage') !== -1) {
+        document.documentElement.classList.add('vc-boot-receiver');
+      }
+    })();
+  </script>
+  <style>
+    html.vc-boot-receiver,
+    html.vc-boot-receiver body {
+      background: transparent !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    html.vc-boot-receiver body > :not(#pureOverlayRoot):not(.vc-stage-confidence-root):not(svg),
+    html.vc-boot-receiver #appRoot,
+    html.vc-boot-receiver #obsModal,
+    html.vc-boot-receiver #shortcutsModal,
+    html.vc-boot-receiver #bibleImportModal {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  </style>
   <!-- Offline-First Vendor Bundles (100% Zero-Internet Sunday Service Reliability) -->
   <script src="vendor/tailwind-3.4.17.js"></script>
   <script src="vendor/gsap-3.12.5.min.js"></script>
@@ -12,6 +40,7 @@
   <script defer src="bibles/telugu_ov_bundle.js" onerror="void 0"></script>
   <script defer src="bibles/english_kjv_bundle.js" onerror="void 0"></script>
   <script defer src="songs/songs_church_bundle.js" onerror="void 0"></script>
+  <!-- Non-blocking web fonts (never stalls offline/slow church Wi-Fi on OBS Browser Source refresh) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&family=Anek+Telugu:wdth,wght@75..125,100..800&family=Gidugu&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Mallanna&family=Mandali&family=NTR&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Noto+Sans+Tamil:wght@500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;500;600;700;800;900&family=Noto+Serif+Telugu:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Ramabhadra&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&family=Sree+Krushnadevaraya&family=Suranna&family=Tenali+Ramakrishna&family=Timmana&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&family=Anek+Telugu:wdth,wght@75..125,100..800&family=Gidugu&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Mallanna&family=Mandali&family=NTR&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Noto+Sans+Tamil:wght@500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;600;700;800;900&family=Noto+Serif+Telugu:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Ramabhadra&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&family=Sree+Krushnadevaraya&family=Suranna&family=Tenali+Ramakrishna&family=Timmana&display=swap" rel="stylesheet" media="print" onload="this.media='all'">

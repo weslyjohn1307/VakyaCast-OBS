@@ -193,16 +193,16 @@
           window.VakyaCastV2.stageConfidence.startStageConfidenceMode(() => getLiveRenderState());
         }
       }
-      // Safe Cold-Boot Policy: Never accidentally flash live on fresh OBS launch
+      // Safe Cold-Boot Policy (M-02 / ADR-004): OBS Refresh NEVER flashes stale localStorage live on Program TV!
       else if (mode === 'overlay') {
         const savedOverlayState = safeGetStorage(STORAGE_KEY_STATE);
         if (savedOverlayState) {
           applySyncedPayload(savedOverlayState);
         }
-        state.isLive = savedOverlayState ? Boolean(savedOverlayState.isLive) : false;
-        state.mediaIsLive = savedOverlayState ? Boolean(savedOverlayState.mediaIsLive) : false;
-        state.lyricsIsLive = savedOverlayState ? Boolean(savedOverlayState.lyricsIsLive) : false;
-        if (!state.mediaIsLive) state.titlePhase = 'idle';
+        state.isLive = false;
+        state.mediaIsLive = false;
+        state.lyricsIsLive = false;
+        state.titlePhase = 'idle';
         enableFullscreenOverlayMode(false);
         // Lock live overlay output to the IDENTICAL 1920x1080 virtual coordinate frame as Studio Monitor!
         const ovRoot = document.getElementById('pureOverlayRoot');

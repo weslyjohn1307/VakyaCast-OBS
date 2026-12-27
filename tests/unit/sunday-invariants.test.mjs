@@ -107,3 +107,19 @@ test('Store ON_AIR_TRANSITION accepts { surface } payload for bible_lt, lyrics_f
   assert.equal(st.mediaIsLive, true);
   assert.equal(st.lyricsIsLive, false);
 });
+
+test('Owner Mandate M-01: Reference font size MUST ALWAYS exceed Verse font size in Lower-Third & Full-Screen', () => {
+  const lyricsSrc = fs.readFileSync(path.join(ROOT, 'src/modules/06_lyrics_engine.js'), 'utf8');
+  const renderSrc = fs.readFileSync(path.join(ROOT, 'src/modules/08_ui_render.js'), 'utf8');
+  assert.match(lyricsSrc, /ltRefFontSize\s*=\s*`\$\{Math\.max\(/, 'Lower-Third ref must scale dynamically >= 1.22x verse size');
+  assert.match(lyricsSrc, /class="lt-stage-book[^"]*"[^>]*font-size:\s*\$\{ltRefFontSize\}/, 'Lower-Third .lt-stage-book must apply dynamic ltRefFontSize');
+  assert.match(renderSrc, /targetRefPx\s*=\s*Math\.max\(/, 'Full-Screen autoFit must enforce Reference > Verse ratio');
+});
+
+test('Owner Mandate M-02: ?mode=overlay cold-boot NEVER restores stale localStorage live flags & hides #appRoot pre-paint', () => {
+  const headHtml = fs.readFileSync(path.join(ROOT, 'src/template/head.html'), 'utf8');
+  const initSrc = fs.readFileSync(path.join(ROOT, 'src/modules/10_init_events.js'), 'utf8');
+  assert.match(headHtml, /vc-boot-receiver/, '<head> must tag receiver surfaces at 0ms before body paints');
+  assert.match(headHtml, /media="print"\s+onload="this\.media='all'"/, 'External Google Fonts link must be non-blocking for offline OBS');
+  assert.doesNotMatch(initSrc, /state\.isLive\s*=\s*Boolean\(savedOverlayState\.isLive\)/, 'Overlay cold boot must never restore stale isLive from localStorage');
+});
