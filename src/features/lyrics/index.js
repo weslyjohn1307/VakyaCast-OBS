@@ -35,6 +35,8 @@ export function parseLineWithCues(rawLine, opts = {}) {
   let text = String(rawLine || '').trim();
   const badges = [];
   let secondary = '';
+  // M-08 / ADR-002: Stage-only cue badges MUST be explicit opt-in (NEVER default-on for Congregation TV!)
+  const allowStageBadges = opts.showRepeatBadges === true && !opts.hideRepeatCues;
 
   const biMatch = text.match(/^(.*?)\s*(?:\|\|\||\/\/)\s*(.+)$/);
   if (biMatch) {
@@ -42,11 +44,14 @@ export function parseLineWithCues(rawLine, opts = {}) {
     secondary = biMatch[2].trim();
   }
 
+  // Strip inline structural songbook headers like [BRIDGE], [CHORUS], [VERSE 1], [PRE-CHORUS], [INTRO], [OUTRO], [TAG]
+  text = text.replace(/\[\s*(?:BRIDGE|CHORUS|PRE-?CHORUS|VERSE\s*\d*|INTRO|OUTRO|TAG|INTERLUDE|REFRAIN|PALLAVI|CHARANAM\s*\d*)\s*\]/gi, '').trim();
+
   const retMatches = text.match(/\|\|([^|\n]{1,42})\|\|/g);
   if (retMatches) {
     retMatches.forEach((tok) => {
       const inner = tok.replace(/\|\|/g, '').trim();
-      if (inner && opts.showRepeatBadges !== false && !opts.hideRepeatCues) {
+      if (inner && allowStageBadges) {
         badges.push({ type: 'return', label: `↩ ${inner}` });
       }
     });
@@ -56,7 +61,7 @@ export function parseLineWithCues(rawLine, opts = {}) {
   const repMatch = text.match(/[\(\[]\s*[x×]?\s*(\d{1,2})\s*[\)\]]\s*$/i);
   if (repMatch) {
     const count = parseInt(repMatch[1], 10);
-    if (count >= 2 && count <= 12 && opts.showRepeatBadges !== false && !opts.hideRepeatCues) {
+    if (count >= 2 && count <= 12 && allowStageBadges) {
       badges.push({ type: 'repeat', label: `↻ ×${count}` });
     }
     text = text.slice(0, repMatch.index).trim();

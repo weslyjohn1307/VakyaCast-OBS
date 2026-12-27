@@ -8,8 +8,8 @@ export const V2_STATE_DEFAULTS = Object.freeze({
   schemaVersion: SCHEMA_VERSION,
   lyricsSubStepIdx: 0,
   lyricsDensityMode: 'auto',
-  lyricsSectionBadgeMode: 'pill',
-  lyricsShowRepeatBadges: true,
+  lyricsSectionBadgeMode: 'hidden',
+  lyricsShowRepeatBadges: false,
   lyricsShowProgressStrip: true,
   lyricsShowBilingual: true,
   lyricsStageShowChords: true,
@@ -32,7 +32,7 @@ export function migrateState(raw) {
     }
   }
   if (!['auto', '2l', '4l'].includes(s.lyricsDensityMode)) s.lyricsDensityMode = 'auto';
-  if (!['pill', 'inline', 'hidden'].includes(s.lyricsSectionBadgeMode)) s.lyricsSectionBadgeMode = 'pill';
+  if (!['pill', 'inline', 'hidden'].includes(s.lyricsSectionBadgeMode)) s.lyricsSectionBadgeMode = 'hidden';
   s.bibleVersesPerPage = Math.max(1, Math.min(4, parseInt(s.bibleVersesPerPage, 10) || 2));
   s.biblePageIndex = Math.max(0, parseInt(s.biblePageIndex, 10) || 0);
   s.lyricsSubStepIdx = Math.max(0, parseInt(s.lyricsSubStepIdx, 10) || 0);

@@ -91,6 +91,10 @@ export function validateAudienceFirewall(htmlOrText) {
   const violations = [];
   if (str.includes('vc-lyric-progress-strip')) violations.push('vc-lyric-progress-strip');
   if (str.includes('vc-broadcast-tag')) violations.push('vc-broadcast-tag');
+  if (str.includes('vc-lyric-return-badge')) violations.push('vc-lyric-return-badge');
+  if (str.includes('vc-lyric-repeat-badge')) violations.push('vc-lyric-repeat-badge');
+  if (str.includes('↩ ') || str.includes('↻ ×')) violations.push('hymnal-cue-badge');
+  if (/\[\s*(?:BRIDGE|CHORUS|PRE-?CHORUS|VERSE\s*\d*|INTRO|OUTRO|TAG)\s*\]/i.test(str)) violations.push('inline-section-tag');
   if (str.includes('▪ End')) violations.push('end-cue');
   if (/(^|\n|\s)Next:\s/.test(str)) violations.push('next-label');
   return { clean: violations.length === 0, violations };

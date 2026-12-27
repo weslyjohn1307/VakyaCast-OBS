@@ -5,8 +5,9 @@
 
     function stripRepeatCueMarkers(text) {
       return String(text || '')
-        .replace(/\|\|[^|\n]{1,36}\|\|/g, '')
-        .replace(/\(\s*\d+\s*\)/g, '')
+        .replace(/\[\s*(?:BRIDGE|CHORUS|PRE-?CHORUS|VERSE\s*\d*|INTRO|OUTRO|TAG|INTERLUDE|REFRAIN|PALLAVI|CHARANAM\s*\d*)\s*\]/gi, '')
+        .replace(/\|\|[^|\n]{1,48}\|\|/g, '')
+        .replace(/[\(\[]\s*[x×]?\s*\d{1,2}\s*[\)\]]/gi, '')
         .replace(/[ \t]{2,}/g, ' ')
         .trim();
     }
@@ -80,14 +81,13 @@
       const cuesApi = window.VakyaCastV2?.lyricsCues;
       const afApi = window.VakyaCastV2?.autofit2d;
       const densityMode = renderState.lyricsDensityMode || 'auto';
-      const sectionBadgeMode = renderState.lyricsSectionBadgeMode || 'pill';
-      const showRepeatBadges = renderState.lyricsShowRepeatBadges !== false;
+      // M-08 / ADR-002 Hard Audience Firewall: NEVER render boxed hymnal cue badges (↩ దేవుని, ↻ ×2),
+      // section tags (Chorus/V1/పల్లవి), or [BRIDGE] markers on Congregation TV (?mode=overlay)!
       const showBilingual = renderState.lyricsShowBilingual !== false;
-      const showProgressStrip = renderState.lyricsShowProgressStrip !== false;
 
       const rawSlideText = renderState.lyricsText || 'Select a song from the Lyrics Studio';
       let cleanText = renderState.lyricsStripChords ? stripChordProTags(rawSlideText) : rawSlideText;
-      if (renderState.lyricsHideRepeatCues) cleanText = cleanText.split('\n').map(stripRepeatCueMarkers).filter(Boolean).join('\n');
+      cleanText = cleanText.split('\n').map(stripRepeatCueMarkers).filter(Boolean).join('\n');
 
       // Apply live stanza sub-paging ('auto' | '2l' | '4l') across Full-Screen, Split & Lower-Third!
       const rawAllLines = cleanText.split('\n').map(l => l.trim()).filter(Boolean);
@@ -98,17 +98,17 @@
       const activeDenseIdx = Math.min(subIdx, Math.max(0, densityChunks.length - 1));
       const lines = densityChunks[activeDenseIdx] || rawAllLines;
 
-      // Parse structured musical cues (repeat ×2, return ↩, bilingual secondary) per line
+      // Parse pure singable audience lines only (strip ||...||, (2), [x4], [BRIDGE] — zero stage badges on TV!)
       const parsedLines = lines.map((ln) => {
         if (cuesApi) {
           return cuesApi.parseLineWithCues(ln, {
             stripChords: Boolean(renderState.lyricsStripChords),
-            hideRepeatCues: Boolean(renderState.lyricsHideRepeatCues),
-            showRepeatBadges
+            hideRepeatCues: true,
+            showRepeatBadges: false
           });
         }
         return { text: ln, secondary: '', badges: [] };
-      });
+      }).filter((pl) => Boolean(pl.text || pl.secondary));
 
       const renderParsedLinesHtml = (lhVal, padCss, allowBalanceSplit = true) => {
         const kinApi = window.VakyaCastV2?.lyricsKinetic;
@@ -118,12 +118,9 @@
           const displaySegments = (allowBalanceSplit && afApi && pl.text)
             ? afApi.balancePhraseLine(pl.text, isTeluguSong)
             : [pl.text];
-          const badgesHtml = (pl.badges || []).map((b) =>
-            `<span class="${b.type === 'repeat' ? 'vc-lyric-repeat-badge' : 'vc-lyric-return-badge'}">${escapeHtml(b.label)}</span>`
-          ).join(' ');
-          const segHtml = displaySegments.map((seg, si) => {
+          const segHtml = displaySegments.map((seg) => {
             const innerTxt = useWordSpans ? kinApi.wrapKineticWordsHtml(seg, escapeHtml) : escapeHtml(seg);
-            return `<div class="vc-lyric-line" style="line-height: ${lhVal}; padding: ${padCss};">${innerTxt}${si === displaySegments.length - 1 && badgesHtml ? ' ' + badgesHtml : ''}</div>`;
+            return `<div class="vc-lyric-line" style="line-height: ${lhVal}; padding: ${padCss};">${innerTxt}</div>`;
           }).join('');
           const secHtml = (showBilingual && pl.secondary)
             ? `<div class="vc-lyric-secondary-line">${escapeHtml(pl.secondary)}</div>`
@@ -133,21 +130,15 @@
       };
 
       let nextCueRaw = renderState.lyricsStripChords ? stripChordProTags(renderState.lyricsNextLine || '') : (renderState.lyricsNextLine || '');
-      if (renderState.lyricsHideRepeatCues) nextCueRaw = stripRepeatCueMarkers(nextCueRaw);
+      nextCueRaw = stripRepeatCueMarkers(nextCueRaw);
       if (cuesApi && nextCueRaw) {
         const parsedNext = cuesApi.parseLineWithCues(nextCueRaw, { stripChords: true, hideRepeatCues: true, showRepeatBadges: false });
         nextCueRaw = parsedNext.text;
       }
       const scaleMult = (renderState.lyricsScalePercent || 100) / 100;
 
-      const sectionLabelTxt = (sectionBadgeMode !== 'off' && renderState.lyricsSection && cuesApi)
-        ? cuesApi.getSectionLabel(renderState.lyricsSection, isTeluguSong)
-        : '';
-      // Never print internal operator chunk counters ("1/2") or C1/V1/V2 progress strips on the congregation TV!
-      // Arrangement progress strip lives strictly on ?mode=stage (Rear Stage Monitor for worship band) & Studio Deck.
-      const sectionTagHtml = sectionLabelTxt
-        ? `<span class="vc-broadcast-tag">${escapeHtml(sectionLabelTxt)}</span>`
-        : '';
+      // M-08 / ADR-002: Zero section badges (Chorus / V1 / పల్లవి) or progress strips on Congregation TV!
+      const sectionTagHtml = '';
 
       const stagedBadge = isStagedPreview
         ? `<div class="vc-staged-preview-badge absolute top-6 left-6 z-40 px-5 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-[24px] font-semibold tracking-wider text-zinc-200 uppercase">LYRICS PREVIEW • OFF AIR</div>`
@@ -170,9 +161,8 @@
         renderState.lyricsShowNextCue ? 'N1' : 'N0',
         renderState.lyricsAlign || 'center',
         renderState.lyricsStripChords ? 'C1' : 'C0',
-        renderState.lyricsHideRepeatCues ? 'R0' : 'R1',
-        densityMode, sectionBadgeMode, showRepeatBadges ? 'B1' : 'B0',
-        showBilingual ? 'BI1' : 'BI0', showProgressStrip ? 'P1' : 'P0',
+        densityMode,
+        showBilingual ? 'BI1' : 'BI0',
         renderState.lyricsSection || '',
         renderState.theme, renderState.themeLinkShader, renderState.fsShaderPreset, renderState.fsBackdropSource,
         renderState.seasonalMotif, safeMarginX, activeLh, activeTrack, scaleMult,
@@ -197,10 +187,10 @@
         const hdrCqi = (1.05 * scaleMult).toFixed(2) + 'cqi';
         const ltLh = isTeluguSong ? Math.max(1.38, userLh) : Math.max(1.18, userLh - 0.12);
         const linesHtml = ltLines.map(ln => {
-          const pl = cuesApi ? cuesApi.parseLineWithCues(ln, { stripChords: true, hideRepeatCues: Boolean(renderState.lyricsHideRepeatCues), showRepeatBadges }) : { text: ln, secondary: '', badges: [] };
-          const bHtml = (pl.badges || []).map(b => `<span class="${b.type === 'repeat' ? 'vc-lyric-repeat-badge' : 'vc-lyric-return-badge'}">${escapeHtml(b.label)}</span>`).join(' ');
-          return `<div class="vc-lyric-line" style="line-height: ${ltLh.toFixed(2)}; padding: ${isTeluguSong ? '0.10em 0' : '0.04em 0'}; text-wrap: balance; overflow-wrap: break-word;">${escapeHtml(pl.text)}${bHtml ? ' ' + bHtml : ''}</div>`;
-        }).join('');
+          const pl = cuesApi ? cuesApi.parseLineWithCues(ln, { stripChords: true, hideRepeatCues: true, showRepeatBadges: false }) : { text: ln, secondary: '', badges: [] };
+          if (!pl.text) return '';
+          return `<div class="vc-lyric-line" style="line-height: ${ltLh.toFixed(2)}; padding: ${isTeluguSong ? '0.10em 0' : '0.04em 0'}; text-wrap: balance; overflow-wrap: break-word;">${escapeHtml(pl.text)}</div>`;
+        }).filter(Boolean).join('');
 
         const headerHtml = (renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
           <div style="color: ${theme.badgeColor}; font-size: ${hdrCqi}; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 0.5cqi; opacity: 0.92; font-family: ${activeFontStack}; display: inline-flex; align-items: center; gap: 0.35em;">

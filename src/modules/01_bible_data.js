@@ -561,7 +561,7 @@
       lyricsShowHeader: false,          // Quiet song title/number pill on TV (optional)
       lyricsShowNextCue: false,         // Optional dimmed next-line cue for singers
       lyricsStripChords: true,          // Strips [G], [Am7] ChordPro notation on TV
-      lyricsHideRepeatCues: false,      // Optional: hide ||దేవుని|| and (2) cues on TV while keeping source verbatim
+      lyricsHideRepeatCues: true,       // M-08: Always clean ||దేవుని||, (2), [x4], [BRIDGE] on Congregation TV
       lyricsAlign: 'center',            // 'center' | 'left'
       lyricsScalePercent: 100,          // 75..135
       typoAutoFit: true,                // True Two-Way Auto-Fit filling TV Safe Box

@@ -121,6 +121,8 @@ check('.gitattributes LF lock present', fs.existsSync(path.join(ROOT, '.gitattri
 const lyricsMod = fs.readFileSync(path.join(ROOT, 'src/modules/06_lyrics_engine.js'), 'utf8');
 const backdropMod = fs.readFileSync(path.join(ROOT, 'src/modules/05_backdrop_lab.js'), 'utf8');
 check('Audience Firewall: zero vc-lyric-progress-strip in 06_lyrics_engine.js', !lyricsMod.includes('vc-lyric-progress-strip'));
+check('Audience Firewall (M-08): zero vc-lyric-return-badge / repeat-badge / vc-broadcast-tag in 06_lyrics_engine.js',
+  !lyricsMod.includes('vc-lyric-return-badge') && !lyricsMod.includes('vc-lyric-repeat-badge') && !lyricsMod.includes('vc-broadcast-tag'));
 check('Audience Firewall: zero "▪ End" / "Next:" cue in 06_lyrics_engine.js', !lyricsMod.includes('▪ End') && !lyricsMod.includes('Next: ${'));
 check('Audience Firewall: zero vc-broadcast-tag counter in 05_backdrop_lab.js', !backdropMod.includes('vc-broadcast-tag'));
 

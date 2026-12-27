@@ -11,6 +11,7 @@
 | **M-05** | **Telugu OpenType Zero-Clip & Authentic Scripture:** Only **పరిశుద్ధ గ్రంథము (BSI O.V.)** + **1769 KJV**. Zero `overflow: hidden` or permanent `will-change: transform` on Telugu text; `padding-block >= 0.24em`, `line-height >= 1.40`, `letter-spacing: 0`; never `str.split('')` on Telugu. | `scripts/Audit-Design.mjs` + `tests/unit/kinetic-and-shaders.test.mjs` |
 | **M-06** | **Zero AI Slop & Proportional Operator UI:** No eyebrows/kickers, no left `w-1` toothpick bars, no floating yellow dashes, no emojis on broadcast overlays, zero `font-mono` in Operator Studio/Dock (`Anek Latin` + `.vc-tabular`). | `scripts/Audit-Design.mjs` |
 | **M-07** | **Preview-First Safety & Atomic Escape:** Passive clicks update Preview only; `Escape` atomically clears all planes with `<= 1` OBS `Center Stage` return switch. | `tests/unit/sunday-invariants.test.mjs` + `Verify-MultiSurface-E2E.py` (`I-2`, `I-6`) |
+| **M-08** | **Zero Hymnal Cue Badges or Section Tags on Congregation TV (`?mode=overlay`):** NEVER render boxed return/repeat pills (`↩ దేవుని`, `↻ ×2`, `.vc-lyric-return-badge`, `.vc-lyric-repeat-badge`), section tags (`.vc-broadcast-tag`, `Chorus`/`పల్లవి`/`V1`), or raw songbook markers (`||...||`, `(2)`, `[x4]`, `[BRIDGE]`) on Congregation TV. Strip them cleanly on `?mode=overlay`; keep worship-leader cues strictly on `?mode=stage` and Studio slide cards. | `scripts/Audit-Architecture.mjs` + `src/core/invariants.js` + `tests/e2e/Verify-MultiSurface-E2E.py` (tested on Telugu song `te_1` `V1`) |
 
 ---
 

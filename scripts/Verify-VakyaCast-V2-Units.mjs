@@ -29,7 +29,8 @@ const s = migrateState({ bookId: 43, lyricsDensityMode: 'invalid' });
 assert.equal(s.schemaVersion, 2);
 assert.equal(s.lyricsDensityMode, 'auto');
 assert.equal(s.bibleVersesPerPage, 2);
-assert.equal(s.lyricsShowRepeatBadges, true);
+assert.equal(s.lyricsShowRepeatBadges, false);
+assert.equal(s.lyricsSectionBadgeMode, 'hidden');
 
 // 2. FSM 1 — Mutual Exclusion, Simultaneous Bible LT + Media Split & Atomic Escape
 const p1 = computeOnAirTransition(
@@ -93,6 +94,8 @@ clearMediaBroken('/backgrounds/missing_xmas.mp4');
 
 assert.equal(validateAudienceFirewall('<div class="vc-lyric-line">యేసు ప్రేమ</div>').clean, true);
 assert.equal(validateAudienceFirewall('<div class="vc-lyric-progress-strip">C1</div>').clean, false);
+assert.equal(validateAudienceFirewall('<span class="vc-lyric-return-badge">↩ దేవుని</span>').clean, false);
+assert.equal(validateAudienceFirewall('<span class="vc-lyric-repeat-badge">↻ ×2</span>').clean, false);
 assert.equal(validateAudienceFirewall('Next: Praise the Lord').clean, false);
 
 // 5. Vector Motifs em scaling (zero fixed px!)
@@ -109,6 +112,9 @@ assert.equal(getSectionLabel('C1', true), 'పల్లవి');
 assert.equal(getSectionLabel('V2', true), 'చరణం 2');
 assert.equal(getSectionLabel('P1', true), 'అనుపల్లవి');
 assert.equal(getSectionLabel('C1', false), 'Chorus');
+const cleanAudience = parseLineWithCues('[BRIDGE] ఆకాశ విశాలమందు -ఆ..ఆ.. ||దేవుని|| [x4]');
+assert.equal(cleanAudience.text, 'ఆకాశ విశాలమందు -ఆ..ఆ..');
+assert.equal(cleanAudience.badges.length, 0, 'M-08: Default parseLineWithCues must emit ZERO audience cue badges');
 const cued = parseLineWithCues('ఈలాటిదా యేసు ప్రేమ నన్ను ||ఈలాటిదా|| (2) ||| Such is the love of Jesus', { showRepeatBadges: true });
 assert.equal(cued.text, 'ఈలాటిదా యేసు ప్రేమ నన్ను');
 assert.equal(cued.secondary, 'Such is the love of Jesus');

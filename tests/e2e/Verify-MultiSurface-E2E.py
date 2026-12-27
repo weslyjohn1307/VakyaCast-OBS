@@ -293,6 +293,43 @@ def main():
             snap(overlay, "03_overlay_lyrics_1920x1080.png")
             snap(stage, "04_stage_lyrics_1920x1080.png")
 
+            # 5b. M-08 Telugu Songbook Return-Cue Firewall (te_1 V1 contains ||దేవుని|| — MUST NEVER render [↩ దేవుని] badge on ?mode=overlay!)
+            studio.fill("#lyricsSearchInput", "దేవుని స్తుతియించుడి")
+            time.sleep(0.25)
+            studio.locator("#lyricsSongList button").first.click()
+            time.sleep(0.25)
+            # Click V1 slide (index 1, contains "ఆకాశ విశాలమందు -ఆ..ఆ.. ||దేవుని||")
+            v1_btn = studio.locator("#lyricsSlideGrid button").nth(1)
+            v1_btn.click()
+            time.sleep(0.2)
+            studio.click("#btnLyricsShowAir")
+            te_lyrics_ok = False
+            te_ov_audit = {}
+            for _ in range(25):
+                time.sleep(0.15)
+                te_ov_audit = overlay.evaluate("""() => {
+                  const root = document.getElementById('pureOverlayRoot');
+                  const txt = (root?.innerText || '').trim();
+                  return {
+                    hasTelugu: txt.includes('ఆకాశ') || txt.includes('బలమును'),
+                    returnBadges: document.querySelectorAll('#pureOverlayRoot .vc-lyric-return-badge').length,
+                    repeatBadges: document.querySelectorAll('#pureOverlayRoot .vc-lyric-repeat-badge').length,
+                    broadcastTags: document.querySelectorAll('#pureOverlayRoot .vc-broadcast-tag').length,
+                    hasArrow: txt.includes('↩') || txt.includes('↻'),
+                    hasPipes: txt.includes('||'),
+                    sample: txt.slice(0, 90)
+                  };
+                }""")
+                if te_ov_audit.get("hasTelugu"):
+                    te_lyrics_ok = True
+                    break
+            check("M-08 Telugu Lyrics Firewall (te_1 V1): zero [↩ దేవుని] / [↻ ×2] / section badge / raw || on ?mode=overlay",
+                  te_lyrics_ok and te_ov_audit.get("returnBadges") == 0 and te_ov_audit.get("repeatBadges") == 0
+                  and te_ov_audit.get("broadcastTags") == 0 and not te_ov_audit.get("hasArrow") and not te_ov_audit.get("hasPipes"),
+                  json.dumps(te_ov_audit, ensure_ascii=False))
+            snap(overlay, "03b_overlay_lyrics_telugu_clean_1920x1080.png")
+            studio.fill("#lyricsSearchInput", "")
+
             # 6. I-2 Atomic Escape Panic Clear
             studio.keyboard.press("Escape")
             cleared = False
