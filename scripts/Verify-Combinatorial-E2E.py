@@ -41,14 +41,13 @@ check("Retired duplicate src/bible_lower_third_studio.html", not HTML_MIRROR.exi
 
 # 2. Live Runtime Call-Site Audit (Zero Dead Facades + Audience Screen Firewall!)
 all_modules_src = "\n".join(p.read_text(encoding="utf-8") for p in sorted(MODULES_DIR.glob("*.js")))
-all_v2_src = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "src" / "v2").rglob("*.js")))
-all_runtime_src = all_modules_src + "\n" + all_v2_src
+stage_surface_src = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "src" / "surfaces" / "stage").rglob("*.js")))
 REQUIRED_WIRING = [
     ("RulesEngine ON_AIR_TRANSITION dispatch", r"store\.dispatch\(\s*'ON_AIR_TRANSITION'", all_modules_src),
     ("RulesEngine evaluateReadability guard", r"rules\.evaluateReadability\(", all_modules_src),
     ("Compositor fadeOutAndClear exits", r"compositor\.fadeOutAndClear\(", all_modules_src),
     ("Compositor applyPlane3SafeRect", r"compositor\.applyPlane3SafeRect\(", all_modules_src),
-    ("Lyrics buildProgressMeta lives on Rear Stage Monitor only", r"V2\.lyricsCues\.buildProgressMeta\(", all_v2_src),
+    ("Lyrics buildProgressMeta lives on Rear Stage Monitor only", r"buildProgressMeta\(", stage_surface_src),
     ("Lyrics universal chunkByDensity stepping", r"getActiveLyricsChunksForText\(", all_modules_src),
     ("Bible Pager in Full-Screen + Split", r"biblePager\.paginateVerseRange\(", all_modules_src),
     ("VirtualStage in Fullscreen Overlay Test", r"registerVirtualStage\(ovRoot,\s*ovAnchor", all_modules_src),

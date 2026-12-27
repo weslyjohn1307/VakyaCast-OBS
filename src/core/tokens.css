@@ -1,0 +1,149 @@
+/* ============================================================================
+ * VakyaCast LT — Unified Design Tokens (src/core/tokens.css)
+ * Synthesizes:
+ *  - Apple Human Interface Guidelines (Concentric Radii, Proximity, Targets, Reduced Motion)
+ *  - Google Material Design 3 (OKLCH Tonal Surface Elevation, Semantic Roles, State Layers)
+ *  - ProPresenter 7 / Broadcast Craft & Telugu OpenType Zero-Clip Discipline (ADR-007)
+ * ============================================================================ */
+
+:root {
+  /* M3 Neutral Dark Tonal Elevation Surface Ladder (replaces muddy nested shadows) */
+  --vc-surface-0: #09090b;
+  --vc-surface-1: #0f0f12;
+  --vc-surface-2: #141418;
+  --vc-surface-3: #1c1c22;
+  --vc-surface-4: #26262f;
+
+  /* M3 Outline Hairlines */
+  --vc-border-subtle: rgba(255, 255, 255, 0.075);
+  --vc-border-strong: rgba(255, 255, 255, 0.16);
+
+  /* M3 Semantic Ink Roles (WCAG AA/AAA verified) */
+  --vc-ink-primary: #fafafa;
+  --vc-ink-secondary: #a1a1aa;
+  --vc-ink-muted: #71717a;
+
+  /* Strict One-Accent Broadcast Roles */
+  --vc-role-primary-bg: #fafafa;
+  --vc-role-primary-fg: #09090b;
+  --vc-role-onair: #dc2626;
+  --vc-role-onair-soft: rgba(220, 38, 38, 0.16);
+  --vc-role-staged: #f59e0b;
+  --vc-role-staged-soft: rgba(245, 158, 11, 0.16);
+  --vc-role-ok: #10b981;
+  --vc-role-ok-soft: rgba(16, 185, 129, 0.16);
+
+  /* M3 Interaction State Layers */
+  --vc-state-hover: rgba(255, 255, 255, 0.08);
+  --vc-state-focus: rgba(255, 255, 255, 0.10);
+  --vc-state-pressed: rgba(255, 255, 255, 0.12);
+  --vc-focus-ring: 2px solid #fafafa;
+
+  /* Apple HIG Concentric Corner Radius Math (inner = outer - padding) */
+  --vc-r-shell: 12px;
+  --vc-r-card: 8px;
+  --vc-r-ctrl: 6px;
+  --vc-r-tag: 4px;
+
+  /* Gestalt Proximity Spacing Scale (outerGroupGap >= 2x innerItemGap) */
+  --vc-gap-tight: 4px;
+  --vc-gap-inner: 8px;
+  --vc-gap-outer: 16px;
+  --vc-gap-section: 20px;
+
+  /* Fitts's Law Motor Target Floors */
+  --vc-target-primary: 44px;
+  --vc-target-compact: 28px;
+  --vc-target-min: 24px;
+
+  /* Proportional UI & Telugu Zero-Clip Typography Tokens (ADR-007) */
+  --vc-font-ui: 'Anek Latin', 'Anek Telugu', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --vc-te-safe-pad-block: 0.24em;
+  --vc-te-display-lh: 1.42;
+  --vc-te-body-lh: 1.54;
+  --vc-te-tracking: 0;
+}
+
+/* Proportional Tabular Numerals (replaces all legacy monospace in Operator UI) */
+.vc-tabular {
+  font-family: var(--vc-font-ui);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Apple HIG + M3 Focus-Visible Keyboard Ring */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: var(--vc-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Fitts's Law Primary Broadcast Controls */
+#btnPresentNow,
+#btnPresentMediaNow,
+#btnLyricsShowAir {
+  min-height: 36px;
+}
+
+/* Apple HIG Calm Empty-State & Inline Status Banner Primitives */
+.vc-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 12px;
+  text-align: center;
+  border-radius: var(--vc-r-card);
+  border: 1px dashed var(--vc-border-strong);
+  background: var(--vc-surface-1);
+  color: var(--vc-ink-secondary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.vc-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--vc-r-card);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: var(--vc-role-staged-soft);
+  color: #fde68a;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.vc-status-banner[data-tone="error"] {
+  border-color: rgba(220, 38, 38, 0.45);
+  background: var(--vc-role-onair-soft);
+  color: #fecaca;
+}
+
+/* Screen-Reader & Assistive Tech Live Region */
+.vc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Apple HIG Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+}

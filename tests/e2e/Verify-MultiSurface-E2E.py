@@ -19,6 +19,8 @@ Verifies REAL rendered DOM & state (never regex alone):
   - Zero console errors, zero uncaught page errors, zero HTTP 404s
 """
 import json
+import os
+import pathlib
 import sys
 import time
 import urllib.request
@@ -32,6 +34,14 @@ STUDIO_URL = f"{BASE}/bible_lower_third_studio.html"
 OVERLAY_URL = f"{STUDIO_URL}?mode=overlay"
 STAGE_URL = f"{STUDIO_URL}?mode=stage"
 DOCK_URL = f"{STUDIO_URL}?mode=dock"
+VQA_DIR = pathlib.Path(os.environ["VAKYACAST_VQA_DIR"]) if os.environ.get("VAKYACAST_VQA_DIR") else None
+if VQA_DIR:
+    VQA_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def snap(page, filename: str):
+    if VQA_DIR:
+        page.screenshot(path=str(VQA_DIR / filename))
 
 failures = []
 
@@ -60,7 +70,7 @@ def reset_bridge_idle():
         "lyricsIsLive": False,
         "mediaIsLive": False,
         "titlePhase": "idle",
-        "timestamp": int(time.time() * 1000) + 1000,
+        "timestamp": int(time.time() * 1000),
     })
 
 
@@ -151,6 +161,9 @@ def main():
                     bible_synced = True
                     break
             check("I-2 Bible Present propagates to ?mode=overlay", bible_synced, f"plates={bible_info.get('visibleCount')} text={bible_info.get('text', '')[:60]}")
+            snap(studio, "01_studio_1440x900.png")
+            snap(overlay, "02_overlay_bible_1920x1080.png")
+            snap(dock, "05_dock_460x800.png")
 
             # 4. I-4 Audience Screen Firewall on Bible Overlay
             bible_leaks = overlay.evaluate("""() => ({
@@ -207,6 +220,8 @@ def main():
             check("Rear Stage (?mode=stage): shows live lyrics + clock",
                   bool(st_lyrics_audit.get("hasMain") and st_lyrics_audit.get("hasClock")),
                   json.dumps(st_lyrics_audit, ensure_ascii=False))
+            snap(overlay, "03_overlay_lyrics_1920x1080.png")
+            snap(stage, "04_stage_lyrics_1920x1080.png")
 
             # 6. I-2 Atomic Escape Panic Clear
             studio.keyboard.press("Escape")

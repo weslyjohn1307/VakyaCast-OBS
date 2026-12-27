@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 /**
- * VakyaCast Single-File Broadcast Compiler
- * Compiles src/template/* + src/v2/* + src/modules/* -> bible_lower_third_studio.html
- * Normalizes line endings to LF so `Build-VakyaCast.mjs --check` is deterministic on Windows & POSIX.
+ * VakyaCast LT — Single-File Broadcast Compiler (esbuild ESM + LF Deterministic Lock)
+ *
+ * Compiles:
+ *  1. CSS: src/core/tokens.css + src/template/styles.css + src/template/styles-v2.css
+ *  2. ES Modules: src/app.entry.js (bundles src/core/* + src/features/* + src/surfaces/* via esbuild IIFE)
+ *  3. Runtime Controller Modules: src/modules/01..12
+ * -> root bible_lower_third_studio.html (100% offline, zero runtime deps on church PCs!)
  *
  * Usage:
  *   node scripts/Build-VakyaCast.mjs
@@ -13,6 +17,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { buildSync } from 'esbuild';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,27 +26,13 @@ const ROOT = path.resolve(__dirname, '..');
 const MANIFEST = {
   head: 'src/template/head.html',
   styles: [
+    'src/core/tokens.css',
     'src/template/styles.css',
     'src/template/styles-v2.css'
   ],
   body: 'src/template/body.html',
-  scripts: [
-    // v2 core utilities (self-contained, exposed on window.VakyaCastV2)
-    'src/v2/core/schema.js',
-    'src/v2/core/rules-engine.js',
-    'src/v2/core/store.js',
-    'src/v2/stage/virtual-stage.js',
-    'src/v2/stage/layer-compositor.js',
-    'src/v2/engines/backdrop/vector-motifs.js',
-    'src/v2/engines/backdrop/video-deck.js',
-    'src/v2/engines/typography/autofit-2d.js',
-    'src/v2/engines/lyrics/lyrics-cues-v2.js',
-    'src/v2/engines/bible/verse-paginator.js',
-    'src/v2/stage/stage-confidence.js',
-    'src/v2/sync/obs-tally.js',
-    'src/v2/ui/monitor-dual.js',
-    'src/v2/ui/global-inspector.js',
-    // Core studio modules (ordered compilation inside shared runtime scope)
+  esmEntry: 'src/app.entry.js',
+  modules: [
     'src/modules/01_bible_data.js',
     'src/modules/02_corpus_idb_obs.js',
     'src/modules/03_format_parser.js',
@@ -67,6 +58,23 @@ function readIfExists(relPath) {
   return normalizeLf(fs.readFileSync(full, 'utf8'));
 }
 
+function bundleEsmEntry(relEntry) {
+  const entryPath = path.join(ROOT, relEntry);
+  if (!fs.existsSync(entryPath)) throw new Error(`Missing ESM entrypoint: ${relEntry}`);
+  const result = buildSync({
+    entryPoints: [entryPath],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    platform: 'browser',
+    target: ['chrome100'],
+    charset: 'utf8',
+    legalComments: 'none',
+    banner: { js: '/* === VakyaCast Vertical-Slice Kernel (esbuild ESM bundle) === */' }
+  });
+  return normalizeLf(result.outputFiles[0].text).trim();
+}
+
 function buildHtml() {
   const head = readIfExists(MANIFEST.head);
   if (head === null) throw new Error(`Missing required file: ${MANIFEST.head}`);
@@ -74,22 +82,16 @@ function buildHtml() {
   if (body === null) throw new Error(`Missing required file: ${MANIFEST.body}`);
 
   const styleParts = MANIFEST.styles
-    .map((p) => {
-      const css = readIfExists(p);
-      return css !== null ? css : '';
-    })
+    .map((p) => readIfExists(p) || '')
     .filter((s) => s.length > 0);
 
-  const scriptParts = [];
-  for (const rel of MANIFEST.scripts) {
+  const esmBundleJs = bundleEsmEntry(MANIFEST.esmEntry);
+  const scriptParts = [esmBundleJs];
+
+  for (const rel of MANIFEST.modules) {
     const code = readIfExists(rel);
-    if (code === null) {
-      if (rel.startsWith('src/v2/')) continue; // Optional until populated in phase
-      throw new Error(`Missing required module: ${rel}`);
-    }
-    if (code.trim().length > 0) {
-      scriptParts.push(code);
-    }
+    if (code === null) throw new Error(`Missing required module: ${rel}`);
+    if (code.trim().length > 0) scriptParts.push(code);
   }
 
   const combinedJs = scriptParts.join('\n');
@@ -107,15 +109,14 @@ function buildHtml() {
     '</html>'
   ].join('\n');
 
-  return { html, combinedJs, styleCount: styleParts.length, scriptCount: scriptParts.length };
+  return { html, combinedJs, styleCount: styleParts.length, moduleCount: MANIFEST.modules.length };
 }
 
 function main() {
   const t0 = Date.now();
   const checkOnly = process.argv.includes('--check');
-  const { html, combinedJs, styleCount, scriptCount } = buildHtml();
+  const { html, combinedJs, styleCount, moduleCount } = buildHtml();
 
-  // Syntax check compiled JS using Node --check via temp file
   const tmpJs = path.join(ROOT, '.vakyacast_build_check.tmp.js');
   try {
     fs.writeFileSync(tmpJs, combinedJs, 'utf8');
@@ -130,7 +131,6 @@ function main() {
 
   const hash = crypto.createHash('sha256').update(html, 'utf8').digest('hex').slice(0, 16);
   const lines = html.split('\n').length;
-
   const outMain = path.join(ROOT, 'bible_lower_third_studio.html');
 
   if (checkOnly) {
@@ -140,12 +140,12 @@ function main() {
       console.error(`[CHECK MISMATCH] Built hash ${hash} != existing ${existingHash}`);
       process.exit(1);
     }
-    console.log(`[CHECK OK] ${lines} lines | ${scriptCount} JS modules | sha256:${hash} | ${Date.now() - t0}ms`);
+    console.log(`[CHECK OK] ${lines} lines | esbuild ESM + ${moduleCount} modules | sha256:${hash} | ${Date.now() - t0}ms`);
     return;
   }
 
   fs.writeFileSync(outMain, html, 'utf8');
-  console.log(`[BUILD OK] ${lines} lines | ${styleCount} CSS + ${scriptCount} JS modules | ${(Buffer.byteLength(html, 'utf8') / 1024).toFixed(1)} KB | sha256:${hash} | ${Date.now() - t0}ms`);
+  console.log(`[BUILD OK] ${lines} lines | ${styleCount} CSS + esbuild ESM + ${moduleCount} modules | ${(Buffer.byteLength(html, 'utf8') / 1024).toFixed(1)} KB | sha256:${hash} | ${Date.now() - t0}ms`);
 }
 
 main();

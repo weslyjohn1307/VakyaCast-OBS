@@ -1,7 +1,7 @@
-import json, pathlib, time
+import json, os, pathlib, tempfile, time
 from playwright.sync_api import sync_playwright
 
-OUT = pathlib.Path(r'C:\Users\DANIEL\.gemini\antigravity\brain\81ced77e-118e-45f7-832c-ba6b2910bc92\scratch\shader_lab_audit')
+OUT = pathlib.Path(os.environ.get('VAKYACAST_SHADER_OUT', str(pathlib.Path(tempfile.gettempdir()) / 'vakyacast_shader_lab_audit')))
 OUT.mkdir(parents=True, exist_ok=True)
 
 STUDIO_URL = 'http://127.0.0.1:8765/bible_lower_third_studio.html'

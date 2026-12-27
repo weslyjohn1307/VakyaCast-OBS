@@ -16,6 +16,156 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&family=Anek+Telugu:wdth,wght@75..125,100..800&family=Gidugu&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Mallanna&family=Mandali&family=NTR&family=Noto+Sans+Devanagari:wght@500;600;700;800;900&family=Noto+Sans+Tamil:wght@500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;500;600;700;800;900&family=Noto+Serif+Telugu:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Ramabhadra&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&family=Sree+Krushnadevaraya&family=Suranna&family=Tenali+Ramakrishna&family=Timmana&display=swap" rel="stylesheet">
   <style>
+/* ============================================================================
+ * VakyaCast LT — Unified Design Tokens (src/core/tokens.css)
+ * Synthesizes:
+ *  - Apple Human Interface Guidelines (Concentric Radii, Proximity, Targets, Reduced Motion)
+ *  - Google Material Design 3 (OKLCH Tonal Surface Elevation, Semantic Roles, State Layers)
+ *  - ProPresenter 7 / Broadcast Craft & Telugu OpenType Zero-Clip Discipline (ADR-007)
+ * ============================================================================ */
+
+:root {
+  /* M3 Neutral Dark Tonal Elevation Surface Ladder (replaces muddy nested shadows) */
+  --vc-surface-0: #09090b;
+  --vc-surface-1: #0f0f12;
+  --vc-surface-2: #141418;
+  --vc-surface-3: #1c1c22;
+  --vc-surface-4: #26262f;
+
+  /* M3 Outline Hairlines */
+  --vc-border-subtle: rgba(255, 255, 255, 0.075);
+  --vc-border-strong: rgba(255, 255, 255, 0.16);
+
+  /* M3 Semantic Ink Roles (WCAG AA/AAA verified) */
+  --vc-ink-primary: #fafafa;
+  --vc-ink-secondary: #a1a1aa;
+  --vc-ink-muted: #71717a;
+
+  /* Strict One-Accent Broadcast Roles */
+  --vc-role-primary-bg: #fafafa;
+  --vc-role-primary-fg: #09090b;
+  --vc-role-onair: #dc2626;
+  --vc-role-onair-soft: rgba(220, 38, 38, 0.16);
+  --vc-role-staged: #f59e0b;
+  --vc-role-staged-soft: rgba(245, 158, 11, 0.16);
+  --vc-role-ok: #10b981;
+  --vc-role-ok-soft: rgba(16, 185, 129, 0.16);
+
+  /* M3 Interaction State Layers */
+  --vc-state-hover: rgba(255, 255, 255, 0.08);
+  --vc-state-focus: rgba(255, 255, 255, 0.10);
+  --vc-state-pressed: rgba(255, 255, 255, 0.12);
+  --vc-focus-ring: 2px solid #fafafa;
+
+  /* Apple HIG Concentric Corner Radius Math (inner = outer - padding) */
+  --vc-r-shell: 12px;
+  --vc-r-card: 8px;
+  --vc-r-ctrl: 6px;
+  --vc-r-tag: 4px;
+
+  /* Gestalt Proximity Spacing Scale (outerGroupGap >= 2x innerItemGap) */
+  --vc-gap-tight: 4px;
+  --vc-gap-inner: 8px;
+  --vc-gap-outer: 16px;
+  --vc-gap-section: 20px;
+
+  /* Fitts's Law Motor Target Floors */
+  --vc-target-primary: 44px;
+  --vc-target-compact: 28px;
+  --vc-target-min: 24px;
+
+  /* Proportional UI & Telugu Zero-Clip Typography Tokens (ADR-007) */
+  --vc-font-ui: 'Anek Latin', 'Anek Telugu', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --vc-te-safe-pad-block: 0.24em;
+  --vc-te-display-lh: 1.42;
+  --vc-te-body-lh: 1.54;
+  --vc-te-tracking: 0;
+}
+
+/* Proportional Tabular Numerals (replaces all legacy monospace in Operator UI) */
+.vc-tabular {
+  font-family: var(--vc-font-ui);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Apple HIG + M3 Focus-Visible Keyboard Ring */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: var(--vc-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Fitts's Law Primary Broadcast Controls */
+#btnPresentNow,
+#btnPresentMediaNow,
+#btnLyricsShowAir {
+  min-height: 36px;
+}
+
+/* Apple HIG Calm Empty-State & Inline Status Banner Primitives */
+.vc-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 12px;
+  text-align: center;
+  border-radius: var(--vc-r-card);
+  border: 1px dashed var(--vc-border-strong);
+  background: var(--vc-surface-1);
+  color: var(--vc-ink-secondary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.vc-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--vc-r-card);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: var(--vc-role-staged-soft);
+  color: #fde68a;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.vc-status-banner[data-tone="error"] {
+  border-color: rgba(220, 38, 38, 0.45);
+  background: var(--vc-role-onair-soft);
+  color: #fecaca;
+}
+
+/* Screen-Reader & Assistive Tech Live Region */
+.vc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Apple HIG Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
     :root {
       --lt-primary: #0f172a;
       --lt-secondary: #1e293b;
@@ -1302,7 +1452,7 @@ body.vc-stage-confidence-mode {
               <span id="liveStatusPill" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
                 STANDBY
               </span>
-              <span id="autoHideCountdownBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              <span id="autoHideCountdownBadge" class="hidden text-[10px] vc-tabular px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
                 Auto-hide: 10s
               </span>
             </div>
@@ -1359,7 +1509,7 @@ body.vc-stage-confidence-mode {
                 <button id="btnPrevVerse" type="button" class="px-2 py-1 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded transition">
                   ◀ V-1
                 </button>
-                <span class="text-[10px] font-mono px-1.5 text-slate-400">Verse</span>
+                <span class="text-[10px] vc-tabular px-1.5 text-slate-400">Verse</span>
                 <button id="btnNextVerse" type="button" class="px-2 py-1 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded transition">
                   V+1 ▶
                 </button>
@@ -1380,7 +1530,7 @@ body.vc-stage-confidence-mode {
                 <button id="btnRangeShrink" type="button" class="px-2 py-1 text-xs font-medium text-amber-300 hover:bg-slate-800 rounded transition">
                   −End
                 </button>
-                <button id="btnClearRange" type="button" class="px-1.5 py-1 text-[10px] font-mono text-slate-400 hover:text-white transition" title="Reset range to single verse">
+                <button id="btnClearRange" type="button" class="px-1.5 py-1 text-[10px] vc-tabular text-slate-400 hover:text-white transition" title="Reset range to single verse">
                   Single
                 </button>
                 <button id="btnRangeExpand" type="button" class="px-2 py-1 text-xs font-medium text-amber-300 hover:bg-slate-800 rounded transition">
@@ -1467,7 +1617,7 @@ body.vc-stage-confidence-mode {
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Full-Bible Concordance Search (Telugu OV BSI + English KJV)</span>
-              <span id="concordanceResultCount" class="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Ready</span>
+              <span id="concordanceResultCount" class="text-[11px] vc-tabular px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Ready</span>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="btnCloseConcordancePanel" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Close</button>
@@ -1792,7 +1942,7 @@ body.vc-stage-confidence-mode {
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Live 16:9 Output Monitor</span>
-              <span id="syncChannelBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span id="syncChannelBadge" class="text-[10px] vc-tabular px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 OBS Sync Ready
               </span>
               <span id="vcGpuAccelBadge" class="px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10 text-zinc-400 text-[9px] font-medium whitespace-nowrap" title="WebGL GPU Acceleration Status">
@@ -1811,7 +1961,7 @@ body.vc-stage-confidence-mode {
           <div id="stagePreviewViewport" class="relative w-full aspect-video rounded-lg overflow-hidden border border-slate-700/80 stage-worship-sim shadow-inner">
             <!-- Simulated Camera Guides -->
             <div id="stageSimOverlayDecor" class="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 opacity-50">
-              <div class="flex justify-between items-center text-[10px] font-mono text-slate-300">
+              <div class="flex justify-between items-center text-[10px] vc-tabular text-slate-300">
                 <span>CAM 1 • 1080p60</span>
                 <span>SAFE TITLE AREA</span>
               </div>
@@ -2307,7 +2457,7 @@ body.vc-stage-confidence-mode {
 
             <!-- Persistent Profile Backup (Auto-saved in localStorage + IndexedDB) -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-              <span class="text-[10px] text-emerald-400/90 font-mono">● Auto-Saved Across OBS Restarts</span>
+              <span class="text-[10px] text-emerald-400/90 vc-tabular">● Auto-Saved Across OBS Restarts</span>
               <div class="flex items-center gap-1.5">
                 <button id="btnExportSettingsProfile" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold">
                   Export Profile
@@ -3045,10 +3195,10 @@ body.vc-stage-confidence-mode {
         <div class="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/10 border border-amber-500/40">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <h3 class="font-bold text-amber-300 text-sm">⚡ Automatic Setup (Windows 1-Click Installer)</h3>
-            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">Recommended</span>
+            <span class="text-[10px] vc-tabular uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">Recommended</span>
           </div>
           <p class="text-slate-300 mb-2.5">
-            Download and run the automatic setup script in the same folder as this HTML file. It automatically creates <code class="text-amber-300 font-mono">C:\OBS-VakyaCast\</code>, generates <code class="text-emerald-300 font-mono">obs_dock.html</code> &amp; <code class="text-sky-300 font-mono">obs_overlay.html</code>, builds an importable OBS Scene JSON, creates a Standalone Desktop App shortcut, and copies the Dock URL to your clipboard!
+            Download and run the automatic setup script in the same folder as this HTML file. It automatically creates <code class="text-amber-300 vc-tabular">C:\OBS-VakyaCast\</code>, generates <code class="text-emerald-300 vc-tabular">obs_dock.html</code> &amp; <code class="text-sky-300 vc-tabular">obs_overlay.html</code>, builds an importable OBS Scene JSON, creates a Standalone Desktop App shortcut, and copies the Dock URL to your clipboard!
           </p>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnDownloadBatSetup" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shadow">
@@ -3069,14 +3219,14 @@ body.vc-stage-confidence-mode {
             <li>
               <strong>Add the Control Dock in OBS:</strong> Go to top menu <strong>Docks → Custom Browser Docks</strong>, set Dock Name to <code class="text-white">Bible Lower Third</code>, and paste this URL:
               <div class="mt-1 flex items-center gap-1.5">
-                <code id="generatedDockUrlCode" class="flex-1 p-1.5 rounded bg-slate-900 text-emerald-300 font-mono select-all truncate">file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=dock</code>
+                <code id="generatedDockUrlCode" class="flex-1 p-1.5 rounded bg-slate-900 text-emerald-300 vc-tabular select-all truncate">file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=dock</code>
                 <button id="btnCopyDockUrl" type="button" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold shrink-0">📋 Copy Dock URL</button>
               </div>
             </li>
             <li>
               <strong>Add the Transparent Overlay in OBS:</strong> In your Scene, click <strong>+ → Browser</strong>, uncheck <em>"Local file"</em>, set Width <code class="text-white">1920</code> &amp; Height <code class="text-white">1080</code>, and paste this URL:
               <div class="mt-1 flex items-center gap-1.5">
-                <code id="generatedOverlayUrlCode" class="flex-1 p-1.5 rounded bg-slate-900 text-sky-300 font-mono select-all truncate">file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=overlay</code>
+                <code id="generatedOverlayUrlCode" class="flex-1 p-1.5 rounded bg-slate-900 text-sky-300 vc-tabular select-all truncate">file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=overlay</code>
                 <button id="btnCopyOverlayUrl" type="button" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold shrink-0">📋 Copy Overlay URL</button>
               </div>
             </li>
@@ -3107,47 +3257,47 @@ body.vc-stage-confidence-mode {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Focus Smart Search Bar</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded font-mono font-bold">/ or Ctrl+K</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded vc-tabular font-bold">/ or Ctrl+K</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Go Live / Update Verse</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded font-mono font-bold">Enter</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded vc-tabular font-bold">Enter</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Toggle Show / Hide</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-white rounded font-mono font-bold">Spacebar</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-white rounded vc-tabular font-bold">Spacebar</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Instant Panic Hide</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-rose-400 rounded font-mono font-bold">Escape</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-rose-400 rounded vc-tabular font-bold">Escape</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Next / Previous Verse</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-sky-300 rounded font-mono font-bold">→ or ←</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-sky-300 rounded vc-tabular font-bold">→ or ←</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Expand / Shrink Range</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded font-mono font-bold">Shift + →/←</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded vc-tabular font-bold">Shift + →/←</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Add Selection to Queue</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-indigo-300 rounded font-mono font-bold">Shift + Enter</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-indigo-300 rounded vc-tabular font-bold">Shift + Enter</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Fire Queue Slot 1–9</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded font-mono font-bold">Alt + 1..9</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded vc-tabular font-bold">Alt + 1..9</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Cycle Language</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded font-mono font-bold">L</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded vc-tabular font-bold">L</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Toggle Bilingual Sub-label</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-sky-300 rounded font-mono font-bold">B</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-sky-300 rounded vc-tabular font-bold">B</kbd>
         </div>
       </div>
       <div class="text-[11px] text-slate-400 bg-slate-950 p-3 rounded-lg border border-slate-800">
-        <strong>Smart Command Examples:</strong> Type <code class="text-amber-300 font-mono">yoh 15:4</code>, <code class="text-amber-300 font-mono">yoh 15:4-15</code>, <code class="text-amber-300 font-mono">jn 15 4 15</code>, <code class="text-amber-300 font-mono">ps 23:1-6</code>, <code class="text-amber-300 font-mono">1sam 3:1-10</code>, or <code class="text-amber-300 font-mono">యోహాను 15:4-15</code> and hit <strong>Enter</strong>!
+        <strong>Smart Command Examples:</strong> Type <code class="text-amber-300 vc-tabular">yoh 15:4</code>, <code class="text-amber-300 vc-tabular">yoh 15:4-15</code>, <code class="text-amber-300 vc-tabular">jn 15 4 15</code>, <code class="text-amber-300 vc-tabular">ps 23:1-6</code>, <code class="text-amber-300 vc-tabular">1sam 3:1-10</code>, or <code class="text-amber-300 vc-tabular">యోహాను 15:4-15</code> and hit <strong>Enter</strong>!
       </div>
     </div>
   </div>
@@ -3166,8 +3316,8 @@ body.vc-stage-confidence-mode {
       <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
         <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-2">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-emerald-400">IndexedDB Offline Cache Status (<code class="font-mono">VakyaCastBibleDB_v1</code>)</span>
-            <span id="bibleCacheStatsBadge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Ready</span>
+            <span class="font-bold text-emerald-400">IndexedDB Offline Cache Status (<code class="vc-tabular">VakyaCastBibleDB_v1</code>)</span>
+            <span id="bibleCacheStatsBadge" class="vc-tabular text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Ready</span>
           </div>
           <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
             <div id="bibleSyncProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 18%;"></div>
@@ -3212,443 +3362,848 @@ body.vc-stage-confidence-mode {
   </button>
 
   <script>
-/* ============================================================================
- * VakyaCast v2 Core Schema & Defaults
- * Single authoritative source for v2 state fields, enums, and v1->v2 migrations.
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-
-  const SCHEMA_VERSION = 2;
-  const VIRTUAL_WIDTH = 1920;
-  const VIRTUAL_HEIGHT = 1080;
-
-  const V2_DEFAULTS = {
+/* === VakyaCast Vertical-Slice Kernel (esbuild ESM bundle) === */
+(() => {
+  // src/core/schema.js
+  var SCHEMA_VERSION = 2;
+  var V2_STATE_DEFAULTS = Object.freeze({
     schemaVersion: SCHEMA_VERSION,
-    // Lyrics v2 presentation controls
-    lyricsDensityMode: 'auto',         // 'auto' | '2l' | '4l'
-    lyricsSectionBadgeMode: 'off',     // 'off' | 'pill' | 'editorial' (Audience TV stays clean; Rear Stage always shows section)
-    lyricsShowRepeatBadges: true,      // Parse (2), (x3), ||phrase|| into crisp musical badges
-    lyricsShowProgressStrip: false,    // Operator/Band arrangement strip lives strictly on ?mode=stage (NEVER audience TV!)
-    lyricsShowBilingual: true,         // Render paired secondary/transliteration line if separated by " / " or " ||| " or "\t"
-    lyricsStageShowChords: true,       // Show inline [G] [D/F#] chords on ?mode=stage rear monitor
-    lyricsStageShowClock: true,        // Show live clock on ?mode=stage
-    // Bible v2 auto-pagination controls
-    bibleAutoPaginate: true,           // Automatically paginate long verse ranges (e.g. 15:1-12 -> 2-3 verses/page)
-    biblePageIndex: 0,                 // 0-based active page inside multi-verse range
-    bibleVersesPerPage: 2,             // Optical default for commanding 48-64vu Full-Screen readability
-    // Operator Monitor v2 controls
-    dualMonitorMode: false,            // Optional side-by-side Preview (Green) + Program (Red) strip
-    // Background media health tracking (transient UI state — never blocks OBS)
-    mediaHealthStatus: 'ok',           // 'ok' | 'loading' | 'fallback_shader'
-    mediaHealthMessage: '',
-    // OBS Tally real program visibility
-    obsOverlaySceneVisible: null,      // true | false | null (unknown/disconnected)
-    obsOverlaySourceName: ''
-  };
-
-  const VALID_ENUMS = {
-    lyricsDensityMode: ['auto', '2l', '4l'],
-    lyricsSectionBadgeMode: ['pill', 'editorial', 'off'],
-    fsEnergy: ['calm', 'lift', 'peak'],
-    fsBgBlend: ['normal', 'screen', 'soft-light', 'overlay'],
-    fsBackdropSource: ['shader', 'solid', 'media'],
-    presentationMode: ['lower_third', 'scene_overlay', 'full_screen'],
-    lyricsMode: ['full_screen', 'lower_third', 'scene_overlay']
-  };
-
-  function clamp(num, min, max, fallback) {
-    const n = Number(num);
-    if (!Number.isFinite(n)) return fallback;
-    return Math.max(min, Math.min(max, n));
-  }
-
-  function migrateState(target) {
-    if (!target || typeof target !== 'object') return target;
-    for (const [k, defVal] of Object.entries(V2_DEFAULTS)) {
-      if (target[k] === undefined || target[k] === null) {
-        target[k] = defVal;
+    lyricsSubStepIdx: 0,
+    lyricsDensityMode: "auto",
+    lyricsSectionBadgeMode: "pill",
+    lyricsShowRepeatBadges: true,
+    lyricsShowProgressStrip: true,
+    lyricsShowBilingual: true,
+    lyricsStageShowChords: true,
+    bibleAutoPaginate: true,
+    biblePageIndex: 0,
+    bibleVersesPerPage: 2,
+    dualMonitorMode: false,
+    obsOverlaySceneVisible: null,
+    obsOverlaySourceName: "",
+    mediaHealthStatus: "ok",
+    mediaHealthMessage: "",
+    lyricsAgenda: []
+  });
+  function migrateState(raw) {
+    const s = raw && typeof raw === "object" ? { ...raw } : {};
+    for (const [k, defVal] of Object.entries(V2_STATE_DEFAULTS)) {
+      if (typeof s[k] === "undefined" || s[k] === null) {
+        s[k] = Array.isArray(defVal) ? defVal.slice() : defVal;
       }
     }
-    for (const [k, allowed] of Object.entries(VALID_ENUMS)) {
-      if (target[k] !== undefined && !allowed.includes(target[k])) {
-        target[k] = V2_DEFAULTS[k] !== undefined ? V2_DEFAULTS[k] : allowed[0];
-      }
-    }
-    target.biblePageIndex = Math.max(0, Math.floor(clamp(target.biblePageIndex, 0, 200, 0)));
-    target.bibleVersesPerPage = Math.floor(clamp(target.bibleVersesPerPage, 1, 6, 2));
-    target.schemaVersion = SCHEMA_VERSION;
-    return target;
+    if (!["auto", "2l", "4l"].includes(s.lyricsDensityMode)) s.lyricsDensityMode = "auto";
+    if (!["pill", "inline", "hidden"].includes(s.lyricsSectionBadgeMode)) s.lyricsSectionBadgeMode = "pill";
+    s.bibleVersesPerPage = Math.max(1, Math.min(4, parseInt(s.bibleVersesPerPage, 10) || 2));
+    s.biblePageIndex = Math.max(0, parseInt(s.biblePageIndex, 10) || 0);
+    s.lyricsSubStepIdx = Math.max(0, parseInt(s.lyricsSubStepIdx, 10) || 0);
+    s.schemaVersion = SCHEMA_VERSION;
+    return s;
   }
 
-  V2.schema = {
-    SCHEMA_VERSION,
-    VIRTUAL_WIDTH,
-    VIRTUAL_HEIGHT,
-    V2_DEFAULTS,
-    VALID_ENUMS,
-    clamp,
-    migrateState
+  // src/core/fsm.js
+  function computeOnAirTransition(currentState, target) {
+    const s = currentState || {};
+    const patch = {};
+    const mediaIsSplit = s.mediaIsLive && (s.mediaLayout === "split_right_full" || s.mediaLayout === "split_left_full") && s.mediaType !== "title";
+    if (target === "bible_lt") {
+      patch.isLive = true;
+      patch.lyricsIsLive = false;
+      if (s.mediaIsLive && !mediaIsSplit) patch.mediaIsLive = false;
+    } else if (target === "bible_fs" || target === "bible_overlay") {
+      patch.isLive = true;
+      patch.lyricsIsLive = false;
+      patch.mediaIsLive = false;
+    } else if (target === "lyrics_lt") {
+      patch.lyricsIsLive = true;
+      patch.isLive = false;
+      if (s.mediaIsLive && !mediaIsSplit) patch.mediaIsLive = false;
+    } else if (target === "lyrics_fs") {
+      patch.lyricsIsLive = true;
+      patch.isLive = false;
+      patch.mediaIsLive = false;
+    } else if (target === "media_split") {
+      patch.mediaIsLive = true;
+      patch.lyricsIsLive = false;
+      if (s.isLive && s.presentationMode !== "lower_third") patch.isLive = false;
+    } else if (target === "media_fs" || target === "media_full" || target === "title") {
+      patch.mediaIsLive = true;
+      patch.isLive = false;
+      patch.lyricsIsLive = false;
+    } else if (target === "clear_all") {
+      patch.isLive = false;
+      patch.lyricsIsLive = false;
+      patch.mediaIsLive = false;
+      patch.titlePhase = "idle";
+    }
+    return patch;
+  }
+  function computeAtomicEscape(currentState, activeObsScene, cameraScene) {
+    const s = currentState || {};
+    const anyLive = Boolean(s.isLive || s.lyricsIsLive || s.mediaIsLive);
+    const needsObsReturn = Boolean(cameraScene && activeObsScene && activeObsScene !== cameraScene && anyLive);
+    return {
+      patch: computeOnAirTransition(s, "clear_all"),
+      broadcastAtZeroMs: true,
+      obsSwitchScene: needsObsReturn ? cameraScene : null
+    };
+  }
+  function stampSyncPayload(payload, lastLocalMutationTs, now = Date.now()) {
+    const nextTs = Math.max(Number(now) || Date.now(), (Number(lastLocalMutationTs) || 0) + 1);
+    return { payload: { ...payload, timestamp: nextTs }, nextTs };
+  }
+  function shouldAcceptSyncPacket(packet, lastAppliedSyncTs) {
+    if (!packet || typeof packet !== "object") return false;
+    const ts = Number(packet.timestamp) || 0;
+    return ts > (Number(lastAppliedSyncTs) || 0);
+  }
+  function computeWebGlPowerState({ documentHidden, anyPlaneLive, hasOpaqueVideo, reducedMotion }) {
+    if (documentHidden) return { run: false, reason: "document_hidden" };
+    if (!anyPlaneLive) return { run: false, reason: "off_air_idle" };
+    if (hasOpaqueVideo) return { run: false, reason: "occluded_by_opaque_video" };
+    if (reducedMotion) return { run: false, reason: "prefers_reduced_motion" };
+    return { run: true, reason: "active_live" };
+  }
+  function selectObsTallySource(sceneItems, matchRe = /vakyacast|bible.*lower|lt.*overlay|lower.?third/i) {
+    if (!Array.isArray(sceneItems)) return { visible: false, sourceName: "" };
+    const matches = sceneItems.filter(
+      (it) => matchRe.test(it.sourceName || "") || it.inputKind === "browser_source" && /bible|vakya/i.test(it.sourceName || "")
+    );
+    const hit = matches.find((it) => Boolean(it.sceneItemEnabled)) || matches[0];
+    if (!hit) return { visible: false, sourceName: "" };
+    return { visible: Boolean(hit.sceneItemEnabled), sourceName: hit.sourceName || "" };
+  }
+  function computeTitlePhaseTransition(currentPhase, event) {
+    const phase = currentPhase || "idle";
+    if (event === "COLD_BOOT" || event === "WORKSPACE_SWITCH" || event === "ESCAPE") return "idle";
+    if (event === "PLAY") return "opening";
+    if (event === "OPEN_DONE" && phase === "opening") return "hold";
+    if (event === "CLOSE" && (phase === "opening" || phase === "hold")) return "closing";
+    if (event === "CLOSE_DONE" && phase === "closing") return "idle";
+    return phase;
+  }
+
+  // src/core/invariants.js
+  var brokenMediaUrls = /* @__PURE__ */ new Set();
+  function isLightThemeKey(themeKey) {
+    return themeKey === "clean_light" || themeKey === "xmas_snow_ivory";
+  }
+  function markMediaBroken(url) {
+    if (url) brokenMediaUrls.add(String(url));
+  }
+  function clearMediaBroken(url) {
+    if (url) brokenMediaUrls.delete(String(url));
+  }
+  function isMediaBroken(url) {
+    return Boolean(url && brokenMediaUrls.has(String(url)));
+  }
+  function computePlane3SafeRect(s) {
+    const safe = { left: 72, right: 1848, width: 1776, bottom: 56, hasSplitCollision: false };
+    if (!s || !s.mediaIsLive || s.mediaType === "title") return safe;
+    const splitPct = Math.max(25, Math.min(55, Number(s.mediaSplitWidth) || 38));
+    const splitPx = Math.round(1920 * (splitPct / 100));
+    if (s.mediaLayout === "split_right_full") {
+      safe.right = 1920 - splitPx - 36;
+      safe.width = Math.max(640, safe.right - safe.left);
+      safe.hasSplitCollision = true;
+    } else if (s.mediaLayout === "split_left_full") {
+      safe.left = splitPx + 36;
+      safe.width = Math.max(640, safe.right - safe.left);
+      safe.hasSplitCollision = true;
+    }
+    return safe;
+  }
+  function evaluateReadability(bgLum, isLightText = true, currentDimmer = 0) {
+    const lum = typeof bgLum === "number" && !Number.isNaN(bgLum) ? bgLum : 0.12;
+    const dim = Math.max(0, Math.min(100, Number(currentDimmer) || 0));
+    if (!isLightText) {
+      const effLum2 = lum * (1 - dim / 100 * 0.85);
+      const ratio2 = (effLum2 + 0.05) / 0.055;
+      if (ratio2 < 7) {
+        return { safe: false, ratio: ratio2, recommendedDimmer: Math.max(0, dim - 25), action: "lift_light_scrim" };
+      }
+      return { safe: true, ratio: ratio2, recommendedDimmer: dim, action: "none" };
+    }
+    const effLum = lum * (1 - dim / 100 * 0.85);
+    const ratio = 1.05 / (effLum + 0.05);
+    if (ratio < 7) {
+      const needed = Math.min(82, Math.max(dim + 18, Math.round((1 - 0.1 / Math.max(lum, 0.12)) * 100)));
+      return { safe: false, ratio, recommendedDimmer: needed, action: "boost_dark_scrim" };
+    }
+    return { safe: true, ratio, recommendedDimmer: dim, action: "none" };
+  }
+  function resolveEffectiveBackdropSource(s) {
+    if (!s) return { source: "shader", degraded: false, reason: "" };
+    if (s.fsBackdropSource === "media") {
+      const url = (s.fsCustomBgUrl || "").trim();
+      if (!url || url.startsWith("blob:") || brokenMediaUrls.has(url)) {
+        return {
+          source: "shader",
+          degraded: true,
+          reason: url ? "Media unavailable — live shader fallback active" : "No media selected — live shader active"
+        };
+      }
+      return { source: "media", degraded: false, reason: "" };
+    }
+    return { source: s.fsBackdropSource || "shader", degraded: false, reason: "" };
+  }
+  function resolveSeasonalPackPatch(packKey, currentState) {
+    const s = currentState || {};
+    const patch = {};
+    if (packKey === "xmas_manger" && (!s.fsCustomBgUrl || brokenMediaUrls.has(s.fsCustomBgUrl))) {
+      patch.fsBackdropSource = "shader";
+      patch.fsTexture = "xmas_manger_silhouette";
+    }
+    return patch;
+  }
+  function validateAudienceFirewall(htmlOrText) {
+    const str = String(htmlOrText || "");
+    const violations = [];
+    if (str.includes("vc-lyric-progress-strip")) violations.push("vc-lyric-progress-strip");
+    if (str.includes("vc-broadcast-tag")) violations.push("vc-broadcast-tag");
+    if (str.includes("▪ End")) violations.push("end-cue");
+    if (/(^|\n|\s)Next:\s/.test(str)) violations.push("next-label");
+    return { clean: violations.length === 0, violations };
+  }
+  var rulesApi = {
+    computeOnAirTransition,
+    computePlane3SafeRect,
+    evaluateReadability,
+    resolveEffectiveBackdropSource,
+    resolveSeasonalPackPatch,
+    markMediaBroken,
+    clearMediaBroken,
+    isMediaBroken,
+    isLightThemeKey,
+    validateAudienceFirewall
   };
-})(typeof window !== 'undefined' ? window : globalThis);
 
-/* ============================================================================
- * VakyaCast v2 Declarative Rules, Conflict & Safe-Zone Engine
- * Single truth table governing:
- *  - On-air mutual exclusion vs. allowed simultaneous plane pairs
- *  - Plane 2 <-> Plane 3 safeRect collision geometry (1920x1080 virtual units)
- *  - Dynamic WCAG luminance / scrim readability invariants
- *  - Automatic live WebGL fallback when background videos are missing/broken
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-  const VW = 1920;
-  const VH = 1080;
-
-  /**
-   * Determines active surface key for a state snapshot.
-   */
-  function getActiveSurfaces(s) {
-    const out = [];
-    if (!s) return out;
-    if (s.isLive) {
-      const pm = s.presentationMode || 'lower_third';
-      out.push(pm === 'lower_third' ? 'bible_lt' : 'bible_fs');
+  // src/core/store.js
+  function createStore(getStateFn) {
+    const listeners = /* @__PURE__ */ new Set();
+    let lastTransition = null;
+    function subscribe(fn) {
+      if (typeof fn === "function") listeners.add(fn);
+      return () => listeners.delete(fn);
     }
-    if (s.lyricsIsLive) {
-      const lm = s.lyricsMode || 'full_screen';
-      out.push(lm === 'lower_third' ? 'lyrics_lt' : 'lyrics_fs');
+    function emit(actionType, payload, targetState) {
+      lastTransition = { type: actionType, payload, ts: Date.now() };
+      for (const fn of listeners) {
+        try {
+          fn(lastTransition, targetState);
+        } catch (_) {
+        }
+      }
     }
-    if (s.mediaIsLive) {
-      const mt = s.mediaType || 'picture';
-      const ml = s.mediaLayout || 'split_right_full';
-      if (mt === 'title') {
-        out.push('title');
-      } else if (mt === 'map' || ml === 'center_spotlight' || ml === 'full_screen') {
-        out.push('media_full');
+    function dispatch(actionType, payload, targetState) {
+      const s = targetState || (typeof getStateFn === "function" ? getStateFn() : null);
+      if (!s) return null;
+      if (actionType === "ON_AIR_TRANSITION") {
+        const target = payload?.surface || payload?.target || "clear_all";
+        const patch = computeOnAirTransition(s, target);
+        Object.assign(s, patch);
+        emit(actionType, { surface: target, target, patch }, s);
+        return patch;
+      }
+      if (actionType === "SET_PATCH" && payload && typeof payload === "object") {
+        Object.assign(s, payload);
+        emit(actionType, payload, s);
+        return payload;
+      }
+      if (actionType === "SET_LYRICS_DENSITY") {
+        const mode = ["auto", "2l", "4l"].includes(payload?.mode) ? payload.mode : "auto";
+        s.lyricsDensityMode = mode;
+        s.lyricsSubStepIdx = 0;
+        emit(actionType, { mode }, s);
+        return { lyricsDensityMode: mode, lyricsSubStepIdx: 0 };
+      }
+      if (actionType === "SET_BIBLE_PAGE") {
+        const next = Math.max(0, parseInt(payload?.pageIndex, 10) || 0);
+        s.biblePageIndex = next;
+        emit(actionType, { pageIndex: next }, s);
+        return { biblePageIndex: next };
+      }
+      if (actionType === "MEDIA_HEALTH") {
+        s.mediaHealthStatus = payload?.status || "ok";
+        s.mediaHealthMessage = payload?.message || "";
+        emit(actionType, payload, s);
+        return payload;
+      }
+      if (actionType === "TOGGLE_DUAL_MONITOR") {
+        s.dualMonitorMode = typeof payload?.enabled === "boolean" ? payload.enabled : !s.dualMonitorMode;
+        emit(actionType, { enabled: s.dualMonitorMode }, s);
+        return { dualMonitorMode: s.dualMonitorMode };
+      }
+      emit(actionType, payload, s);
+      return payload;
+    }
+    function getLastTransition() {
+      return lastTransition;
+    }
+    return { subscribe, dispatch, emit, getLastTransition };
+  }
+
+  // src/core/typography.js
+  var teSegmenter = typeof Intl !== "undefined" && typeof Intl.Segmenter === "function" ? new Intl.Segmenter("te", { granularity: "grapheme" }) : null;
+  function graphemeLength(str) {
+    const s = String(str || "");
+    if (!s) return 0;
+    if (teSegmenter) {
+      let count = 0;
+      for (const _ of teSegmenter.segment(s)) count++;
+      return count;
+    }
+    return Array.from(s).length;
+  }
+  var countAksharas = graphemeLength;
+  function balancePhraseLine(line, isTelugu = false) {
+    const trimmed = String(line || "").trim();
+    if (!trimmed) return [trimmed];
+    const words = trimmed.split(/\s+/).filter(Boolean);
+    if (words.length < 4) return [trimmed];
+    const maxNatural = isTelugu ? 32 : 44;
+    if (graphemeLength(trimmed) <= maxNatural) return [trimmed];
+    const totalLen = graphemeLength(trimmed);
+    const idealMid = totalLen * 0.5;
+    let bestIdx = -1;
+    let bestScore = Infinity;
+    let runningLen = 0;
+    for (let i = 0; i < words.length - 1; i++) {
+      runningLen += graphemeLength(words[i]) + (i > 0 ? 1 : 0);
+      if (i === 0 || i === words.length - 2) continue;
+      let score = Math.abs(runningLen - idealMid);
+      const w = words[i];
+      if (/[,;:–—-]$/.test(w)) score -= 12;
+      else if (!isTelugu && /^(and|but|for|that|with|when|who|to|in|of|the|my|thy|his)$/i.test(words[i + 1])) score -= 5;
+      if (score < bestScore) {
+        bestScore = score;
+        bestIdx = i + 1;
+      }
+    }
+    if (bestIdx <= 0) return [trimmed];
+    return [words.slice(0, bestIdx).join(" "), words.slice(bestIdx).join(" ")];
+  }
+  function fitsWidth(el, availW) {
+    if (el.scrollWidth > availW + 2) return false;
+    const kids = el.querySelectorAll(".vc-lyric-line");
+    for (const k of kids) {
+      if (k.scrollWidth > availW + 2) return false;
+    }
+    return true;
+  }
+  function fitLyricsTarget(targetEl, innerEl, availW, availH, opts = {}) {
+    if (!targetEl || !innerEl || availW < 80 || availH < 48) return 0;
+    const lineCount = Math.max(1, Number(opts.lineCount) || 2);
+    const scaleRatio = Math.max(0.2, Number(opts.scaleRatio) || 1);
+    const zoom = Math.max(0.5, Math.min(2, Number(opts.zoom) || 1));
+    const isLowerThird = Boolean(opts.isLowerThird);
+    const isSplit = Boolean(opts.isSplit);
+    const isTelugu = Boolean(opts.isTelugu);
+    let baseCeil;
+    if (isLowerThird) {
+      baseCeil = lineCount <= 2 ? 62 : 48;
+    } else if (isSplit) {
+      baseCeil = lineCount <= 2 ? 78 : lineCount === 3 ? 66 : 54;
+    } else {
+      baseCeil = lineCount <= 1 ? 112 : lineCount === 2 ? 98 : lineCount === 3 ? 84 : lineCount === 4 ? 72 : 60;
+    }
+    const minFloor = (isLowerThird ? 20 : isSplit ? 24 : 30) * scaleRatio;
+    const ceilPx = Math.max(minFloor + 4, baseCeil * scaleRatio * zoom);
+    const lineDivs = Array.from(targetEl.querySelectorAll(".vc-lyric-line"));
+    const allLines = lineDivs.length ? lineDivs : Array.from(targetEl.children);
+    allLines.forEach((d) => {
+      d.style.whiteSpace = "nowrap";
+    });
+    let lo = minFloor;
+    let hi = ceilPx;
+    for (let i = 0; i < 9; i++) {
+      const mid = (lo + hi) * 0.5;
+      targetEl.style.fontSize = `${mid.toFixed(1)}px`;
+      if (fitsWidth(targetEl, availW) && innerEl.scrollHeight <= availH + 2) lo = mid;
+      else hi = mid;
+    }
+    const comfortThreshold = (isLowerThird ? 32 : isSplit ? 34 : 44) * scaleRatio;
+    if (lo < comfortThreshold) {
+      allLines.forEach((d) => {
+        d.style.whiteSpace = "";
+        d.style.textWrap = "balance";
+      });
+      let bLo = minFloor;
+      let bHi = ceilPx;
+      for (let i = 0; i < 9; i++) {
+        const mid = (bLo + bHi) * 0.5;
+        targetEl.style.fontSize = `${mid.toFixed(1)}px`;
+        if (targetEl.scrollWidth <= availW + 4 && innerEl.scrollHeight <= availH + 2) bLo = mid;
+        else bHi = mid;
+      }
+      if (bLo > lo * 1.05) lo = bLo;
+      else allLines.forEach((d) => {
+        d.style.whiteSpace = "nowrap";
+      });
+    }
+    const finalPx = Math.max(isLowerThird ? 10 : 12, lo * (isTelugu ? 0.96 : 1));
+    targetEl.style.fontSize = `${finalPx.toFixed(1)}px`;
+    return finalPx;
+  }
+
+  // src/core/dom-guards.js
+  var videoTimers = /* @__PURE__ */ new WeakMap();
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function setVideoTimer(vid, timerId) {
+    if (vid) videoTimers.set(vid, timerId);
+  }
+  function disposeVideoElement(vid) {
+    if (!vid) return;
+    const t = videoTimers.get(vid);
+    if (t) {
+      clearTimeout(t);
+      videoTimers.delete(vid);
+    }
+    try {
+      vid.pause();
+      vid.removeAttribute("src");
+      while (vid.firstChild) vid.removeChild(vid.firstChild);
+      vid.load();
+    } catch (_) {
+    }
+  }
+  function disposeAllVideosIn(node) {
+    if (!node || typeof node.querySelectorAll !== "function") return;
+    node.querySelectorAll("video").forEach(disposeVideoElement);
+  }
+  function scrollItemIntoContainer(container, item, padPx = 12) {
+    if (!container || !item) return;
+    const cRect = container.getBoundingClientRect();
+    const iRect = item.getBoundingClientRect();
+    if (iRect.top < cRect.top + padPx) {
+      container.scrollTop -= cRect.top + padPx - iRect.top;
+    } else if (iRect.bottom > cRect.bottom - padPx) {
+      container.scrollTop += iRect.bottom - (cRect.bottom - padPx);
+    }
+  }
+
+  // src/features/bible/index.js
+  function paginateVerseRange(versesArray, opts = {}) {
+    if (!Array.isArray(versesArray) || versesArray.length <= 1) {
+      return {
+        pages: [versesArray || []],
+        totalPages: 1,
+        activePageIdx: 0,
+        activeVerses: versesArray || [],
+        isPaginated: false,
+        pageBadge: ""
+      };
+    }
+    const enabled = opts.enabled !== false;
+    const perPage = Math.max(1, Math.min(6, Number(opts.versesPerPage) || 2));
+    const maxChars = Math.max(180, Number(opts.maxCharsPerPage) || 340);
+    if (!enabled) {
+      return {
+        pages: [versesArray],
+        totalPages: 1,
+        activePageIdx: 0,
+        activeVerses: versesArray,
+        isPaginated: false,
+        pageBadge: ""
+      };
+    }
+    const pages = [];
+    let current = [];
+    let currentChars = 0;
+    for (const v of versesArray) {
+      const textLen = String(v?.te || v?.text || "").length + String(v?.en || "").length * 0.45;
+      const wouldExceedCount = current.length >= perPage;
+      const wouldExceedChars = current.length > 0 && currentChars + textLen > maxChars;
+      if (wouldExceedCount || wouldExceedChars) {
+        pages.push(current);
+        current = [v];
+        currentChars = textLen;
       } else {
-        out.push('media_split');
+        current.push(v);
+        currentChars += textLen;
+      }
+    }
+    if (current.length) pages.push(current);
+    const safeIdx = Math.max(0, Math.min(pages.length - 1, Number(opts.pageIndex) || 0));
+    const activeVerses = pages[safeIdx];
+    const isPaginated = pages.length > 1;
+    const pageBadge = isPaginated ? `${safeIdx + 1}/${pages.length}` : "";
+    return {
+      pages,
+      totalPages: pages.length,
+      activePageIdx: safeIdx,
+      activeVerses,
+      isPaginated,
+      pageBadge
+    };
+  }
+  var biblePagerApi = { paginateVerseRange };
+
+  // src/features/lyrics/index.js
+  function getSectionLabel(rawLbl, isTelugu) {
+    const clean = String(rawLbl || "").replace(/\.$/, "").trim().toUpperCase();
+    if (!clean) return "";
+    const m = clean.match(/^([A-Z]+)(\d*)$/);
+    const code = m ? m[1] : clean;
+    const num = m && m[2] ? m[2] : "";
+    if (isTelugu) {
+      if (code === "C" || code === "CHORUS") return num && num !== "1" ? `పల్లవి ${num}` : "పల్లవి";
+      if (code === "P" || code === "AP") return "అనుపల్లవి";
+      if (code === "V" || code === "VERSE") return num ? `చరణం ${num}` : "చరణం";
+      if (code === "R" || code === "REFRAIN") return "పల్లవి";
+      if (code === "B" || code === "BRIDGE") return num ? `బ్రిడ్జ్ ${num}` : "బ్రిడ్జ్";
+      if (code === "T" || code === "TAG") return "ట్యాగ్";
+      if (code === "I" || code === "INTRO") return "ప్రారంభం";
+      if (code === "O" || code === "OUTRO") return "ముగింపు";
+    } else {
+      if (code === "C" || code === "CHORUS") return num && num !== "1" ? `Chorus ${num}` : "Chorus";
+      if (code === "P" || code === "AP") return "Pre-Chorus";
+      if (code === "V" || code === "VERSE") return num ? `Verse ${num}` : "Verse";
+      if (code === "R" || code === "REFRAIN") return "Refrain";
+      if (code === "B" || code === "BRIDGE") return num ? `Bridge ${num}` : "Bridge";
+      if (code === "T" || code === "TAG") return num ? `Tag ${num}` : "Tag";
+      if (code === "I" || code === "INTRO") return "Intro";
+      if (code === "O" || code === "OUTRO") return "Outro";
+    }
+    return clean;
+  }
+  function parseLineWithCues(rawLine, opts = {}) {
+    let text = String(rawLine || "").trim();
+    const badges = [];
+    let secondary = "";
+    const biMatch = text.match(/^(.*?)\s*(?:\|\|\||\/\/)\s*(.+)$/);
+    if (biMatch) {
+      text = biMatch[1].trim();
+      secondary = biMatch[2].trim();
+    }
+    const retMatches = text.match(/\|\|([^|\n]{1,42})\|\|/g);
+    if (retMatches) {
+      retMatches.forEach((tok) => {
+        const inner = tok.replace(/\|\|/g, "").trim();
+        if (inner && opts.showRepeatBadges !== false && !opts.hideRepeatCues) {
+          badges.push({ type: "return", label: `↩ ${inner}` });
+        }
+      });
+      text = text.replace(/\|\|[^|\n]{1,42}\|\|/g, "").trim();
+    }
+    const repMatch = text.match(/[\(\[]\s*[x×]?\s*(\d{1,2})\s*[\)\]]\s*$/i);
+    if (repMatch) {
+      const count = parseInt(repMatch[1], 10);
+      if (count >= 2 && count <= 12 && opts.showRepeatBadges !== false && !opts.hideRepeatCues) {
+        badges.push({ type: "repeat", label: `↻ ×${count}` });
+      }
+      text = text.slice(0, repMatch.index).trim();
+    }
+    if (opts.stripChords !== false) {
+      text = text.replace(/\[[A-G][^\]]{0,10}\]/g, "").replace(/[ \t]{2,}/g, " ").trim();
+    }
+    return { text, secondary, badges };
+  }
+  function chunkByDensity(rawText, densityMode = "auto") {
+    const lines = String(rawText || "").split("\n").map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return [[]];
+    if (densityMode === "2l") {
+      if (lines.length <= 2) return [lines];
+      const out = [];
+      for (let i = 0; i < lines.length; i += 2) out.push(lines.slice(i, i + 2));
+      return out;
+    }
+    if (densityMode === "4l") {
+      if (lines.length <= 4) return [lines];
+      if (lines.length === 5) return [lines.slice(0, 3), lines.slice(3)];
+      const out = [];
+      for (let i = 0; i < lines.length; i += 4) out.push(lines.slice(i, i + 4));
+      return out;
+    }
+    if (lines.length <= 5) return [lines];
+    const mid = Math.ceil(lines.length / 2);
+    return [lines.slice(0, mid), lines.slice(mid)];
+  }
+  function buildProgressMeta(songSlides, currentSlideIdx, sequenceArr) {
+    if (!Array.isArray(songSlides) || !songSlides.length) return { items: [], isLast: true, nextLabel: "" };
+    const order = Array.isArray(sequenceArr) && sequenceArr.length ? sequenceArr.filter((i) => i >= 0 && i < songSlides.length) : songSlides.map((_, i) => i);
+    const pos = Math.max(0, order.indexOf(currentSlideIdx));
+    const items = order.map((slideIdx, idx) => ({
+      slideIdx,
+      label: (songSlides[slideIdx]?.label || `S${slideIdx + 1}`).replace(/\.$/, ""),
+      active: idx === pos
+    }));
+    const isLast = pos >= order.length - 1;
+    const nextSlide = !isLast ? songSlides[order[pos + 1]] : null;
+    return { items, position: pos, total: order.length, isLast, nextSlide };
+  }
+  function renderChordProHtml(rawLine, escapeFn) {
+    const esc = typeof escapeFn === "function" ? escapeFn : (s) => String(s || "");
+    const tokens = String(rawLine || "").split(/(\[[A-G][^\]]{0,10}\])/g);
+    let out = "";
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (/^\[[A-G][^\]]{0,10}\]$/.test(t)) {
+        const chord = t.slice(1, -1);
+        const nextText = tokens[i + 1] && !/^\[/.test(tokens[i + 1]) ? tokens[++i] : " ";
+        const chunk = nextText.slice(0, 6);
+        const rest = nextText.slice(6);
+        out += `<span class="vc-chord-pair"><sup class="vc-chord-tag">${esc(chord)}</sup><span>${esc(chunk)}</span></span>${esc(rest)}`;
+      } else {
+        out += esc(t);
       }
     }
     return out;
   }
+  var lyricsCuesApi = {
+    getSectionLabel,
+    parseLineWithCues,
+    chunkByDensity,
+    buildProgressMeta,
+    renderChordProHtml
+  };
 
-  /**
-   * Mutual Exclusion Matrix:
-   * Returns a normalized patch object to apply when `targetSurface` goes live.
-   * Preserves ONLY explicitly allowed simultaneous pairs (Bible LT + Media Split, Lyrics LT + Media Split Picture).
-   */
-  function computeOnAirTransition(currentState, targetSurface) {
-    const patch = {};
-    const mType = currentState?.mediaType || 'picture';
-
-    switch (targetSurface) {
-      case 'bible_lt':
-        patch.isLive = true;
-        patch.lyricsIsLive = false;
-        if (currentState?.mediaIsLive) {
-          const ml = currentState.mediaLayout || '';
-          const isSplit = mType !== 'title' && mType !== 'map' && ml !== 'center_spotlight';
-          if (!isSplit) {
-            patch.mediaIsLive = false;
-            if (mType === 'title') patch.titlePhase = 'idle';
-          }
-        }
-        break;
-
-      case 'bible_fs':
-        patch.isLive = true;
-        patch.lyricsIsLive = false;
-        patch.mediaIsLive = false;
-        if (mType === 'title') patch.titlePhase = 'idle';
-        break;
-
-      case 'lyrics_lt':
-        patch.lyricsIsLive = true;
-        patch.isLive = false;
-        if (currentState?.mediaIsLive) {
-          const ml = currentState.mediaLayout || '';
-          const isSplitPic = mType === 'picture' && ml !== 'center_spotlight';
-          if (!isSplitPic) {
-            patch.mediaIsLive = false;
-            if (mType === 'title') patch.titlePhase = 'idle';
-          }
-        }
-        break;
-
-      case 'lyrics_fs':
-        patch.lyricsIsLive = true;
-        patch.isLive = false;
-        patch.mediaIsLive = false;
-        if (mType === 'title') patch.titlePhase = 'idle';
-        break;
-
-      case 'media_split':
-        patch.mediaIsLive = true;
-        if (currentState?.lyricsIsLive && (currentState.lyricsMode || 'full_screen') !== 'lower_third') {
-          patch.lyricsIsLive = false;
-        }
-        if (currentState?.lyricsIsLive && mType !== 'picture') {
-          patch.lyricsIsLive = false;
-        }
-        if (currentState?.isLive && (currentState.presentationMode || 'lower_third') !== 'lower_third') {
-          patch.isLive = false;
-        }
-        break;
-
-      case 'media_full':
-      case 'title':
-        patch.mediaIsLive = true;
-        patch.isLive = false;
-        patch.lyricsIsLive = false;
-        break;
-
-      case 'panic_hide':
-        patch.isLive = false;
-        patch.lyricsIsLive = false;
-        patch.mediaIsLive = false;
-        patch.titlePhase = 'idle';
-        break;
-
-      default:
-        break;
+  // src/features/backdrop/vector-motifs.js
+  var MOTIF_OPTICAL_SCALE = {
+    bethlehem_star: { w: "1.00em", h: "1.00em" },
+    xmas_gold_star: { w: "1.06em", h: "1.06em" },
+    xmas_candle: { w: "1.05em", h: "1.05em" },
+    xmas_gift: { w: "0.96em", h: "0.96em" },
+    xmas_tree: { w: "0.78em", h: "1.08em" }
+  };
+  function normalizeMotifSvg(rawSvg, motifKey, opts = {}) {
+    if (!rawSvg) return "";
+    const opt = MOTIF_OPTICAL_SCALE[motifKey] || { w: "1em", h: "1em" };
+    let wAttr = opt.w;
+    let hAttr = opt.h;
+    if (opts.virtualPx && Number(opts.virtualPx) > 0) {
+      const basePx = Number(opts.virtualPx);
+      wAttr = Math.round(basePx * parseFloat(opt.w)) + "px";
+      hAttr = Math.round(basePx * parseFloat(opt.h)) + "px";
+    } else if (opts.sizeEm) {
+      const m = Number(opts.sizeEm) || 1;
+      wAttr = (parseFloat(opt.w) * m).toFixed(3) + "em";
+      hAttr = (parseFloat(opt.h) * m).toFixed(3) + "em";
     }
-
-    return patch;
+    return rawSvg.replace(/\swidth="[^"]*"/, "").replace(/\sheight="[^"]*"/, "").replace("<svg ", `<svg width="${wAttr}" height="${hAttr}" `).replace('style="display:inline-block;', `style="width:${wAttr}; height:${hAttr}; display:inline-block;`);
+  }
+  function getMangerParallaxOverlaySvg(accentHex = "#fde68a", opacity = 0.24) {
+    const safeOp = Math.max(0.05, Math.min(0.85, Number(opacity) || 0.24)).toFixed(3);
+    return `<svg class="vc-parallax-nativity" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:${safeOp};">
+    <defs>
+      <radialGradient id="vcStarHalo" cx="76%" cy="20%" r="28%">
+        <stop offset="0%" stop-color="${accentHex}" stop-opacity="0.55"/>
+        <stop offset="45%" stop-color="${accentHex}" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="${accentHex}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="vcHillBack" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0a1224" stop-opacity="0.72"/>
+        <stop offset="100%" stop-color="#03060e" stop-opacity="0.96"/>
+      </linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#vcStarHalo)"/>
+    <g fill="${accentHex}" transform="translate(1460 212)">
+      <path d="M0 -84 L7 -14 L70 0 L7 14 L0 84 L-7 14 L-70 0 L-7 -14 Z" opacity="0.95"/>
+      <path d="M0 -42 L3 -7 L36 0 L3 7 L0 42 L-3 7 L-36 0 L-3 -7 Z" transform="rotate(45)" opacity="0.55"/>
+    </g>
+    <path d="M0 915 C260 850 540 875 860 915 C1180 955 1510 830 1920 890 L1920 1080 L0 1080 Z" fill="url(#vcHillBack)"/>
+    <path d="M0 970 C360 925 690 990 1080 950 C1420 915 1690 945 1920 925 L1920 1080 L0 1080 Z" fill="#02040a" fill-opacity="0.92"/>
+    <g fill="#02040a" transform="translate(1320 818)">
+      <polygon points="0,120 112,24 224,120 202,120 112,44 22,120"/>
+      <rect x="28" y="88" width="12" height="72"/>
+      <rect x="184" y="88" width="12" height="72"/>
+      <rect x="28" y="148" width="168" height="14"/>
+    </g>
+  </svg>`;
   }
 
-  /**
-   * Computes exact Plane 3 safeRect inside locked 1920x1080 virtual stage coordinates
-   * so Lower-Thirds automatically yield when a Plane 2 split panel is on screen.
-   */
-  function computePlane3SafeRect(s) {
-    let left = 64;
-    let right = VW - 64;
-    const top = 56;
-    const bottom = VH - 48;
-
-    const mediaShowing = Boolean(s?.mediaIsLive);
-    if (mediaShowing && s.mediaType !== 'title' && s.mediaType !== 'map') {
-      const ml = s.mediaLayout || 'split_right_full';
-      if (ml === 'split_right_full' || ml === 'slide_right' || ml === 'news_ots') {
-        const panelPct = ml === 'split_right_full' ? 0.36 : 0.33;
-        right = Math.round(VW * (1 - panelPct)) - 32;
-      } else if (ml === 'split_left_full' || ml === 'slide_left') {
-        const panelPct = ml === 'split_left_full' ? 0.36 : 0.33;
-        left = Math.round(VW * panelPct) + 32;
+  // src/features/backdrop/video-deck.js
+  function updateBackdropUniformsInPlace(bgLayer, opts) {
+    if (!bgLayer || !opts) return;
+    const mediaEl = bgLayer.querySelector("video.fs-bg-video, img.fs-bg-image, img");
+    if (mediaEl) {
+      const blurPx = Math.max(0, Math.min(24, Number(opts.blurPx) || 0));
+      const blendMode = ["normal", "screen", "soft-light", "overlay"].includes(opts.blendMode) ? opts.blendMode : "normal";
+      mediaEl.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : "";
+      mediaEl.style.transform = blurPx > 0 ? "scale(1.06)" : "";
+      mediaEl.style.mixBlendMode = blendMode;
+      mediaEl.style.opacity = blendMode === "screen" ? "0.80" : blendMode !== "normal" ? "0.88" : "1";
+    }
+    const scrim = bgLayer.querySelector(".fs-bg-scrim");
+    if (scrim && opts.vignetteCss) scrim.style.cssText = opts.vignetteCss;
+    const tex = bgLayer.querySelector(".fs-texture-overlay");
+    if (tex && typeof opts.texOpacity === "number") tex.style.opacity = opts.texOpacity.toFixed(3);
+  }
+  function swapBackdropLayer(parentEl, oldLayer, newLayer, insertBeforeEl) {
+    if (!parentEl || !newLayer) return;
+    if (!oldLayer) {
+      if (insertBeforeEl) parentEl.insertBefore(newLayer, insertBeforeEl);
+      else parentEl.insertBefore(newLayer, parentEl.firstChild);
+      return;
+    }
+    const oldHasVid = Boolean(oldLayer.querySelector("video.fs-bg-video"));
+    const newHasVid = Boolean(newLayer.querySelector("video.fs-bg-video"));
+    if (!oldHasVid && !newHasVid) {
+      oldLayer.replaceWith(newLayer);
+      return;
+    }
+    newLayer.style.opacity = "0";
+    newLayer.style.transition = "opacity 360ms cubic-bezier(0.22, 1, 0.36, 1)";
+    parentEl.insertBefore(newLayer, oldLayer.nextSibling);
+    const incomingVid = newLayer.querySelector("video.fs-bg-video");
+    let settled = false;
+    const finishSwap = () => {
+      if (settled) return;
+      settled = true;
+      newLayer.style.opacity = "1";
+      setTimeout(() => {
+        disposeAllVideosIn(oldLayer);
+        if (oldLayer.parentNode) oldLayer.remove();
+        newLayer.style.transition = "";
+      }, 390);
+    };
+    if (incomingVid) {
+      incomingVid.addEventListener("loadeddata", finishSwap, { once: true });
+      incomingVid.addEventListener("error", finishSwap, { once: true });
+      setVideoTimer(incomingVid, setTimeout(finishSwap, 450));
+    } else {
+      requestAnimationFrame(finishSwap);
+    }
+  }
+  function createVideoDeckApi(getStore) {
+    function bindVideoHealth(vid, rawUrl, onFallback) {
+      if (!vid || vid.dataset.vcHealthBound === "1") return;
+      vid.dataset.vcHealthBound = "1";
+      const triggerFallback = (reason) => {
+        vid.style.display = "none";
+        if (rawUrl) markMediaBroken(rawUrl);
+        const store2 = typeof getStore === "function" ? getStore() : null;
+        if (store2) {
+          const shortName = String(rawUrl || "media").split("/").pop().split("?")[0];
+          store2.dispatch("MEDIA_HEALTH", {
+            status: "fallback_shader",
+            message: `Background "${decodeURIComponent(shortName)}" unavailable (${reason}) — Live Shader active`
+          });
+        }
+        if (typeof onFallback === "function") onFallback(reason);
+      };
+      const clearFallback = () => {
+        vid.style.display = "";
+        if (rawUrl) clearMediaBroken(rawUrl);
+        const store2 = typeof getStore === "function" ? getStore() : null;
+        if (store2) store2.dispatch("MEDIA_HEALTH", { status: "ok", message: "" });
+      };
+      vid.addEventListener("loadeddata", clearFallback);
+      vid.addEventListener("playing", clearFallback);
+      vid.addEventListener("error", () => triggerFallback("404 / decode error"));
+    }
+    async function uploadBackgroundFile(file) {
+      if (!file) return { ok: false, error: "No file selected" };
+      const bridgeBase = typeof globalThis.getBridgeBaseUrl === "function" ? globalThis.getBridgeBaseUrl() : typeof window !== "undefined" && window.location.port === "8765" ? window.location.origin : "http://127.0.0.1:8765";
+      const endpoint = `/upload-background?name=${encodeURIComponent(file.name)}`;
+      try {
+        if (typeof globalThis.fetchBridgeWithFallback === "function") {
+          const hit = await globalThis.fetchBridgeWithFallback(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": file.type || "application/octet-stream" },
+            body: file,
+            timeoutMs: 6e4
+          });
+          if (!hit || !hit.res) return { ok: false, error: "Bridge unreachable (start Port 8765 Bridge to share uploads with OBS)" };
+          return await hit.res.json();
+        }
+        const resp = await fetch(bridgeBase + endpoint, {
+          method: "POST",
+          headers: { "Content-Type": file.type || "application/octet-stream" },
+          body: file
+        });
+        if (!resp.ok) return { ok: false, error: `HTTP ${resp.status}` };
+        return await resp.json();
+      } catch (_) {
+        return { ok: false, error: "Bridge unreachable (start Port 8765 Bridge to share uploads with OBS)" };
       }
     }
-
     return {
-      left,
-      top,
-      right,
-      bottom,
-      width: Math.max(480, right - left),
-      height: Math.max(180, bottom - top),
-      hasSplitCollision: left > 64 || right < (VW - 64)
+      disposeVideoElement,
+      disposeAllVideosIn,
+      updateBackdropUniformsInPlace,
+      swapBackdropLayer,
+      bindVideoHealth,
+      uploadBackgroundFile
     };
   }
 
-  /**
-   * Computes relative contrast ratio (WCAG 2.1 formula) & recommends minimum scrim alpha.
-   */
-  function contrastRatio(lumA, lumB) {
-    const hi = Math.max(lumA, lumB);
-    const lo = Math.min(lumA, lumB);
-    return (hi + 0.05) / (lo + 0.05);
-  }
-
-  function evaluateReadability(bgLum, textIsLight = true, currentDimmerPct = 24) {
-    const rawBg = Math.max(0, Math.min(1, Number(bgLum) || 0.08));
-    const dimmer = Math.max(0, Math.min(0.85, (Number(currentDimmerPct) || 0) / 100));
-    // Dark scrim attenuates background luminance; light ink = ~0.95, dark ink = ~0.02
-    const effBg = textIsLight ? rawBg * (1 - dimmer) : (rawBg * (1 - dimmer * 0.55) + dimmer * 0.55);
-    const inkLum = textIsLight ? 0.94 : 0.02;
-    const ratio = contrastRatio(effBg, inkLum);
-    let recommendedDimmer = currentDimmerPct;
-    if (ratio < 7.0 && textIsLight && rawBg > 0.09) {
-      // Solve rawBg * (1 - d) <= (0.99 / 7.0) - 0.05 = 0.0914
-      const targetBg = 0.088;
-      recommendedDimmer = Math.min(85, Math.ceil((1 - targetBg / rawBg) * 100));
+  // src/features/obs-sync/index.js
+  function createObsTallyApi(getV22) {
+    function checkProgramSceneTally(sceneName) {
+      const V22 = typeof getV22 === "function" ? getV22() : null;
+      const sendFn = typeof V22?.sendObsRequest === "function" ? V22.sendObsRequest : globalThis.sendObsWsRequest;
+      if (!sceneName || typeof sendFn !== "function") return;
+      sendFn("GetSceneItemList", { sceneName });
     }
-    return {
-      ratio: Math.round(ratio * 10) / 10,
-      grade: ratio >= 10 ? 'TV' : ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : 'LOW',
-      safe: ratio >= 7.0,
-      recommendedDimmer
-    };
-  }
-
-  /**
-   * Self-healing backdrop guard:
-   * If background source is 'media' and the requested URL failed or is empty,
-   * deterministically falls back to the paired live WebGL optical shader.
-   */
-  const brokenMediaUrls = new Set();
-
-  function markMediaBroken(url) {
-    if (url) brokenMediaUrls.add(String(url).trim());
-  }
-
-  function clearMediaBroken(url) {
-    if (url) brokenMediaUrls.delete(String(url).trim());
-  }
-
-  function isMediaBroken(url) {
-    return Boolean(url && brokenMediaUrls.has(String(url).trim()));
-  }
-
-  function resolveEffectiveBackdropSource(s) {
-    const requested = (s?.fsBackdropSource || 'shader');
-    if (requested !== 'media') {
-      return { source: requested, degraded: false, reason: '' };
+    function renderTallyIndicator(s) {
+      const pill = typeof document !== "undefined" ? document.getElementById("obsWsStatusPill") : null;
+      if (!pill || !s) return;
+      const anyOnAir = Boolean(s.isLive || s.lyricsIsLive || s.mediaIsLive);
+      if (s.obsOverlaySceneVisible === false && anyOnAir) {
+        pill.textContent = "⚠ OBS Scene Hidden";
+        pill.className = "vc-obs-tally-warn px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer";
+        pill.title = "VakyaCast is ON AIR in Studio, but the VakyaCast Browser Source is hidden or missing in the active OBS Program Scene!";
+      } else if (s.obsOverlaySceneVisible === true && anyOnAir) {
+        pill.textContent = `● OBS LIVE${s.obsOverlaySourceName ? ": " + s.obsOverlaySourceName : ""}`;
+        pill.className = "px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 cursor-pointer";
+        pill.title = "Confirmed visible in active OBS Program Scene.";
+      }
     }
-    const rawUrl = String(s?.fsCustomBgUrl || '').trim();
-    if (!rawUrl) {
-      return { source: 'shader', degraded: true, reason: 'no_url', url: '' };
+    function handleObsMessage(msg, targetState) {
+      if (!msg || !targetState) return false;
+      if (msg.op === 7 && msg.d?.requestType === "GetSceneItemList" && msg.d?.responseData?.sceneItems) {
+        const sel = selectObsTallySource(msg.d.responseData.sceneItems);
+        targetState.obsOverlaySceneVisible = sel.visible;
+        targetState.obsOverlaySourceName = sel.sourceName;
+        renderTallyIndicator(targetState);
+        return true;
+      }
+      if (msg.op === 5 && msg.d?.eventType === "SceneItemEnableStateChanged" && msg.d?.eventData) {
+        const V22 = typeof getV22 === "function" ? getV22() : null;
+        const curScene = typeof V22?.getObsProgramScene === "function" ? V22.getObsProgramScene() : globalThis.obsCurrentProgramScene;
+        if (typeof curScene === "string" && curScene) checkProgramSceneTally(curScene);
+        return true;
+      }
+      return false;
     }
-    if (isMediaBroken(rawUrl)) {
-      return { source: 'shader', degraded: true, reason: 'missing_file', url: rawUrl };
-    }
-    return { source: 'media', degraded: false, reason: '', url: rawUrl };
+    return { checkProgramSceneTally, handleObsMessage, renderTallyIndicator };
   }
 
-  V2.rules = {
-    getActiveSurfaces,
-    computeOnAirTransition,
-    computePlane3SafeRect,
-    contrastRatio,
-    evaluateReadability,
-    markMediaBroken,
-    clearMediaBroken,
-    isMediaBroken,
-    resolveEffectiveBackdropSource
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 Unidirectional Store & Pub/Sub Bus
- * Bridges legacy mutable `state` cleanly with deterministic RulesEngine
- * transitions and subscriber notifications.
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-  const subscribers = new Set();
-  let lastTransition = null;
-
-  function subscribe(fn) {
-    if (typeof fn !== 'function') return () => {};
-    subscribers.add(fn);
-    return () => subscribers.delete(fn);
-  }
-
-  function emit(actionType, payload, targetState) {
-    lastTransition = {
-      type: actionType,
-      payload,
-      ts: Date.now(),
-      activeSurfaces: V2.rules ? V2.rules.getActiveSurfaces(targetState) : []
-    };
-    subscribers.forEach((fn) => {
-      try { fn(lastTransition, targetState); } catch (err) { console.warn('[VakyaCastV2.store]', err); }
-    });
-  }
-
-  function dispatch(actionType, payload, targetState) {
-    const s = targetState || (typeof V2.getState === 'function' ? V2.getState() : (typeof global.state === 'object' ? global.state : null));
-    if (!s) return null;
-
-    if (actionType === 'ON_AIR_TRANSITION' && V2.rules) {
-      const patch = V2.rules.computeOnAirTransition(s, payload?.surface || '');
-      Object.assign(s, patch);
-      emit(actionType, { surface: payload?.surface, patch }, s);
-      return patch;
-    }
-
-    if (actionType === 'SET_PATCH' && payload && typeof payload === 'object') {
-      Object.assign(s, payload);
-      emit(actionType, payload, s);
-      return payload;
-    }
-
-    if (actionType === 'MEDIA_HEALTH') {
-      s.mediaHealthStatus = payload?.status || 'ok';
-      s.mediaHealthMessage = payload?.message || '';
-      emit(actionType, payload, s);
-      return payload;
-    }
-
-    emit(actionType, payload, s);
-    return null;
-  }
-
-  function getLastTransition() {
-    return lastTransition;
-  }
-
-  V2.store = {
-    subscribe,
-    dispatch,
-    emit,
-    getLastTransition
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 Unified 1920x1080 Virtual Stage Coordinate System
- * Guarantees identical proportions, SVG scaling, typography wrapping & safe
- * margins across 720p, 1080p, 1440p, 4K projectors, Preview & Dual Monitor.
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-  const VW = 1920;
-  const VH = 1080;
-
-  const observedHosts = new Map();
-  let sharedResizeObs = null;
-
-  function applyScale(hostEl, stageEl, mode = 'contain') {
+  // src/surfaces/overlay/index.js
+  var VW = 1920;
+  var VH = 1080;
+  var observedHosts = /* @__PURE__ */ new Map();
+  var sharedResizeObs = null;
+  var exitTimers = /* @__PURE__ */ new WeakMap();
+  function applyScale(hostEl, stageEl, mode = "contain") {
     if (!hostEl || !stageEl) return 0;
     const hw = hostEl.clientWidth || hostEl.getBoundingClientRect().width;
     const hh = hostEl.clientHeight || hostEl.getBoundingClientRect().height;
     if (hw < 40 || hh < 30) return 0;
-
-    // Cover or contain inside 1920x1080 logical coordinate space (never distort scaleX != scaleY!)
     const sx = hw / VW;
     const sy = hh / VH;
-    const s = mode === 'cover' ? Math.max(sx, sy) : Math.min(sx, sy);
-
-    const drawW = VW * s;
-    const drawH = VH * s;
-    const offX = (hw - drawW) * 0.5;
-    const offY = (hh - drawH) * 0.5;
-
-    stageEl.style.position = 'absolute';
-    stageEl.style.width = VW + 'px';
-    stageEl.style.height = VH + 'px';
-    stageEl.style.left = Math.round(offX * 100) / 100 + 'px';
-    stageEl.style.top = Math.round(offY * 100) / 100 + 'px';
-    stageEl.style.transformOrigin = 'top left';
+    const s = mode === "cover" ? Math.max(sx, sy) : Math.min(sx, sy);
+    const offX = (hw - VW * s) * 0.5;
+    const offY = (hh - VH * s) * 0.5;
+    stageEl.style.position = "absolute";
+    stageEl.style.width = `${VW}px`;
+    stageEl.style.height = `${VH}px`;
+    stageEl.style.left = `${Math.round(offX * 100) / 100}px`;
+    stageEl.style.top = `${Math.round(offY * 100) / 100}px`;
+    stageEl.style.transformOrigin = "top left";
     stageEl.style.transform = `scale(${s.toFixed(6)})`;
     stageEl.dataset.vcScale = s.toFixed(5);
     return s;
   }
-
-  function registerVirtualStage(hostEl, stageEl, mode = 'contain') {
-    if (!hostEl || !stageEl) return () => {};
+  function registerVirtualStage(hostEl, stageEl, mode = "contain") {
+    if (!hostEl || !stageEl) return () => {
+    };
     observedHosts.set(hostEl, { stageEl, mode });
     applyScale(hostEl, stageEl, mode);
-
-    if (typeof ResizeObserver !== 'undefined') {
+    if (typeof ResizeObserver !== "undefined") {
       if (!sharedResizeObs) {
         sharedResizeObs = new ResizeObserver((entries) => {
           for (const entry of entries) {
@@ -3664,7 +4219,6 @@ body.vc-stage-confidence-mode {
       if (sharedResizeObs) sharedResizeObs.unobserve(hostEl);
     };
   }
-
   function syncAll() {
     observedHosts.forEach((meta, hostEl) => {
       if (hostEl.isConnected && meta.stageEl.isConnected) {
@@ -3672,1067 +4226,248 @@ body.vc-stage-confidence-mode {
       }
     });
   }
-
   function isOverlayMountVisible(el) {
     if (!el) return false;
-    const pureRoot = document.getElementById('pureOverlayRoot');
+    const pureRoot = document.getElementById("pureOverlayRoot");
     if (pureRoot && pureRoot.contains(el)) {
-      return !pureRoot.classList.contains('hidden');
+      return !pureRoot.classList.contains("hidden");
     }
     return true;
   }
-
-  V2.virtualStage = {
-    VW,
-    VH,
-    applyScale,
-    registerVirtualStage,
-    syncAll,
-    isOverlayMountVisible
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 5-Plane Broadcast Layer Compositor Helpers
- * Manages safe-zone negotiation (Plane 2 Split <-> Plane 3 Lower-Third),
- * missing-media HUD banners (Plane 4 Studio Only), and smooth exit fades.
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-  const exitTimers = new WeakMap();
-
-  /**
-   * Applies computed safeRect from RulesEngine onto Plane 3 Lower-Third wrappers
-   * so Bible/Lyrics Lower-Thirds automatically yield to active split media panels.
-   */
   function applyPlane3SafeRect(container, renderState) {
-    if (!container || !V2.rules) return;
-    const rect = V2.rules.computePlane3SafeRect(renderState);
-    // Target outer positioned Lower-Third shell and account for its CSS transform: scale(...) so it NEVER overlaps Split Media!
+    if (!container) return;
+    const rect = computePlane3SafeRect(renderState);
     const shells = container.querySelectorAll('[data-lt-shell="1"]');
     shells.forEach((shell) => {
       if (rect.hasSplitCollision) {
-        const m = String(shell.style.transform || '').match(/scale\(([\d.]+)\)/);
+        const m = String(shell.style.transform || "").match(/scale\(([\d.]+)\)/);
         const effScale = m ? Math.max(0.5, parseFloat(m[1]) || 1) : 1;
         const safeCssWidth = Math.floor((rect.width - 28) / effScale);
         shell.dataset.vcSafeRect = `${rect.left},${rect.right}`;
-        shell.style.maxWidth = Math.min(1080, Math.max(420, safeCssWidth)) + 'px';
+        shell.style.maxWidth = `${Math.min(1080, Math.max(420, safeCssWidth))}px`;
         if (rect.left > 64) {
-          shell.style.left = rect.left + 'px';
-          shell.style.right = '';
+          shell.style.left = `${rect.left}px`;
+          shell.style.right = "";
         } else if (rect.right < 1856) {
-          shell.style.right = '';
+          shell.style.right = "";
         }
       } else {
         delete shell.dataset.vcSafeRect;
       }
     });
   }
-
-  /**
-   * Graceful outgoing choreography helper for panic/takeover transitions.
-   * Instant cut when `instant = true` (double-Esc panic).
-   */
   function fadeOutAndClear(el, onDone, durationMs = 240, instant = false) {
-    if (!el) { if (onDone) onDone(); return; }
-    const prev = exitTimers.get(el);
-    if (prev) clearTimeout(prev);
-
-    if (instant) {
-      el.style.transition = '';
-      el.style.opacity = '';
+    if (!el) {
       if (onDone) onDone();
       return;
     }
-
+    const prev = exitTimers.get(el);
+    if (prev) clearTimeout(prev);
+    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (instant || reduced) {
+      el.style.transition = "";
+      el.style.opacity = "";
+      if (onDone) onDone();
+      return;
+    }
     el.style.transition = `opacity ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(10px)';
+    el.style.opacity = "0";
+    el.style.transform = "translateY(10px)";
     const t = setTimeout(() => {
       exitTimers.delete(el);
       if (onDone) onDone();
     }, durationMs + 20);
     exitTimers.set(el, t);
   }
-
-  /**
-   * Renders Plane 4 Studio-only HUD warning chip when a background video fell back
-   * to the live WebGL shader. NEVER emitted inside ?mode=overlay!
-   */
-  function updatePlane4Hud(container, isFullOverlay, renderState) {
+  function updatePlane4Hud(container) {
     if (!container) return;
-    // Health status already renders cleanly in Studio's #vcMediaHealthBanner below the 16:9 viewport;
-    // keep the 16:9 broadcast canvas uncluttered (zero duplicate floating chip inside preview or overlay).
-    const existing = container.querySelector(':scope > .vc-plane4-health-chip');
+    const existing = container.querySelector(":scope > .vc-plane4-health-chip");
     if (existing) existing.remove();
   }
-
-  V2.compositor = {
-    applyPlane3SafeRect,
-    fadeOutAndClear,
-    updatePlane4Hud
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 Resolution-Independent Vector Motif System
- * Replaces fixed-px SVG sizing with proportional em / virtual-unit (vu) sizing
- * so emblems scale 1:1 with typography at 720p, 1080p, 1440p, 4K & Preview.
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-
-  // Optical bounding-box ratio so every motif matches perceived weight at 1em
-  const MOTIF_OPTICAL_SCALE = {
-    bethlehem_star: { w: '1.00em', h: '1.00em' },
-    xmas_gold_star: { w: '1.06em', h: '1.06em' },
-    xmas_candle:    { w: '1.05em', h: '1.05em' },
-    xmas_gift:      { w: '0.96em', h: '0.96em' },
-    xmas_tree:      { w: '0.78em', h: '1.08em' }
-  };
-
-  /**
-   * Scales an existing SVG string cleanly to proportional em units
-   * (or explicit virtual-stage px if caller passes `useVirtualPx: true`).
-   */
-  function normalizeMotifSvg(rawSvg, motifKey, opts = {}) {
-    if (!rawSvg) return '';
-    const opt = MOTIF_OPTICAL_SCALE[motifKey] || { w: '1em', h: '1em' };
-    let wAttr = opt.w;
-    let hAttr = opt.h;
-    if (opts.virtualPx && Number(opts.virtualPx) > 0) {
-      // Standalone emblem bay inside locked 1920x1080 virtual stage (preserves exact 46px corner / 24px bay mass!)
-      const basePx = Number(opts.virtualPx);
-      wAttr = Math.round(basePx * parseFloat(opt.w)) + 'px';
-      hAttr = Math.round(basePx * parseFloat(opt.h)) + 'px';
-    } else if (opts.sizeEm) {
-      const m = Number(opts.sizeEm) || 1;
-      const numW = parseFloat(opt.w) * m;
-      const numH = parseFloat(opt.h) * m;
-      wAttr = numW.toFixed(3) + 'em';
-      hAttr = numH.toFixed(3) + 'em';
-    }
-    return rawSvg
-      .replace(/\swidth="[^"]*"/, '')
-      .replace(/\sheight="[^"]*"/, '')
-      .replace('<svg ', `<svg width="${wAttr}" height="${hAttr}" `)
-      .replace('style="display:inline-block;', `style="width:${wAttr}; height:${hAttr}; display:inline-block;`);
-  }
-
-  /**
-   * Generates a responsive, crisp procedural Bethlehem starfield & manger silhouette SVG
-   * scaled in viewBox="0 0 1920 1080" logical stage units so it frames typography
-   * identically on every output resolution.
-   */
-  function getMangerParallaxOverlaySvg(accentHex = '#fde68a', opacity = 0.24) {
-    const safeOp = Math.max(0.05, Math.min(0.85, Number(opacity) || 0.24)).toFixed(3);
-    return `<svg class="vc-parallax-nativity" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:${safeOp};">
-      <defs>
-        <radialGradient id="vcStarHalo" cx="76%" cy="20%" r="28%">
-          <stop offset="0%" stop-color="${accentHex}" stop-opacity="0.55"/>
-          <stop offset="45%" stop-color="${accentHex}" stop-opacity="0.12"/>
-          <stop offset="100%" stop-color="${accentHex}" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="vcHillBack" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0a1224" stop-opacity="0.72"/>
-          <stop offset="100%" stop-color="#03060e" stop-opacity="0.96"/>
-        </linearGradient>
-      </defs>
-      <rect width="1920" height="1080" fill="url(#vcStarHalo)"/>
-      <g fill="${accentHex}" transform="translate(1460 212)">
-        <path d="M0 -84 L7 -14 L70 0 L7 14 L0 84 L-7 14 L-70 0 L-7 -14 Z" opacity="0.95"/>
-        <path d="M0 -42 L3 -7 L36 0 L3 7 L0 42 L-3 7 L-36 0 L-3 -7 Z" transform="rotate(45)" opacity="0.55"/>
-      </g>
-      <path d="M0 915 C260 850 540 875 860 915 C1180 955 1510 830 1920 890 L1920 1080 L0 1080 Z" fill="url(#vcHillBack)"/>
-      <path d="M0 970 C360 925 690 990 1080 950 C1420 915 1690 945 1920 925 L1920 1080 L0 1080 Z" fill="#02040a" fill-opacity="0.92"/>
-      <g fill="#02040a" transform="translate(1320 818)">
-        <polygon points="0,120 112,24 224,120 202,120 112,44 22,120"/>
-        <rect x="28" y="88" width="12" height="72"/>
-        <rect x="184" y="88" width="12" height="72"/>
-        <rect x="28" y="148" width="168" height="14"/>
-      </g>
-    </svg>`;
-  }
-
-  V2.motifs = {
-    MOTIF_OPTICAL_SCALE,
-    normalizeMotifSvg,
-    getMangerParallaxOverlaySvg
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 Double-Buffered A/B Video Crossfader & Media Health Deck
- * Eliminates all 5 video-freeze root causes:
- *  1. Explicit decoder teardown on outgoing <video> (pause -> removeAttribute('src') -> load)
- *  2. Zero DOM destruction when moving Dimmer/Blur/Blend sliders (in-place CSS vars)
- *  3. Smooth 380ms A/B crossfade after first decoded frame arrives
- *  4. Automatic fallback to live WebGL shader if file is missing/404 or stalls
- *  5. Direct upload to Bridge POST /upload-background?name=... (zero dead blob: URLs)
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-  const videoTimers = new WeakMap();
-
-  function disposeVideoElement(vid) {
-    if (!vid) return;
-    const t = videoTimers.get(vid);
-    if (t) { clearTimeout(t); videoTimers.delete(vid); }
-    try {
-      vid.pause();
-      vid.removeAttribute('src');
-      while (vid.firstChild) vid.removeChild(vid.firstChild);
-      vid.load(); // Forces Chromium/CEF to release hardware decoder & HTTP Range socket immediately
-    } catch (_) {}
-  }
-
-  function disposeAllVideosIn(node) {
-    if (!node || typeof node.querySelectorAll !== 'function') return;
-    node.querySelectorAll('video').forEach(disposeVideoElement);
-  }
-
-  /**
-   * Updates visual style filters (blur, blend, opacity) & vignette scrim in-place
-   * WITHOUT destroying or restarting the active <video> or WebGL <canvas>.
-   */
-  function updateBackdropUniformsInPlace(bgLayer, opts) {
-    if (!bgLayer || !opts) return;
-    const mediaEl = bgLayer.querySelector('video.fs-bg-video, img.fs-bg-image, img');
-    if (mediaEl) {
-      const blurPx = Math.max(0, Math.min(24, Number(opts.blurPx) || 0));
-      const blendMode = ['normal', 'screen', 'soft-light', 'overlay'].includes(opts.blendMode) ? opts.blendMode : 'normal';
-      mediaEl.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : '';
-      mediaEl.style.transform = blurPx > 0 ? 'scale(1.06)' : '';
-      mediaEl.style.mixBlendMode = blendMode;
-      mediaEl.style.opacity = blendMode === 'screen' ? '0.80' : blendMode !== 'normal' ? '0.88' : '1';
-    }
-    const scrim = bgLayer.querySelector('.fs-bg-scrim');
-    if (scrim && opts.vignetteCss) {
-      scrim.style.cssText = opts.vignetteCss;
-    }
-    const tex = bgLayer.querySelector('.fs-texture-overlay');
-    if (tex && typeof opts.texOpacity === 'number') {
-      tex.style.opacity = opts.texOpacity.toFixed(3);
-    }
-  }
-
-  /**
-   * Replaces an outgoing `.fs-backdrop-layer` with a smooth A/B crossfade when the
-   * mount source/URL actually changed, then cleanly disposes the outgoing video decoder.
-   */
-  function swapBackdropLayer(parentEl, oldLayer, newLayer, insertBeforeEl) {
-    if (!parentEl || !newLayer) return;
-    if (!oldLayer) {
-      if (insertBeforeEl) parentEl.insertBefore(newLayer, insertBeforeEl);
-      else parentEl.insertBefore(newLayer, parentEl.firstChild);
-      return;
-    }
-
-    const oldHasVid = Boolean(oldLayer.querySelector('video.fs-bg-video'));
-    const newHasVid = Boolean(newLayer.querySelector('video.fs-bg-video'));
-
-    if (!oldHasVid && !newHasVid) {
-      oldLayer.replaceWith(newLayer);
-      return;
-    }
-
-    // Prepare incoming B layer over outgoing A layer for zero-flash crossfade
-    newLayer.style.opacity = '0';
-    newLayer.style.transition = 'opacity 360ms cubic-bezier(0.22, 1, 0.36, 1)';
-    parentEl.insertBefore(newLayer, oldLayer.nextSibling);
-
-    const incomingVid = newLayer.querySelector('video.fs-bg-video');
-    let settled = false;
-    const finishSwap = () => {
-      if (settled) return;
-      settled = true;
-      newLayer.style.opacity = '1';
-      setTimeout(() => {
-        disposeAllVideosIn(oldLayer);
-        if (oldLayer.parentNode) oldLayer.remove();
-        newLayer.style.transition = '';
-      }, 390);
-    };
-
-    if (incomingVid) {
-      incomingVid.addEventListener('loadeddata', finishSwap, { once: true });
-      incomingVid.addEventListener('error', finishSwap, { once: true });
-      const safety = setTimeout(finishSwap, 450);
-      videoTimers.set(incomingVid, safety);
-    } else {
-      requestAnimationFrame(finishSwap);
-    }
-  }
-
-  function bindVideoHealth(vid, rawUrl, onFallback) {
-    if (!vid || vid.dataset.vcHealthBound === '1') return;
-    vid.dataset.vcHealthBound = '1';
-
-    const triggerFallback = (reason) => {
-      vid.style.display = 'none';
-      if (V2.rules && rawUrl) V2.rules.markMediaBroken(rawUrl);
-      if (V2.store) {
-        const shortName = String(rawUrl || 'media').split('/').pop().split('?')[0];
-        V2.store.dispatch('MEDIA_HEALTH', {
-          status: 'fallback_shader',
-          message: `Background "${decodeURIComponent(shortName)}" unavailable (${reason}) — Live Shader active`
-        });
-      }
-      if (typeof onFallback === 'function') onFallback(reason);
-    };
-
-    const clearFallback = () => {
-      vid.style.display = '';
-      if (V2.rules && rawUrl) V2.rules.clearMediaBroken(rawUrl);
-      if (V2.store) {
-        V2.store.dispatch('MEDIA_HEALTH', { status: 'ok', message: '' });
-      }
-    };
-
-    vid.addEventListener('loadeddata', clearFallback);
-    vid.addEventListener('playing', clearFallback);
-    vid.addEventListener('error', () => triggerFallback('404 / decode error'));
-  }
-
-  async function uploadBackgroundFile(file) {
-    if (!file) return { ok: false, error: 'No file selected' };
-    const bridgeBase = (typeof global.getBridgeBaseUrl === 'function')
-      ? global.getBridgeBaseUrl()
-      : ((typeof window !== 'undefined' && window.location.port === '8765')
-        ? window.location.origin
-        : 'http://127.0.0.1:8765');
-    const endpoint = `/upload-background?name=${encodeURIComponent(file.name)}`;
-    try {
-      if (typeof global.fetchBridgeWithFallback === 'function') {
-        const hit = await global.fetchBridgeWithFallback(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': file.type || 'application/octet-stream' },
-          body: file,
-          timeoutMs: 60000
-        });
-        if (!hit || !hit.res) return { ok: false, error: 'Bridge unreachable (start Port 8765 Bridge to share uploads with OBS)' };
-        return await hit.res.json();
-      }
-      const resp = await fetch(bridgeBase + endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': file.type || 'application/octet-stream' },
-        body: file
-      });
-      if (!resp.ok) return { ok: false, error: `HTTP ${resp.status}` };
-      return await resp.json();
-    } catch (err) {
-      return { ok: false, error: 'Bridge unreachable (start Port 8765 Bridge to share uploads with OBS)' };
-    }
-  }
-
-  V2.videoDeck = {
-    disposeVideoElement,
-    disposeAllVideosIn,
-    updateBackdropUniformsInPlace,
-    swapBackdropLayer,
-    bindVideoHealth,
-    uploadBackgroundFile
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 2D Phrase-Balanced Optical Auto-Fit Engine
- * Works identically across Full-Screen TV, Split Scene Overlay & Lower-Thirds.
- * Enforces Telugu grapheme safety (never split('')), bans 1-word orphan runts,
- * reserves header/cue heights first, and applies noble optical ceilings.
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-  const teSegmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
-    ? new Intl.Segmenter('te', { granularity: 'grapheme' })
-    : null;
-
-  function graphemeLength(str) {
-    const s = String(str || '');
-    if (!s) return 0;
-    if (teSegmenter) {
-      let count = 0;
-      for (const _ of teSegmenter.segment(s)) count++;
-      return count;
-    }
-    return Array.from(s).length;
-  }
-
-  /**
-   * Balances a single long lyric line into 2 aesthetically balanced halves,
-   * preferring natural punctuation pauses and strictly forbidding 1-word tails.
-   */
-  function balancePhraseLine(line, isTelugu = false) {
-    const trimmed = String(line || '').trim();
-    if (!trimmed) return [trimmed];
-    const words = trimmed.split(/\s+/).filter(Boolean);
-    if (words.length < 4) return [trimmed]; // Short lines stay intact — zero lonely runts
-
-    const maxNatural = isTelugu ? 32 : 44;
-    if (graphemeLength(trimmed) <= maxNatural) return [trimmed];
-
-    const totalLen = graphemeLength(trimmed);
-    const idealMid = totalLen * 0.5;
-    let bestIdx = -1;
-    let bestScore = Infinity;
-
-    let runningLen = 0;
-    for (let i = 0; i < words.length - 1; i++) {
-      runningLen += graphemeLength(words[i]) + (i > 0 ? 1 : 0);
-      // Forbid 1-word orphan on either side!
-      if (i === 0 || i === words.length - 2) continue;
-      let score = Math.abs(runningLen - idealMid);
-      const w = words[i];
-      // Strong bonus for breaking after natural musical caesura
-      if (/[,;:–—-]$/.test(w)) score -= 12;
-      else if (!isTelugu && /^(and|but|for|that|with|when|who|to|in|of|the|my|thy|his)$/i.test(words[i + 1])) score -= 5;
-      if (score < bestScore) {
-        bestScore = score;
-        bestIdx = i + 1;
-      }
-    }
-
-    if (bestIdx <= 0) return [trimmed];
-    return [words.slice(0, bestIdx).join(' '), words.slice(bestIdx).join(' ')];
-  }
-
-  /**
-   * Checks whether every line fits inside availW when set to nowrap.
-   */
-  function fitsWidth(el, availW) {
-    const prev = el.scrollWidth;
-    if (prev > availW + 2) return false;
-    const kids = el.querySelectorAll('.vc-lyric-line');
-    for (const k of kids) {
-      if (k.scrollWidth > availW + 2) return false;
-    }
-    return true;
-  }
-
-  /**
-   * Performs 2D binary-search auto-fit against BOTH horizontal line width and
-   * vertical inner stage height (header + progress strip + next cue included).
-   */
-  function fitLyricsTarget(targetEl, innerEl, availW, availH, opts = {}) {
-    if (!targetEl || !innerEl || availW < 80 || availH < 48) return 0;
-
-    const lineCount = Math.max(1, Number(opts.lineCount) || 2);
-    const scaleRatio = Math.max(0.20, Number(opts.scaleRatio) || 1);
-    const zoom = Math.max(0.5, Math.min(2.0, Number(opts.zoom) || 1));
-    const isLowerThird = Boolean(opts.isLowerThird);
-    const isSplit = Boolean(opts.isSplit);
-    const isTelugu = Boolean(opts.isTelugu);
-
-    // Optical ceilings at 1920x1080 virtual units (noble proportions, never cartoonish)
-    let baseCeil;
-    if (isLowerThird) {
-      baseCeil = lineCount <= 2 ? 62 : 48;
-    } else if (isSplit) {
-      baseCeil = lineCount <= 2 ? 78 : lineCount === 3 ? 66 : 54;
-    } else {
-      baseCeil = lineCount <= 1 ? 112 : lineCount === 2 ? 98 : lineCount === 3 ? 84 : lineCount === 4 ? 72 : 60;
-    }
-
-    const minFloor = (isLowerThird ? 20 : isSplit ? 24 : 30) * scaleRatio;
-    const ceilPx = Math.max(minFloor + 4, baseCeil * scaleRatio * zoom);
-    const lineDivs = Array.from(targetEl.querySelectorAll('.vc-lyric-line'));
-    const allLines = lineDivs.length ? lineDivs : Array.from(targetEl.children);
-
-    // Pass 1: Keep every musical phrase cleanly on its own single line
-    allLines.forEach((d) => { d.style.whiteSpace = 'nowrap'; });
-    let lo = minFloor;
-    let hi = ceilPx;
-    for (let i = 0; i < 9; i++) {
-      const mid = (lo + hi) * 0.5;
-      targetEl.style.fontSize = mid.toFixed(1) + 'px';
-      const fitsW = fitsWidth(targetEl, availW);
-      const fitsH = innerEl.scrollHeight <= availH + 2;
-      if (fitsW && fitsH) lo = mid; else hi = mid;
-    }
-
-    const comfortThreshold = (isLowerThird ? 32 : isSplit ? 34 : 44) * scaleRatio;
-
-    // Pass 2: If single-line nowrap forced text smaller than sanctuary comfort,
-    // allow balanced wrapping and re-solve 2D height with text-wrap: balance
-    if (lo < comfortThreshold) {
-      allLines.forEach((d) => {
-        d.style.whiteSpace = '';
-        d.style.textWrap = 'balance';
-      });
-      let bLo = minFloor;
-      let bHi = ceilPx;
-      for (let i = 0; i < 9; i++) {
-        const mid = (bLo + bHi) * 0.5;
-        targetEl.style.fontSize = mid.toFixed(1) + 'px';
-        const fitsW = targetEl.scrollWidth <= availW + 4;
-        const fitsH = innerEl.scrollHeight <= availH + 2;
-        if (fitsW && fitsH) bLo = mid; else bHi = mid;
-      }
-      if (bLo > lo * 1.05) {
-        lo = bLo;
-      } else {
-        allLines.forEach((d) => { d.style.whiteSpace = 'nowrap'; });
-      }
-    }
-
-    // Apply slightly tighter breathing floor for Telugu vertical diacritics
-    const finalPx = Math.max(isLowerThird ? 10 : 12, lo * (isTelugu ? 0.96 : 1.0));
-    targetEl.style.fontSize = finalPx.toFixed(1) + 'px';
-    return finalPx;
-  }
-
-  V2.autofit2d = {
-    graphemeLength,
-    balancePhraseLine,
-    fitLyricsTarget
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 Worship Lyrics Cue, Section, Repeat & Paging Engine
- * - Native Telugu & English section labels (పల్లవి, అనుపల్లవి, చరణం / Chorus, Verse)
- * - Structured repeat/return badges ((2), (x3), ||ఈలాటిదా|| -> ↻ ×2 / ↩ ఈలాటిదా)
- * - Bilingual / Transliteration dual-line splitting (" ||| " or " // ")
- * - Dynamic 2L / 4L / Auto stanza sub-paging without lonely 1-line orphan tails
- * - Sequence-accurate Next-Line Lookahead & progress strip
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-
-  function getSectionLabel(rawLbl, isTelugu) {
-    const clean = String(rawLbl || '').replace(/\.$/, '').trim().toUpperCase();
-    if (!clean) return '';
-    const m = clean.match(/^([A-Z]+)(\d*)$/);
-    const code = m ? m[1] : clean;
-    const num = m && m[2] ? m[2] : '';
-
-    if (isTelugu) {
-      if (code === 'C' || code === 'CHORUS') return num && num !== '1' ? `పల్లవి ${num}` : 'పల్లవి';
-      if (code === 'P' || code === 'AP') return 'అనుపల్లవి';
-      if (code === 'V' || code === 'VERSE') return num ? `చరణం ${num}` : 'చరణం';
-      if (code === 'R' || code === 'REFRAIN') return 'పల్లవి';
-      if (code === 'B' || code === 'BRIDGE') return num ? `బ్రిడ్జ్ ${num}` : 'బ్రిడ్జ్';
-      if (code === 'T' || code === 'TAG') return 'ట్యాగ్';
-      if (code === 'I' || code === 'INTRO') return 'ప్రారంభం';
-      if (code === 'O' || code === 'OUTRO') return 'ముగింపు';
-    } else {
-      if (code === 'C' || code === 'CHORUS') return num && num !== '1' ? `Chorus ${num}` : 'Chorus';
-      if (code === 'P' || code === 'AP') return 'Pre-Chorus';
-      if (code === 'V' || code === 'VERSE') return num ? `Verse ${num}` : 'Verse';
-      if (code === 'R' || code === 'REFRAIN') return 'Refrain';
-      if (code === 'B' || code === 'BRIDGE') return num ? `Bridge ${num}` : 'Bridge';
-      if (code === 'T' || code === 'TAG') return num ? `Tag ${num}` : 'Tag';
-      if (code === 'I' || code === 'INTRO') return 'Intro';
-      if (code === 'O' || code === 'OUTRO') return 'Outro';
-    }
-    return clean;
-  }
-
-  /**
-   * Parses a single lyric line into clean display text + optional secondary
-   * transliteration/translation + structured repeat/return musical badges.
-   */
-  function parseLineWithCues(rawLine, opts = {}) {
-    let text = String(rawLine || '').trim();
-    const badges = [];
-    let secondary = '';
-
-    // 1. Optional bilingual/transliteration split: "Primary ||| Secondary" or "Primary // Secondary"
-    const biMatch = text.match(/^(.*?)\s*(?:\|\|\||\/\/)\s*(.+)$/);
-    if (biMatch) {
-      text = biMatch[1].trim();
-      secondary = biMatch[2].trim();
-    }
-
-    // 2. Extract structured return-to-chorus cue: ||ఈలాటిదా||
-    const retMatches = text.match(/\|\|([^|\n]{1,42})\|\|/g);
-    if (retMatches) {
-      retMatches.forEach((tok) => {
-        const inner = tok.replace(/\|\|/g, '').trim();
-        if (inner && opts.showRepeatBadges !== false && !opts.hideRepeatCues) {
-          badges.push({ type: 'return', label: `↩ ${inner}` });
-        }
-      });
-      text = text.replace(/\|\|[^|\n]{1,42}\|\|/g, '').trim();
-    }
-
-    // 3. Extract repeat count cue: (2), (x2), (×3), [2]
-    const repMatch = text.match(/[\(\[]\s*[x×]?\s*(\d{1,2})\s*[\)\]]\s*$/i);
-    if (repMatch) {
-      const count = parseInt(repMatch[1], 10);
-      if (count >= 2 && count <= 12 && opts.showRepeatBadges !== false && !opts.hideRepeatCues) {
-        badges.push({ type: 'repeat', label: `↻ ×${count}` });
-      }
-      text = text.slice(0, repMatch.index).trim();
-    }
-
-    // 4. Optional ChordPro stripping for congregation display
-    if (opts.stripChords !== false) {
-      text = text.replace(/\[[A-G][^\]]{0,10}\]/g, '').replace(/[ \t]{2,}/g, ' ').trim();
-    }
-
-    return { text, secondary, badges };
-  }
-
-  /**
-   * Splits a stanza cleanly according to live density mode:
-   *  - '2l': max 2 lines per slide (balanced so 3 lines -> 2 + 1? No, keep 3 as 2+1 only when strictly 2l)
-   *  - '4l': max 4 lines per slide (balances 5 lines as 3 + 2 instead of 4 + 1!)
-   *  - 'auto': returns full stanza unless > 5 lines (splits evenly)
-   */
-  function chunkByDensity(rawText, densityMode = 'auto') {
-    const lines = String(rawText || '').split('\n').map(l => l.trim()).filter(Boolean);
-    if (!lines.length) return [[]];
-
-    if (densityMode === '2l') {
-      if (lines.length <= 2) return [lines];
-      const out = [];
-      for (let i = 0; i < lines.length; i += 2) out.push(lines.slice(i, i + 2));
-      return out;
-    }
-
-    if (densityMode === '4l') {
-      if (lines.length <= 4) return [lines];
-      if (lines.length === 5) return [lines.slice(0, 3), lines.slice(3)];
-      const out = [];
-      for (let i = 0; i < lines.length; i += 4) out.push(lines.slice(i, i + 4));
-      return out;
-    }
-
-    // Auto: keep natural stanza <= 5 lines; gracefully halve 6+ line stanzas
-    if (lines.length <= 5) return [lines];
-    const mid = Math.ceil(lines.length / 2);
-    return [lines.slice(0, mid), lines.slice(mid)];
-  }
-
-  /**
-   * Builds a sequence-aware progress strip for the active song.
-   */
-  function buildProgressMeta(songSlides, currentSlideIdx, sequenceArr) {
-    if (!Array.isArray(songSlides) || !songSlides.length) return { items: [], isLast: true, nextLabel: '' };
-    const order = (Array.isArray(sequenceArr) && sequenceArr.length)
-      ? sequenceArr.filter(i => i >= 0 && i < songSlides.length)
-      : songSlides.map((_, i) => i);
-
-    const pos = Math.max(0, order.indexOf(currentSlideIdx));
-    const items = order.map((slideIdx, idx) => ({
-      slideIdx,
-      label: (songSlides[slideIdx]?.label || `S${slideIdx + 1}`).replace(/\.$/, ''),
-      active: idx === pos
-    }));
-    const isLast = pos >= order.length - 1;
-    const nextSlide = !isLast ? songSlides[order[pos + 1]] : null;
-    return {
-      items,
-      position: pos,
-      total: order.length,
-      isLast,
-      nextSlide
-    };
-  }
-
-  /**
-   * Converts inline ChordPro `[G]Word [D/F#]line` into stacked HTML for ?mode=stage.
-   */
-  function renderChordProHtml(rawLine, escapeFn) {
-    const esc = typeof escapeFn === 'function' ? escapeFn : (s) => String(s || '');
-    const tokens = String(rawLine || '').split(/(\[[A-G][^\]]{0,10}\])/g);
-    let out = '';
-    for (let i = 0; i < tokens.length; i++) {
-      const t = tokens[i];
-      if (/^\[[A-G][^\]]{0,10}\]$/.test(t)) {
-        const chord = t.slice(1, -1);
-        const nextText = (tokens[i + 1] && !/^\[/.test(tokens[i + 1])) ? tokens[++i] : '\u00A0';
-        const chunk = nextText.slice(0, 6);
-        const rest = nextText.slice(6);
-        out += `<span class="vc-chord-pair"><sup class="vc-chord-tag">${esc(chord)}</sup><span>${esc(chunk)}</span></span>${esc(rest)}`;
-      } else {
-        out += esc(t);
-      }
-    }
-    return out;
-  }
-
-  V2.lyricsCues = {
-    getSectionLabel,
-    parseLineWithCues,
-    chunkByDensity,
-    buildProgressMeta,
-    renderChordProHtml
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 Multi-Verse Scripture Auto-Pagination Engine
- * Splits long ranges (e.g., John 15:1-12) into commanding 2-verse or
- * character-balanced broadcast pages so TV viewers read at 48-64vu!
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-
-  function paginateVerseRange(versesArray, opts = {}) {
-    if (!Array.isArray(versesArray) || versesArray.length <= 1) {
-      return {
-        pages: [versesArray || []],
-        totalPages: 1,
-        activePageIdx: 0,
-        activeVerses: versesArray || [],
-        isPaginated: false,
-        pageBadge: ''
-      };
-    }
-
-    const enabled = opts.enabled !== false;
-    const perPage = Math.max(1, Math.min(6, Number(opts.versesPerPage) || 2));
-    const maxChars = Math.max(180, Number(opts.maxCharsPerPage) || 340);
-
-    if (!enabled) {
-      return {
-        pages: [versesArray],
-        totalPages: 1,
-        activePageIdx: 0,
-        activeVerses: versesArray,
-        isPaginated: false,
-        pageBadge: ''
-      };
-    }
-
-    const pages = [];
-    let current = [];
-    let currentChars = 0;
-
-    for (const v of versesArray) {
-      const textLen = String(v?.te || v?.text || '').length + String(v?.en || '').length * 0.45;
-      const wouldExceedCount = current.length >= perPage;
-      const wouldExceedChars = current.length > 0 && (currentChars + textLen) > maxChars;
-      if (wouldExceedCount || wouldExceedChars) {
-        pages.push(current);
-        current = [v];
-        currentChars = textLen;
-      } else {
-        current.push(v);
-        currentChars += textLen;
-      }
-    }
-    if (current.length) pages.push(current);
-
-    const safeIdx = Math.max(0, Math.min(pages.length - 1, Number(opts.pageIndex) || 0));
-    const activeVerses = pages[safeIdx];
-    const isPaginated = pages.length > 1;
-    const pageBadge = isPaginated ? `${safeIdx + 1}/${pages.length}` : '';
-
-    return {
-      pages,
-      totalPages: pages.length,
-      activePageIdx: safeIdx,
-      activeVerses,
-      isPaginated,
-      pageBadge
-    };
-  }
-
-  V2.biblePager = {
-    paginateVerseRange
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 Rear Stage Confidence Display (?mode=stage)
- * Dedicated high-contrast pitch-black monitor for worship leaders & bands:
- *  - Huge current slide + optional inline ChordPro chords above syllables
- *  - Warm amber Next Slide lookahead
- *  - Live song title, key badge, section pill, and tabular clock
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-  let clockTimer = null;
-
-  function escapeSimple(s) {
-    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
+  var virtualStageApi = { VW, VH, applyScale, registerVirtualStage, syncAll, isOverlayMountVisible };
+  var compositorApi = { applyPlane3SafeRect, fadeOutAndClear, updatePlane4Hud };
+
+  // src/surfaces/stage/index.js
+  var clockTimer = null;
   function ensureStageMount() {
-    let root = document.getElementById('vcStageConfidenceRoot');
+    let root = document.getElementById("vcStageConfidenceRoot");
     if (root) return root;
-    root = document.createElement('div');
-    root.id = 'vcStageConfidenceRoot';
-    root.className = 'vc-stage-confidence-root';
+    root = document.createElement("div");
+    root.id = "vcStageConfidenceRoot";
+    root.className = "vc-stage-confidence-root";
     document.body.appendChild(root);
     return root;
   }
-
-  function renderStageConfidence(renderState) {
-    const root = ensureStageMount();
-    const s = renderState || {};
-    const isLiveLyrics = Boolean(s.lyricsIsLive);
-    const isLiveBible = Boolean(s.isLive);
-    const isTelugu = isLiveLyrics
-      ? (s.lyricsLang === 'te' || /[\u0C00-\u0C7F]/.test(s.lyricsText || ''))
-      : (s.lang === 'te' || s.lang === 'te_full');
-
-    const now = new Date();
-    const clockStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-    let topTitle = 'STANDBY';
-    let badgeText = '';
-    let mainHtml = '<div class="vc-stage-idle">Ready for Program</div>';
-    let nextHtml = '';
-
-    if (isLiveLyrics) {
-      topTitle = `${s.lyricsSongNum ? '#' + s.lyricsSongNum + ' ' : ''}${s.lyricsTitle || 'Worship Song'}`;
-      badgeText = V2.lyricsCues ? V2.lyricsCues.getSectionLabel(s.lyricsSlideLabel || '', isTelugu) : (s.lyricsSlideLabel || '');
-      const rawLines = String(s.lyricsText || '').split('\n').map(l => l.trim()).filter(Boolean);
-      mainHtml = rawLines.map((ln) => {
-        const lineBody = (s.lyricsStageShowChords !== false && V2.lyricsCues)
-          ? V2.lyricsCues.renderChordProHtml(ln, escapeSimple)
-          : escapeSimple(ln.replace(/\[[A-G][^\]]{0,10}\]/g, ''));
-        return `<div class="vc-stage-line ${isTelugu ? 'vc-stage-te' : ''}">${lineBody}</div>`;
-      }).join('');
-      const nextRaw = String(s.lyricsNextLine || '').trim();
-      // Arrangement progress strip belongs HERE on Rear Stage Monitor (facing worship leader & band — NEVER audience TV!)
-      let stageStripHtml = '';
-      const lookupSong = typeof V2.getLyricsSongById === 'function' ? V2.getLyricsSongById : null;
-      if (V2.lyricsCues && lookupSong && s.lyricsSongId) {
-        const songObj = lookupSong(s.lyricsSongId);
-        if (songObj && Array.isArray(songObj.slides) && songObj.slides.length > 1) {
-          const pMeta = V2.lyricsCues.buildProgressMeta(songObj.slides, s.lyricsSlideIdx || 0, songObj.sequence);
-          // Collapse duplicate split-stanza labels (V1 1/2 + V1 2/2 -> single V1 chip) so band sees clean song flow
-          const collapsed = [];
-          for (const it of pMeta.items) {
-            const prev = collapsed[collapsed.length - 1];
-            if (prev && prev.label === it.label) {
-              if (it.active) prev.active = true;
-            } else {
-              collapsed.push({ label: it.label, active: it.active });
+  function createStageConfidenceApi(getV22) {
+    function renderStageConfidence(renderState) {
+      const V22 = typeof getV22 === "function" ? getV22() : {};
+      const root = ensureStageMount();
+      const s = renderState || {};
+      const isLiveLyrics = Boolean(s.lyricsIsLive);
+      const isLiveBible = Boolean(s.isLive);
+      const isTelugu = isLiveLyrics ? s.lyricsLang === "te" || /[\u0C00-\u0C7F]/.test(s.lyricsText || "") : s.lang === "te" || s.lang === "te_full";
+      const clockStr = (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      let topTitle = "STANDBY";
+      let badgeText = "";
+      let mainHtml = '<div class="vc-stage-idle">Ready for Program</div>';
+      let nextHtml = "";
+      if (isLiveLyrics) {
+        topTitle = `${s.lyricsSongNum ? "#" + s.lyricsSongNum + " " : ""}${s.lyricsTitle || "Worship Song"}`;
+        badgeText = getSectionLabel(s.lyricsSlideLabel || "", isTelugu) || (s.lyricsSlideLabel || "");
+        const rawLines = String(s.lyricsText || "").split("\n").map((l) => l.trim()).filter(Boolean);
+        mainHtml = rawLines.map((ln) => {
+          const lineBody = s.lyricsStageShowChords !== false ? renderChordProHtml(ln, escapeHtml) : escapeHtml(ln.replace(/\[[A-G][^\]]{0,10}\]/g, ""));
+          return `<div class="vc-stage-line ${isTelugu ? "vc-stage-te" : ""}">${lineBody}</div>`;
+        }).join("");
+        const nextRaw = String(s.lyricsNextLine || "").trim();
+        let stageStripHtml = "";
+        const lookupSong = typeof V22.getLyricsSongById === "function" ? V22.getLyricsSongById : null;
+        if (lookupSong && s.lyricsSongId) {
+          const songObj = lookupSong(s.lyricsSongId);
+          if (songObj && Array.isArray(songObj.slides) && songObj.slides.length > 1) {
+            const pMeta = buildProgressMeta(songObj.slides, s.lyricsSlideIdx || 0, songObj.sequence);
+            const collapsed = [];
+            for (const it of pMeta.items) {
+              const prev = collapsed[collapsed.length - 1];
+              if (prev && prev.label === it.label) {
+                if (it.active) prev.active = true;
+              } else {
+                collapsed.push({ label: it.label, active: it.active });
+              }
+            }
+            if (collapsed.length > 1) {
+              stageStripHtml = `<div class="vc-lyric-progress-strip" style="margin-top:12px;">${collapsed.map((it) => `<span class="vc-lyric-prog-item ${it.active ? "active" : ""}">${escapeHtml(it.label)}</span>`).join("")}</div>`;
             }
           }
-          if (collapsed.length > 1) {
-            stageStripHtml = `<div class="vc-lyric-progress-strip" style="margin-top:12px;">${collapsed.map(it => `<span class="vc-lyric-prog-item ${it.active ? 'active' : ''}">${escapeSimple(it.label)}</span>`).join('')}</div>`;
+        }
+        nextHtml = (nextRaw ? `<div class="vc-stage-next-lbl">NEXT</div><div class="vc-stage-next-txt ${isTelugu ? "vc-stage-te" : ""}">${escapeHtml(nextRaw.replace(/\[[A-G][^\]]{0,10}\]/g, ""))}</div>` : '<div class="vc-stage-next-lbl">END OF SONG</div>') + stageStripHtml;
+      } else if (isLiveBible) {
+        const refText = typeof globalThis.getFormattedCitation === "function" ? globalThis.getFormattedCitation(s.bookId, s.chapter, s.verseStart, s.verseEnd, s.lang, s.wholeChapter) : `Book ${s.bookId} ${s.chapter}:${s.verseStart || ""}`;
+        badgeText = "SCRIPTURE ON AIR";
+        const getTxt = typeof V22.getVerseText === "function" ? V22.getVerseText : typeof globalThis.getCombinedVerseText === "function" ? globalThis.getCombinedVerseText : null;
+        let vs = s.verseStart;
+        let ve = s.verseEnd;
+        let pageLabel = "";
+        if (!s.wholeChapter && s.verseStart && s.verseEnd && s.verseEnd > s.verseStart && s.bibleAutoPaginate !== false && getTxt) {
+          const objs = [];
+          for (let vn = s.verseStart; vn <= s.verseEnd; vn++) {
+            objs.push({
+              num: vn,
+              te: getTxt(s.bookId, s.chapter, vn, vn, false, "te") || "",
+              en: getTxt(s.bookId, s.chapter, vn, vn, false, "en") || ""
+            });
+          }
+          const paged = paginateVerseRange(objs, {
+            enabled: true,
+            versesPerPage: s.bibleVersesPerPage || 2,
+            pageIndex: s.biblePageIndex || 0
+          });
+          if (paged.isPaginated && paged.activeVerses.length) {
+            vs = paged.activeVerses[0].num;
+            ve = paged.activeVerses[paged.activeVerses.length - 1].num;
+            pageLabel = ` (${paged.pageBadge})`;
           }
         }
+        const bodyTxt = getTxt ? getTxt(s.bookId, s.chapter, vs, ve, s.wholeChapter, isTelugu ? "te" : "en") : "";
+        topTitle = refText + pageLabel;
+        mainHtml = `<div class="vc-stage-line vc-stage-bible ${isTelugu ? "vc-stage-te" : ""}">${escapeHtml(bodyTxt || refText)}</div>`;
+        nextHtml = `<div class="vc-stage-next-lbl">${pageLabel ? "PAGINATED — LIVE PROGRAM" : "LIVE PROGRAM"}</div>`;
       }
-      nextHtml = (nextRaw
-        ? `<div class="vc-stage-next-lbl">NEXT</div><div class="vc-stage-next-txt ${isTelugu ? 'vc-stage-te' : ''}">${escapeSimple(nextRaw.replace(/\[[A-G][^\]]{0,10}\]/g, ''))}</div>`
-        : `<div class="vc-stage-next-lbl">END OF SONG</div>`) + stageStripHtml;
-    } else if (isLiveBible) {
-      const refText = (typeof global.getFormattedCitation === 'function')
-        ? global.getFormattedCitation(s.bookId, s.chapter, s.verseStart, s.verseEnd, s.lang, s.wholeChapter)
-        : `Book ${s.bookId} ${s.chapter}:${s.verseStart || ''}`;
-      topTitle = refText;
-      badgeText = 'SCRIPTURE ON AIR';
-      const getTxt = typeof V2.getVerseText === 'function' ? V2.getVerseText : (typeof global.getCombinedVerseText === 'function' ? global.getCombinedVerseText : null);
-      let vs = s.verseStart;
-      let ve = s.verseEnd;
-      let pageLabel = '';
-      if (!s.wholeChapter && s.verseStart && s.verseEnd && s.verseEnd > s.verseStart && s.bibleAutoPaginate !== false && V2.biblePager && getTxt) {
-        const objs = [];
-        for (let vn = s.verseStart; vn <= s.verseEnd; vn++) {
-          objs.push({
-            num: vn,
-            te: getTxt(s.bookId, s.chapter, vn, vn, false, 'te') || '',
-            en: getTxt(s.bookId, s.chapter, vn, vn, false, 'en') || ''
-          });
-        }
-        const paged = V2.biblePager.paginateVerseRange(objs, {
-          enabled: true,
-          versesPerPage: s.bibleVersesPerPage || 2,
-          pageIndex: s.biblePageIndex || 0
-        });
-        if (paged.isPaginated && paged.activeVerses.length) {
-          vs = paged.activeVerses[0].num;
-          ve = paged.activeVerses[paged.activeVerses.length - 1].num;
-          pageLabel = ` (${paged.pageBadge})`;
-        }
-      }
-      const bodyTxt = getTxt
-        ? getTxt(s.bookId, s.chapter, vs, ve, s.wholeChapter, isTelugu ? 'te' : 'en')
-        : '';
-      topTitle = refText + pageLabel;
-      mainHtml = `<div class="vc-stage-line vc-stage-bible ${isTelugu ? 'vc-stage-te' : ''}">${escapeSimple(bodyTxt || refText)}</div>`;
-      nextHtml = `<div class="vc-stage-next-lbl">${pageLabel ? 'PAGINATED — LIVE PROGRAM' : 'LIVE PROGRAM'}</div>`;
-    }
-
-    root.innerHTML = `
+      root.innerHTML = `
       <div class="vc-stage-topbar">
         <div class="vc-stage-meta">
-          <span class="vc-stage-dot ${isLiveLyrics || isLiveBible ? 'live' : ''}"></span>
-          <span class="vc-stage-title">${escapeSimple(topTitle)}</span>
-          ${badgeText ? `<span class="vc-stage-pill">${escapeSimple(badgeText)}</span>` : ''}
+          <span class="vc-stage-dot ${isLiveLyrics || isLiveBible ? "live" : ""}"></span>
+          <span class="vc-stage-title">${escapeHtml(topTitle)}</span>
+          ${badgeText ? `<span class="vc-stage-pill">${escapeHtml(badgeText)}</span>` : ""}
         </div>
-        <div class="vc-stage-clock">${clockStr}</div>
+        <div class="vc-stage-clock vc-tabular">${clockStr}</div>
       </div>
       <div class="vc-stage-main">${mainHtml}</div>
       <div class="vc-stage-footer">${nextHtml}</div>
     `;
+    }
+    function startStageConfidenceMode(getStateFn) {
+      document.body.classList.add("vc-stage-confidence-mode");
+      const appRoot = document.getElementById("appRoot");
+      if (appRoot) appRoot.classList.add("hidden");
+      const pureRoot = document.getElementById("pureOverlayRoot");
+      if (pureRoot) pureRoot.classList.add("hidden");
+      const tick = () => renderStageConfidence(typeof getStateFn === "function" ? getStateFn() : globalThis.state);
+      tick();
+      if (clockTimer) clearInterval(clockTimer);
+      clockTimer = setInterval(tick, 1e3);
+    }
+    return { renderStageConfidence, startStageConfidenceMode };
   }
 
-  function startStageConfidenceMode(getStateFn) {
-    document.body.classList.add('vc-stage-confidence-mode');
-    const appRoot = document.getElementById('appRoot');
-    if (appRoot) appRoot.classList.add('hidden');
-    const pureRoot = document.getElementById('pureOverlayRoot');
-    if (pureRoot) pureRoot.classList.add('hidden');
-
-    const tick = () => renderStageConfidence(typeof getStateFn === 'function' ? getStateFn() : global.state);
-    tick();
-    if (clockTimer) clearInterval(clockTimer);
-    clockTimer = setInterval(tick, 1000);
-  }
-
-  V2.stageConfidence = {
-    renderStageConfidence,
-    startStageConfidenceMode
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 Two-Way OBS WebSocket 5.x True Program Tally
- * Verifies whether the VakyaCast Browser Source is actually ENABLED in the
- * current OBS Program Scene — preventing "Live on Dock, Invisible on Stream"!
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-  const MATCH_RE = /vakyacast|bible.*lower|lt.*overlay|lower.?third/i;
-
-  function checkProgramSceneTally(sceneName) {
-    const sendFn = typeof V2.sendObsRequest === 'function' ? V2.sendObsRequest : global.sendObsWsRequest;
-    if (!sceneName || typeof sendFn !== 'function') return;
-    sendFn('GetSceneItemList', { sceneName });
-  }
-
-  function handleObsMessage(msg, targetState) {
-    if (!msg || !targetState) return false;
-    // op 7 response for GetSceneItemList
-    if (msg.op === 7 && msg.d?.requestType === 'GetSceneItemList' && msg.d?.responseData?.sceneItems) {
-      const items = msg.d.responseData.sceneItems;
-      const matches = items.filter((it) => MATCH_RE.test(it.sourceName || '') || (it.inputKind === 'browser_source' && /bible|vakya/i.test(it.sourceName || '')));
-      // Prefer an ENABLED match so a disabled duplicate source (e.g. 0x0 Lower Thirds) never triggers a false hidden warning
-      const hit = matches.find((it) => Boolean(it.sceneItemEnabled)) || matches[0];
-      if (hit) {
-        targetState.obsOverlaySceneVisible = Boolean(hit.sceneItemEnabled);
-        targetState.obsOverlaySourceName = hit.sourceName || '';
-      } else {
-        targetState.obsOverlaySceneVisible = false;
-        targetState.obsOverlaySourceName = '';
+  // src/surfaces/studio/index.js
+  function createStudioSurfaceApi(getV22) {
+    let unregProgram = null;
+    let lastAnnounced = "";
+    function announceLiveStatus(message) {
+      if (typeof document === "undefined" || !message || message === lastAnnounced) return;
+      lastAnnounced = message;
+      let region = document.getElementById("vcA11yLiveRegion");
+      if (!region) {
+        region = document.createElement("div");
+        region.id = "vcA11yLiveRegion";
+        region.className = "vc-sr-only";
+        region.setAttribute("role", "status");
+        region.setAttribute("aria-live", "polite");
+        document.body.appendChild(region);
       }
-      renderTallyIndicator(targetState);
-      return true;
+      region.textContent = message;
     }
-    // op 5 event: SceneItemEnableStateChanged
-    if (msg.op === 5 && msg.d?.eventType === 'SceneItemEnableStateChanged' && msg.d?.eventData) {
-      const curScene = typeof V2.getObsProgramScene === 'function' ? V2.getObsProgramScene() : global.obsCurrentProgramScene;
-      if (typeof curScene === 'string' && curScene) {
-        checkProgramSceneTally(curScene);
+    function ensureDualMonitorUi() {
+      const V22 = typeof getV22 === "function" ? getV22() : {};
+      const card = document.getElementById("stagePreviewCard");
+      const headerRow = card?.querySelector(":scope > div:first-child");
+      if (!card || !headerRow) return null;
+      let toggleBtn = document.getElementById("btnToggleDualMonitor");
+      if (!toggleBtn) {
+        toggleBtn = document.createElement("button");
+        toggleBtn.id = "btnToggleDualMonitor";
+        toggleBtn.type = "button";
+        toggleBtn.className = "px-2 py-0.5 rounded text-[10px] font-semibold border border-white/10 bg-white/[0.05] text-zinc-300 hover:text-white transition";
+        toggleBtn.title = "Toggle Side-by-Side Preview (Staged) & Program (On-Air) Monitor";
+        toggleBtn.textContent = "Dual";
+        toggleBtn.addEventListener("click", () => {
+          const s = typeof V22.getState === "function" ? V22.getState() : globalThis.state;
+          if (!s) return;
+          s.dualMonitorMode = !s.dualMonitorMode;
+          syncDualMonitorLayout(s);
+          if (typeof globalThis.renderStagePreview === "function") globalThis.renderStagePreview();
+          if (typeof globalThis.scheduleSavePreferences === "function") globalThis.scheduleSavePreferences();
+        });
+        const syncBadge = document.getElementById("syncChannelBadge");
+        if (syncBadge && syncBadge.parentElement) syncBadge.parentElement.appendChild(toggleBtn);
+        else headerRow.appendChild(toggleBtn);
       }
-      return true;
-    }
-    return false;
-  }
-
-  function renderTallyIndicator(s) {
-    const pill = document.getElementById('obsWsStatusPill');
-    if (!pill || !s) return;
-    const anyOnAir = Boolean(s.isLive || s.lyricsIsLive || s.mediaIsLive);
-    if (s.obsOverlaySceneVisible === false && anyOnAir) {
-      pill.textContent = '⚠ OBS Scene Hidden';
-      pill.className = 'vc-obs-tally-warn px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer';
-      pill.title = 'VakyaCast is ON AIR in Studio, but the VakyaCast Browser Source is hidden or missing in the active OBS Program Scene!';
-    } else if (s.obsOverlaySceneVisible === true && anyOnAir) {
-      pill.textContent = `● OBS LIVE${s.obsOverlaySourceName ? ': ' + s.obsOverlaySourceName : ''}`;
-      pill.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 cursor-pointer';
-      pill.title = 'Confirmed visible in active OBS Program Scene.';
-    }
-  }
-
-  V2.obsTally = {
-    checkProgramSceneTally,
-    handleObsMessage,
-    renderTallyIndicator
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 Dual Preview (Staged / Green) + Program (On-Air / Red) Monitor
- * Gives operators true broadcast switcher confidence inside Studio Monitor!
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-  let unregProgram = null;
-
-  function ensureDualMonitorUi() {
-    const card = document.getElementById('stagePreviewCard');
-    const headerRow = card?.querySelector(':scope > div:first-child');
-    if (!card || !headerRow) return null;
-
-    let toggleBtn = document.getElementById('btnToggleDualMonitor');
-    if (!toggleBtn) {
-      toggleBtn = document.createElement('button');
-      toggleBtn.id = 'btnToggleDualMonitor';
-      toggleBtn.type = 'button';
-      toggleBtn.className = 'px-2 py-0.5 rounded text-[10px] font-semibold border border-white/10 bg-white/[0.05] text-zinc-300 hover:text-white transition';
-      toggleBtn.title = 'Toggle Side-by-Side Preview (Staged) & Program (On-Air) Monitor';
-      toggleBtn.textContent = 'Dual';
-      toggleBtn.addEventListener('click', () => {
-        const s = typeof V2.getState === 'function' ? V2.getState() : global.state;
-        if (!s) return;
-        s.dualMonitorMode = !s.dualMonitorMode;
-        syncDualMonitorLayout(s);
-        if (typeof global.renderStagePreview === 'function') global.renderStagePreview();
-        if (typeof global.scheduleSavePreferences === 'function') global.scheduleSavePreferences();
-      });
-      const syncBadge = document.getElementById('syncChannelBadge');
-      if (syncBadge && syncBadge.parentElement) {
-        syncBadge.parentElement.appendChild(toggleBtn);
-      } else {
-        headerRow.appendChild(toggleBtn);
-      }
-    }
-
-    let gridWrap = document.getElementById('vcMonitorsGrid');
-    const mainVp = document.getElementById('stagePreviewViewport');
-    if (!gridWrap && mainVp && mainVp.parentElement) {
-      gridWrap = document.createElement('div');
-      gridWrap.id = 'vcMonitorsGrid';
-      gridWrap.className = 'vc-monitors-grid';
-
-      const prevCell = document.createElement('div');
-      prevCell.id = 'vcDualPreviewWrap';
-      prevCell.className = 'vc-dual-cell';
-      prevCell.innerHTML = `
+      let gridWrap = document.getElementById("vcMonitorsGrid");
+      const mainVp = document.getElementById("stagePreviewViewport");
+      if (!gridWrap && mainVp && mainVp.parentElement) {
+        gridWrap = document.createElement("div");
+        gridWrap.id = "vcMonitorsGrid";
+        gridWrap.className = "vc-monitors-grid";
+        const prevCell = document.createElement("div");
+        prevCell.id = "vcDualPreviewWrap";
+        prevCell.className = "vc-dual-cell";
+        prevCell.innerHTML = `
         <div id="vcDualPreviewLabel" class="hidden vc-dual-label vc-dual-label-pvw">
           <span class="vc-dual-dot-pvw"></span>
           <span>PREVIEW (STAGED)</span>
         </div>
       `;
-      mainVp.insertAdjacentElement('beforebegin', gridWrap);
-      prevCell.appendChild(mainVp);
-      gridWrap.appendChild(prevCell);
-    }
-
-    let pgmWrap = document.getElementById('vcDualProgramWrap');
-    if (!pgmWrap && gridWrap) {
-      pgmWrap = document.createElement('div');
-      pgmWrap.id = 'vcDualProgramWrap';
-      pgmWrap.className = 'hidden vc-dual-cell vc-dual-program-wrap';
-      pgmWrap.innerHTML = `
+        mainVp.insertAdjacentElement("beforebegin", gridWrap);
+        prevCell.appendChild(mainVp);
+        gridWrap.appendChild(prevCell);
+      }
+      let pgmWrap = document.getElementById("vcDualProgramWrap");
+      if (!pgmWrap && gridWrap) {
+        pgmWrap = document.createElement("div");
+        pgmWrap.id = "vcDualProgramWrap";
+        pgmWrap.className = "hidden vc-dual-cell vc-dual-program-wrap";
+        pgmWrap.innerHTML = `
         <div class="vc-dual-label vc-dual-label-pgm">
           <span class="vc-dual-dot-pgm"></span>
           <span>PROGRAM (ON AIR)</span>
@@ -4741,151 +4476,174 @@ body.vc-stage-confidence-mode {
           <div id="vcDualProgramVirtualStage" class="pointer-events-none" style="position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:top left;"></div>
         </div>
       `;
-      gridWrap.appendChild(pgmWrap);
-    }
-    return pgmWrap;
-  }
-
-  function syncDualMonitorLayout(s) {
-    const pgmWrap = ensureDualMonitorUi();
-    const gridWrap = document.getElementById('vcMonitorsGrid');
-    const pvwLabel = document.getElementById('vcDualPreviewLabel');
-    const toggleBtn = document.getElementById('btnToggleDualMonitor');
-    const previewVp = document.getElementById('stagePreviewViewport');
-    const dualOn = Boolean(s?.dualMonitorMode);
-
-    if (toggleBtn) {
-      toggleBtn.textContent = dualOn ? 'Dual ✓' : 'Dual';
-      toggleBtn.className = dualOn
-        ? 'px-2 py-0.5 rounded text-[10px] font-semibold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 transition'
-        : 'px-2 py-0.5 rounded text-[10px] font-semibold border border-white/10 bg-white/[0.05] text-zinc-300 hover:text-white transition';
-    }
-
-    if (gridWrap) gridWrap.classList.toggle('vc-monitors-dual-active', dualOn);
-    if (pvwLabel) pvwLabel.classList.toggle('hidden', !dualOn);
-    if (!pgmWrap) return;
-    pgmWrap.classList.toggle('hidden', !dualOn);
-    if (previewVp) {
-      previewVp.classList.toggle('vc-preview-staged-ring', dualOn);
-    }
-
-    const pgmVp = document.getElementById('vcDualProgramViewport');
-    const pgmStage = document.getElementById('vcDualProgramVirtualStage');
-    if (dualOn && pgmVp && pgmStage && V2.virtualStage) {
-      if (!unregProgram) {
-        unregProgram = V2.virtualStage.registerVirtualStage(pgmVp, pgmStage, 'contain');
-      } else {
-        V2.virtualStage.applyScale(pgmVp, pgmStage, 'contain');
+        gridWrap.appendChild(pgmWrap);
       }
-      // Also rescale preview stage immediately after switching 1-col -> 2-col width!
-      requestAnimationFrame(() => {
-        if (typeof global.syncPreviewVirtualStageScale === 'function') global.syncPreviewVirtualStageScale();
-        if (V2.virtualStage) V2.virtualStage.syncAll();
-      });
-    } else if (!dualOn && unregProgram) {
-      unregProgram();
-      unregProgram = null;
-      if (V2.videoDeck) V2.videoDeck.disposeAllVideosIn(pgmStage);
-      if (pgmStage) pgmStage.innerHTML = '';
-      requestAnimationFrame(() => {
-        if (typeof global.syncPreviewVirtualStageScale === 'function') global.syncPreviewVirtualStageScale();
-      });
+      return pgmWrap;
     }
-  }
-
-  function renderProgramMonitor(updateStageFn) {
-    const s = typeof V2.getState === 'function' ? V2.getState() : global.state;
-    if (!s?.dualMonitorMode) return;
-    const pgmStage = document.getElementById('vcDualProgramVirtualStage');
-    if (pgmStage && typeof updateStageFn === 'function') {
-      updateStageFn(pgmStage, true);
+    function syncDualMonitorLayout(s) {
+      const V22 = typeof getV22 === "function" ? getV22() : {};
+      const pgmWrap = ensureDualMonitorUi();
+      const gridWrap = document.getElementById("vcMonitorsGrid");
+      const pvwLabel = document.getElementById("vcDualPreviewLabel");
+      const toggleBtn = document.getElementById("btnToggleDualMonitor");
+      const previewVp = document.getElementById("stagePreviewViewport");
+      const dualOn = Boolean(s?.dualMonitorMode);
+      if (toggleBtn) {
+        toggleBtn.textContent = dualOn ? "Dual ✓" : "Dual";
+        toggleBtn.setAttribute("aria-pressed", String(dualOn));
+        toggleBtn.className = dualOn ? "px-2 py-0.5 rounded text-[10px] font-semibold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 transition" : "px-2 py-0.5 rounded text-[10px] font-semibold border border-white/10 bg-white/[0.05] text-zinc-300 hover:text-white transition";
+      }
+      if (gridWrap) gridWrap.classList.toggle("vc-monitors-dual-active", dualOn);
+      if (pvwLabel) pvwLabel.classList.toggle("hidden", !dualOn);
+      if (!pgmWrap) return;
+      pgmWrap.classList.toggle("hidden", !dualOn);
+      if (previewVp) previewVp.classList.toggle("vc-preview-staged-ring", dualOn);
+      const pgmVp = document.getElementById("vcDualProgramViewport");
+      const pgmStage = document.getElementById("vcDualProgramVirtualStage");
+      if (dualOn && pgmVp && pgmStage && V22.virtualStage) {
+        if (!unregProgram) unregProgram = V22.virtualStage.registerVirtualStage(pgmVp, pgmStage, "contain");
+        else V22.virtualStage.applyScale(pgmVp, pgmStage, "contain");
+        requestAnimationFrame(() => {
+          if (typeof globalThis.syncPreviewVirtualStageScale === "function") globalThis.syncPreviewVirtualStageScale();
+          if (V22.virtualStage) V22.virtualStage.syncAll();
+        });
+      } else if (!dualOn && unregProgram) {
+        unregProgram();
+        unregProgram = null;
+        disposeAllVideosIn(pgmStage);
+        if (pgmStage) pgmStage.innerHTML = "";
+        requestAnimationFrame(() => {
+          if (typeof globalThis.syncPreviewVirtualStageScale === "function") globalThis.syncPreviewVirtualStageScale();
+        });
+      }
     }
-  }
-
-  V2.dualMonitor = {
-    ensureDualMonitorUi,
-    syncDualMonitorLayout,
-    renderProgramMonitor
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/* ============================================================================
- * VakyaCast v2 Unified Stage Look & Missing-Media Health Bar
- * One calm contextual bar across Bible / Media / Lyrics showing:
- *  - Active global link state (Linked vs Custom Override)
- *  - Actionable amber fallback banner whenever a background video is missing
- * ============================================================================ */
-(function (global) {
-  'use strict';
-
-  const V2 = global.VakyaCastV2 = global.VakyaCastV2 || {};
-
-  function updateGlobalInspectorStatus(s) {
-    if (!s) return;
-    let bar = document.getElementById('vcMediaHealthBanner');
-    if (!bar) {
-      const stageCard = document.getElementById('stagePreviewCard');
-      if (!stageCard) return;
-      bar = document.createElement('div');
-      bar.id = 'vcMediaHealthBanner';
-      bar.className = 'hidden vc-media-health-banner';
-      stageCard.appendChild(bar);
+    function renderProgramMonitor(updateStageFn) {
+      const V22 = typeof getV22 === "function" ? getV22() : {};
+      const s = typeof V22.getState === "function" ? V22.getState() : globalThis.state;
+      if (!s?.dualMonitorMode) return;
+      const pgmStage = document.getElementById("vcDualProgramVirtualStage");
+      if (pgmStage && typeof updateStageFn === "function") updateStageFn(pgmStage, true);
     }
-
-    if (s.mediaHealthStatus === 'fallback_shader' && s.mediaHealthMessage) {
-      bar.classList.remove('hidden');
-      bar.innerHTML = `<span class="vc-health-dot"></span><span class="truncate">${s.mediaHealthMessage}</span>`;
-    } else {
-      bar.classList.add('hidden');
-      bar.textContent = '';
-    }
-
-    // Contextual Multi-Verse Bible Page Stepper (appears ONLY when a range spans 2+ pages!)
-    let pagerBar = document.getElementById('vcBiblePagerBar');
-    const pgMeta = V2._lastBiblePagination;
-    if (pgMeta && pgMeta.total > 1 && (s.presentationMode || 'lower_third') !== 'lower_third' && !s.lyricsIsLive) {
-      if (!pagerBar) {
-        const stageCard = document.getElementById('stagePreviewCard');
+    function updateGlobalInspectorStatus(s) {
+      if (!s) return;
+      const V22 = typeof getV22 === "function" ? getV22() : {};
+      if (s.lyricsIsLive) announceLiveStatus(`Lyrics on air: ${s.lyricsTitle || "Worship Song"}`);
+      else if (s.mediaIsLive) announceLiveStatus(`Media on air: ${s.mediaTitle || s.mediaType || "Slide"}`);
+      else if (s.isLive) announceLiveStatus("Scripture on air");
+      else announceLiveStatus("Broadcast off air");
+      let bar = document.getElementById("vcMediaHealthBanner");
+      if (!bar) {
+        const stageCard = document.getElementById("stagePreviewCard");
         if (!stageCard) return;
-        pagerBar = document.createElement('div');
-        pagerBar.id = 'vcBiblePagerBar';
-        pagerBar.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-[11px] text-zinc-300';
-        pagerBar.innerHTML = `
-          <span id="vcBiblePagerLabel" class="font-medium tabular-nums"></span>
+        bar = document.createElement("div");
+        bar.id = "vcMediaHealthBanner";
+        bar.className = "hidden vc-media-health-banner";
+        stageCard.appendChild(bar);
+      }
+      if (s.mediaHealthStatus === "fallback_shader" && s.mediaHealthMessage) {
+        bar.classList.remove("hidden");
+        bar.innerHTML = `<span class="vc-health-dot"></span><span class="truncate">${escapeHtml(s.mediaHealthMessage)}</span>`;
+      } else {
+        bar.classList.add("hidden");
+        bar.textContent = "";
+      }
+      let pagerBar = document.getElementById("vcBiblePagerBar");
+      const pgMeta = V22._lastBiblePagination;
+      if (pgMeta && pgMeta.total > 1 && (s.presentationMode || "lower_third") !== "lower_third" && !s.lyricsIsLive) {
+        if (!pagerBar) {
+          const stageCard = document.getElementById("stagePreviewCard");
+          if (!stageCard) return;
+          pagerBar = document.createElement("div");
+          pagerBar.id = "vcBiblePagerBar";
+          pagerBar.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-[11px] text-zinc-300";
+          pagerBar.innerHTML = `
+          <span id="vcBiblePagerLabel" class="font-medium vc-tabular"></span>
           <div class="flex items-center gap-1">
             <button id="btnVcBiblePagePrev" type="button" class="px-2 py-0.5 rounded bg-white/[0.07] hover:bg-white/[0.15] border border-white/10 text-white font-semibold">◀ Prev</button>
             <button id="btnVcBiblePageNext" type="button" class="px-2 py-0.5 rounded bg-white/[0.07] hover:bg-white/[0.15] border border-white/10 text-white font-semibold">Next ▶</button>
           </div>
         `;
-        stageCard.appendChild(pagerBar);
-        pagerBar.querySelector('#btnVcBiblePagePrev')?.addEventListener('click', () => {
-          const st = typeof V2.getState === 'function' ? V2.getState() : null;
-          if (!st || !V2._lastBiblePagination) return;
-          st.biblePageIndex = Math.max(0, (st.biblePageIndex || 0) - 1);
-          if (typeof global.renderStagePreview === 'function') global.renderStagePreview();
-          if (st.isLive && typeof global.broadcastStateToOverlays === 'function') global.broadcastStateToOverlays();
-        });
-        pagerBar.querySelector('#btnVcBiblePageNext')?.addEventListener('click', () => {
-          const st = typeof V2.getState === 'function' ? V2.getState() : null;
-          if (!st || !V2._lastBiblePagination) return;
-          st.biblePageIndex = Math.min(V2._lastBiblePagination.total - 1, (st.biblePageIndex || 0) + 1);
-          if (typeof global.renderStagePreview === 'function') global.renderStagePreview();
-          if (st.isLive && typeof global.broadcastStateToOverlays === 'function') global.broadcastStateToOverlays();
-        });
+          stageCard.appendChild(pagerBar);
+          pagerBar.querySelector("#btnVcBiblePagePrev")?.addEventListener("click", () => {
+            const st = typeof V22.getState === "function" ? V22.getState() : null;
+            if (!st || !V22._lastBiblePagination) return;
+            st.biblePageIndex = Math.max(0, (st.biblePageIndex || 0) - 1);
+            if (typeof globalThis.renderStagePreview === "function") globalThis.renderStagePreview();
+            if (st.isLive && typeof globalThis.broadcastStateToOverlays === "function") globalThis.broadcastStateToOverlays();
+          });
+          pagerBar.querySelector("#btnVcBiblePageNext")?.addEventListener("click", () => {
+            const st = typeof V22.getState === "function" ? V22.getState() : null;
+            if (!st || !V22._lastBiblePagination) return;
+            st.biblePageIndex = Math.min(V22._lastBiblePagination.total - 1, (st.biblePageIndex || 0) + 1);
+            if (typeof globalThis.renderStagePreview === "function") globalThis.renderStagePreview();
+            if (st.isLive && typeof globalThis.broadcastStateToOverlays === "function") globalThis.broadcastStateToOverlays();
+          });
+        }
+        pagerBar.classList.remove("hidden");
+        const lbl = pagerBar.querySelector("#vcBiblePagerLabel");
+        if (lbl) lbl.textContent = `Verses ${pgMeta.range} — Page ${pgMeta.idx + 1} of ${pgMeta.total}`;
+      } else if (pagerBar) {
+        pagerBar.classList.add("hidden");
       }
-      pagerBar.classList.remove('hidden');
-      const lbl = pagerBar.querySelector('#vcBiblePagerLabel');
-      if (lbl) lbl.textContent = `Verses ${pgMeta.range} — Page ${pgMeta.idx + 1} of ${pgMeta.total}`;
-    } else if (pagerBar) {
-      pagerBar.classList.add('hidden');
     }
+    return {
+      dualMonitor: { ensureDualMonitorUi, syncDualMonitorLayout, renderProgramMonitor },
+      inspector: { updateGlobalInspectorStatus, announceLiveStatus }
+    };
   }
 
-  V2.inspector = {
-    updateGlobalInspectorStatus
-  };
-})(typeof window !== 'undefined' ? window : globalThis);
+  // src/surfaces/dock/index.js
+  function applyDockSurfaceAttributes() {
+    if (typeof document === "undefined" || typeof window === "undefined") return false;
+    const params = new URLSearchParams(window.location.search);
+    const isDock = (params.get("mode") || "").toLowerCase() === "dock" || window.innerWidth <= 520;
+    document.body.dataset.vcSurface = isDock ? "dock" : (params.get("mode") || "studio").toLowerCase();
+    return isDock;
+  }
 
+  // src/app.entry.js
+  var V2 = globalThis.VakyaCastV2 = globalThis.VakyaCastV2 || {};
+  var getV2 = () => V2;
+  var store = createStore(() => typeof V2.getState === "function" ? V2.getState() : globalThis.state);
+  var videoDeck = createVideoDeckApi(() => store);
+  var obsTally = createObsTallyApi(getV2);
+  var stageConfidence = createStageConfidenceApi(getV2);
+  var studioSurface = createStudioSurfaceApi(getV2);
+  Object.assign(V2, {
+    schema: { SCHEMA_VERSION, V2_STATE_DEFAULTS, migrateState },
+    fsm: {
+      computeOnAirTransition,
+      computeAtomicEscape,
+      stampSyncPayload,
+      shouldAcceptSyncPacket,
+      computeWebGlPowerState,
+      selectObsTallySource,
+      computeTitlePhaseTransition
+    },
+    rules: rulesApi,
+    store,
+    autofit2d: { graphemeLength, countAksharas, balancePhraseLine, fitLyricsTarget },
+    domGuards: { escapeHtml, disposeVideoElement, disposeAllVideosIn, scrollItemIntoContainer },
+    biblePager: biblePagerApi,
+    lyricsCues: lyricsCuesApi,
+    motifs: { MOTIF_OPTICAL_SCALE, normalizeMotifSvg, getMangerParallaxOverlaySvg },
+    videoDeck,
+    obsTally,
+    virtualStage: virtualStageApi,
+    compositor: compositorApi,
+    stageConfidence,
+    dualMonitor: studioSurface.dualMonitor,
+    inspector: studioSurface.inspector,
+    dockSurface: { applyDockSurfaceAttributes }
+  });
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applyDockSurfaceAttributes, { once: true });
+    } else {
+      applyDockSurfaceAttributes();
+    }
+  }
+})();
     // ============================================================================
     // 1. COMPLETE 66-BOOK MULTILINGUAL BIBLE METADATA DATABASE
     //    Includes: Telugu Concise (యోహాను), Telugu Full (యోహాను సువార్త),
@@ -5855,7 +5613,7 @@ body.vc-stage-confidence-mode {
       const pill = document.getElementById('obsWsStatusPill');
       if (!pill) return;
       pill.textContent = text;
-      pill.className = `px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${colorClass}`;
+      pill.className = `px-2 py-0.5 rounded-md text-[10px] vc-tabular font-semibold border ${colorClass}`;
     }
 
     async function computeObsWsAuth(password, salt, challenge) {
@@ -9891,7 +9649,7 @@ body.vc-stage-confidence-mode {
       teClauses.forEach((cl) => {
         const isClActive = state.activeClauseIndex === cl.index;
         clauseHtml += `
-          <button type="button" data-clause-idx="${cl.index}" class="clause-chip-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold border transition ${
+          <button type="button" data-clause-idx="${cl.index}" class="clause-chip-btn px-2 py-0.5 rounded text-[11px] vc-tabular font-bold border transition ${
             isClActive
               ? 'bg-sky-400 text-slate-950 border-sky-300'
               : 'bg-slate-900 text-sky-300 border-slate-700 hover:border-sky-500/50'
@@ -10157,7 +9915,7 @@ body.vc-stage-confidence-mode {
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="text-xs font-extrabold text-amber-400">${escapeHtml(refTe)}</span>
-                <span class="text-[11px] font-mono text-slate-400">${escapeHtml(refEn)}</span>
+                <span class="text-[11px] vc-tabular text-slate-400">${escapeHtml(refEn)}</span>
               </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-conc-load="${idx}" class="conc-load-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-sky-300 border border-slate-700">

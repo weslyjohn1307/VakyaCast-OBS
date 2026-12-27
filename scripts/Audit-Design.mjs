@@ -83,12 +83,10 @@ check('Seasonal xmas_tree keeps cropped viewBox="0 0 278 512"', overlayThemesJs.
 check('Inline SVGs avoid global <style>.cls-1 class collisions', !/<style>\s*\.cls-1/.test(overlayThemesJs));
 check('True en-dash citation range formatting', allJs.includes('${chapter}:${verseStart}–${verseEnd}'));
 
-// 6. Proportional UI Ratchet (Zero NEW font-mono; baseline 34 exact occurrences to be driven to 0 in M4)
+// 6. Proportional UI Discipline (ZERO font-mono anywhere in Operator UI — Anek Latin + tabular-nums!)
 const monoCount = (bodyHtml.match(/font-mono/g) || []).length + (allJs.match(/font-mono/g) || []).length;
-check('Proportional UI ratchet: zero NEW font-mono added (<= 34 legacy baseline)', monoCount <= 34, `current=${monoCount} (M4 target: 0)`);
-if (monoCount > 0) {
-  warn(`Legacy font-mono debt tracked for M4 Apple HIG/M3 UI Polish (${monoCount} remaining)`);
-}
+check('Proportional UI: zero font-mono in Operator Studio/Dock (uses .vc-tabular)', monoCount === 0, `count=${monoCount}`);
+check('Unified Design Token Sheet (src/core/tokens.css) exists', fs.existsSync(path.join(ROOT, 'src/core/tokens.css')));
 
 console.log('--------------------------------------------------------------------');
 if (failCount > 0) {

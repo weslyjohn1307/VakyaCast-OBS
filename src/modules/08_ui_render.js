@@ -400,7 +400,7 @@
       teClauses.forEach((cl) => {
         const isClActive = state.activeClauseIndex === cl.index;
         clauseHtml += `
-          <button type="button" data-clause-idx="${cl.index}" class="clause-chip-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold border transition ${
+          <button type="button" data-clause-idx="${cl.index}" class="clause-chip-btn px-2 py-0.5 rounded text-[11px] vc-tabular font-bold border transition ${
             isClActive
               ? 'bg-sky-400 text-slate-950 border-sky-300'
               : 'bg-slate-900 text-sky-300 border-slate-700 hover:border-sky-500/50'
@@ -666,7 +666,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="text-xs font-extrabold text-amber-400">${escapeHtml(refTe)}</span>
-                <span class="text-[11px] font-mono text-slate-400">${escapeHtml(refEn)}</span>
+                <span class="text-[11px] vc-tabular text-slate-400">${escapeHtml(refEn)}</span>
               </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-conc-load="${idx}" class="conc-load-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-sky-300 border border-slate-700">

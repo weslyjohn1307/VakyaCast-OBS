@@ -1,11 +1,11 @@
-import json, subprocess, time, pathlib, shutil, urllib.request
+import json, os, subprocess, tempfile, time, pathlib, shutil, urllib.request
 from playwright.sync_api import sync_playwright
 
-OUT = pathlib.Path(r'C:\Users\DANIEL\.gemini\antigravity\brain\81ced77e-118e-45f7-832c-ba6b2910bc92\scratch\hostile_audit_v2')
+OUT = pathlib.Path(os.environ.get('VAKYACAST_AUDIT_OUT', str(pathlib.Path(tempfile.gettempdir()) / 'vakyacast_hostile_audit_v2')))
 OUT.mkdir(parents=True, exist_ok=True)
 
 PREFS_PATH = pathlib.Path(r'C:\OBS-VakyaCast\vakyacast_prefs.json')
-PREFS_BAK = pathlib.Path(r'C:\Users\DANIEL\.gemini\antigravity\brain\81ced77e-118e-45f7-832c-ba6b2910bc92\scratch\vakyacast_prefs.json.bak')
+PREFS_BAK = OUT / 'vakyacast_prefs.json.bak'
 
 BRIDGE_URL = 'http://127.0.0.1:8765/bible_lower_third_studio.html'
 FILE_DOCK = 'file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=dock'

@@ -1,0 +1,17 @@
+{
+  "name": "vakyacast-lt",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-first Church Broadcast Presenter (Bible, Worship Lyrics, Sermon Media, Playable Message Title & Rear Stage Monitor) for OBS Studio & Desktop Browsers",
+  "scripts": {
+    "build": "node scripts/Build-VakyaCast.mjs",
+    "build:check": "node scripts/Build-VakyaCast.mjs --check",
+    "audit": "node scripts/Run-SelfAudit.mjs",
+    "audit:fast": "node scripts/Run-SelfAudit.mjs --fast",
+    "test:unit": "node --test tests/unit/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

@@ -152,20 +152,21 @@ for (const rel of slicedFiles) {
 check('Vertical slice file-size cap (<= 500 lines)', oversize.length === 0, oversize.length ? oversize.join(', ') : `${slicedFiles.length} slice files checked`);
 check('Vertical slice dependency DAG & Overlay Firewall', boundaryViolations.length === 0, boundaryViolations.length ? boundaryViolations.join('; ') : '0 violations');
 
-// 6. Zero Dead Facades in src/v2/
+// 6. Zero Dead Facades in Vertical Slices & Surfaces
 const allModulesSrc = walkFiles('src/modules', ['.js']).map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
-const allV2Src = walkFiles('src/v2', ['.js']).map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+const stageSurfaceSrc = walkFiles('src/surfaces/stage', ['.js']).map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 const requiredCallSites = [
   ['RulesEngine ON_AIR_TRANSITION', /store\.dispatch\(\s*'ON_AIR_TRANSITION'/, allModulesSrc],
   ['RulesEngine evaluateReadability', /rules\.evaluateReadability\(/, allModulesSrc],
   ['Compositor fadeOutAndClear', /compositor\.fadeOutAndClear\(/, allModulesSrc],
   ['Compositor applyPlane3SafeRect', /compositor\.applyPlane3SafeRect\(/, allModulesSrc],
-  ['Stage buildProgressMeta (stage-only)', /V2\.lyricsCues\.buildProgressMeta\(/, allV2Src],
+  ['Stage buildProgressMeta (stage-only)', /buildProgressMeta\(/, stageSurfaceSrc],
   ['Bible Pager paginateVerseRange', /biblePager\.paginateVerseRange\(/, allModulesSrc],
   ['VirtualStage registerVirtualStage', /registerVirtualStage\(/, allModulesSrc]
 ];
 const deadFacades = requiredCallSites.filter(([, re, hay]) => !re.test(hay)).map(([label]) => label);
-check('Zero unwired src/v2/ facades', deadFacades.length === 0, deadFacades.length ? deadFacades.join(', ') : `${requiredCallSites.length}/${requiredCallSites.length} wired`);
+check('Zero unwired vertical-slice facades', deadFacades.length === 0, deadFacades.length ? deadFacades.join(', ') : `${requiredCallSites.length}/${requiredCallSites.length} wired`);
+check('Legacy duplicated src/v2/ retired cleanly', !fs.existsSync(path.join(ROOT, 'src/v2')));
 
 // 7. Secret & Personal Local-Path Leak Scan
 const secretRe = /(sk-[a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]{20,}|AIza[0-9A-Za-z\-_]{35}|BEGIN (?:RSA|OPENSSH|PRIVATE) KEY)/;
@@ -184,15 +185,11 @@ for (const dir of strictScanDirs) {
 check('Zero secrets in src/docs/tests/rules', secretHits.length === 0, secretHits.join(', '));
 check('Zero personal user paths in src/docs/tests/rules', pathHits.length === 0, pathHits.join(', '));
 
-// Legacy scripts hygiene warning (tracked for M5 cleanup)
+// Hard enforcement: zero personal C:\Users\ paths across scripts/ too (M5 clean repo gate)
 const legacyPathLeaks = walkFiles('scripts', ['.py', '.mjs', '.ps1'])
   .filter((rel) => !rel.endsWith('Audit-Architecture.mjs'))
   .filter((rel) => localPathRe.test(fs.readFileSync(path.join(ROOT, rel), 'utf8')));
-if (legacyPathLeaks.length) {
-  warn('Legacy scripts with personal C:\\Users\\ path (M5 cleanup backlog)', legacyPathLeaks.join(', '));
-} else {
-  pass('Zero personal paths in scripts/');
-}
+check('Zero personal user paths in scripts/', legacyPathLeaks.length === 0, legacyPathLeaks.join(', '));
 
 console.log('--------------------------------------------------------------------');
 if (failCount > 0) {

@@ -1,10 +1,13 @@
 import json
 import os
+import pathlib
 import re
+import sys
 import openpyxl
 
-EXCEL_PATH = r"C:\users\daniel\Downloads\Church Works\Carols\Carols-2025\Song Book.xlsx"
-OUT_JS = r"d:\Vakya_Cast\songs\songs_church_bundle.js"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+EXCEL_PATH = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("VAKYACAST_SONGBOOK_XLSX", str(ROOT / "songs" / "Song Book.xlsx"))
+OUT_JS = str(ROOT / "songs" / "songs_church_bundle.js")
 
 BOOKS = [
     ("englishHymns", "eh", "English Hymns", "en"),

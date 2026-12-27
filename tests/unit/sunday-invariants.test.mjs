@@ -1,56 +1,50 @@
 /**
  * VakyaCast LT — Sunday Production Hotfix & FSM Invariant Unit Tests (Tier 1C)
- * Permanently locks commits 0e938fe..2e32f57 + ADR-002..ADR-007 so zero regressions ever return.
+ * Permanently locks commits 0e938fe..2e32f57 + ADR-002..ADR-007 via native ES Module imports.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { disposeVideoElement } from '../../src/core/dom-guards.js';
+import { createStore } from '../../src/core/store.js';
+import { createObsTallyApi } from '../../src/features/obs-sync/index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-function loadV2Script(rel, sandboxGlobal) {
-  const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-  const fn = new Function('window', 'globalThis', 'document', code);
-  fn(sandboxGlobal, sandboxGlobal, sandboxGlobal.document);
-}
-
 test('ADR-004 / 2e32f57: OBS Tally prefers ENABLED source over disabled duplicate (prevents false hidden warning)', () => {
   const pill = { textContent: '', className: '', title: '' };
-  const fakeGlobal = {
-    document: { getElementById: (id) => (id === 'obsWsStatusPill' ? pill : null) },
-    VakyaCastV2: {}
-  };
-  loadV2Script('src/v2/sync/obs-tally.js', fakeGlobal);
-
-  const state = { isLive: true, lyricsIsLive: false, mediaIsLive: false };
-  const handled = fakeGlobal.VakyaCastV2.obsTally.handleObsMessage(
-    {
-      op: 7,
-      d: {
-        requestType: 'GetSceneItemList',
-        responseData: {
-          sceneItems: [
-            { sourceName: 'Lower Thirds Old', inputKind: 'browser_source', sceneItemEnabled: false },
-            { sourceName: 'VakyaCast Bible Overlay', inputKind: 'browser_source', sceneItemEnabled: true }
-          ]
+  globalThis.document = { getElementById: (id) => (id === 'obsWsStatusPill' ? pill : null) };
+  try {
+    const tally = createObsTallyApi(() => ({}));
+    const state = { isLive: true, lyricsIsLive: false, mediaIsLive: false };
+    const handled = tally.handleObsMessage(
+      {
+        op: 7,
+        d: {
+          requestType: 'GetSceneItemList',
+          responseData: {
+            sceneItems: [
+              { sourceName: 'Lower Thirds Old', inputKind: 'browser_source', sceneItemEnabled: false },
+              { sourceName: 'VakyaCast Bible Overlay', inputKind: 'browser_source', sceneItemEnabled: true }
+            ]
+          }
         }
-      }
-    },
-    state
-  );
+      },
+      state
+    );
 
-  assert.equal(handled, true);
-  assert.equal(state.obsOverlaySceneVisible, true);
-  assert.equal(state.obsOverlaySourceName, 'VakyaCast Bible Overlay');
-  assert.match(pill.textContent, /OBS LIVE/);
+    assert.equal(handled, true);
+    assert.equal(state.obsOverlaySceneVisible, true);
+    assert.equal(state.obsOverlaySourceName, 'VakyaCast Bible Overlay');
+    assert.match(pill.textContent, /OBS LIVE/);
+  } finally {
+    delete globalThis.document;
+  }
 });
 
 test('ADR-005 / a22b741: VideoDeck disposeVideoElement pauses, strips src/sources, and calls load()', () => {
-  const fakeGlobal = { document: {}, VakyaCastV2: {} };
-  loadV2Script('src/v2/engines/backdrop/video-deck.js', fakeGlobal);
-
   const calls = [];
   const child = { tagName: 'SOURCE' };
   const fakeVid = {
@@ -64,7 +58,7 @@ test('ADR-005 / a22b741: VideoDeck disposeVideoElement pauses, strips src/source
     load: () => calls.push('load')
   };
 
-  fakeGlobal.VakyaCastV2.videoDeck.disposeVideoElement(fakeVid);
+  disposeVideoElement(fakeVid);
   assert.deepEqual(calls, ['pause', 'removeAttribute:src', 'removeChild', 'load']);
 });
 
@@ -98,4 +92,18 @@ test('ADR-006: Book #22 maps Song of Songs (Telugu) vs Song of Solomon (KJV)', (
   const corpusSrc = fs.readFileSync(path.join(ROOT, 'src/modules/02_corpus_idb_obs.js'), 'utf8');
   assert.match(booksSrc, /id:\s*22.*Song of Solomon/, 'Book #22 English KJV title must be Song of Solomon');
   assert.match(corpusSrc, /book\.id === 22 \? 'Song of Songs'/, 'Book #22 Telugu filename mapping must be Song of Songs');
+});
+
+test('Store ON_AIR_TRANSITION accepts { surface } payload for bible_lt, lyrics_fs & media_full', () => {
+  const st = { isLive: false, lyricsIsLive: false, mediaIsLive: false, presentationMode: 'lower_third' };
+  const store = createStore(() => st);
+  store.dispatch('ON_AIR_TRANSITION', { surface: 'bible_lt' }, st);
+  assert.equal(st.isLive, true);
+  assert.equal(st.lyricsIsLive, false);
+  store.dispatch('ON_AIR_TRANSITION', { surface: 'lyrics_fs' }, st);
+  assert.equal(st.lyricsIsLive, true);
+  assert.equal(st.isLive, false);
+  store.dispatch('ON_AIR_TRANSITION', { surface: 'media_full' }, st);
+  assert.equal(st.mediaIsLive, true);
+  assert.equal(st.lyricsIsLive, false);
 });

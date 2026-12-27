@@ -245,7 +245,7 @@
               <span id="liveStatusPill" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
                 STANDBY
               </span>
-              <span id="autoHideCountdownBadge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              <span id="autoHideCountdownBadge" class="hidden text-[10px] vc-tabular px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
                 Auto-hide: 10s
               </span>
             </div>
@@ -302,7 +302,7 @@
                 <button id="btnPrevVerse" type="button" class="px-2 py-1 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded transition">
                   ◀ V-1
                 </button>
-                <span class="text-[10px] font-mono px-1.5 text-slate-400">Verse</span>
+                <span class="text-[10px] vc-tabular px-1.5 text-slate-400">Verse</span>
                 <button id="btnNextVerse" type="button" class="px-2 py-1 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded transition">
                   V+1 ▶
                 </button>
@@ -323,7 +323,7 @@
                 <button id="btnRangeShrink" type="button" class="px-2 py-1 text-xs font-medium text-amber-300 hover:bg-slate-800 rounded transition">
                   −End
                 </button>
-                <button id="btnClearRange" type="button" class="px-1.5 py-1 text-[10px] font-mono text-slate-400 hover:text-white transition" title="Reset range to single verse">
+                <button id="btnClearRange" type="button" class="px-1.5 py-1 text-[10px] vc-tabular text-slate-400 hover:text-white transition" title="Reset range to single verse">
                   Single
                 </button>
                 <button id="btnRangeExpand" type="button" class="px-2 py-1 text-xs font-medium text-amber-300 hover:bg-slate-800 rounded transition">
@@ -410,7 +410,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Full-Bible Concordance Search (Telugu OV BSI + English KJV)</span>
-              <span id="concordanceResultCount" class="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Ready</span>
+              <span id="concordanceResultCount" class="text-[11px] vc-tabular px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Ready</span>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="btnCloseConcordancePanel" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Close</button>
@@ -735,7 +735,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Live 16:9 Output Monitor</span>
-              <span id="syncChannelBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span id="syncChannelBadge" class="text-[10px] vc-tabular px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 OBS Sync Ready
               </span>
               <span id="vcGpuAccelBadge" class="px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10 text-zinc-400 text-[9px] font-medium whitespace-nowrap" title="WebGL GPU Acceleration Status">
@@ -754,7 +754,7 @@
           <div id="stagePreviewViewport" class="relative w-full aspect-video rounded-lg overflow-hidden border border-slate-700/80 stage-worship-sim shadow-inner">
             <!-- Simulated Camera Guides -->
             <div id="stageSimOverlayDecor" class="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 opacity-50">
-              <div class="flex justify-between items-center text-[10px] font-mono text-slate-300">
+              <div class="flex justify-between items-center text-[10px] vc-tabular text-slate-300">
                 <span>CAM 1 • 1080p60</span>
                 <span>SAFE TITLE AREA</span>
               </div>
@@ -1250,7 +1250,7 @@
 
             <!-- Persistent Profile Backup (Auto-saved in localStorage + IndexedDB) -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-              <span class="text-[10px] text-emerald-400/90 font-mono">● Auto-Saved Across OBS Restarts</span>
+              <span class="text-[10px] text-emerald-400/90 vc-tabular">● Auto-Saved Across OBS Restarts</span>
               <div class="flex items-center gap-1.5">
                 <button id="btnExportSettingsProfile" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold">
                   Export Profile
@@ -1988,10 +1988,10 @@
         <div class="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/10 border border-amber-500/40">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <h3 class="font-bold text-amber-300 text-sm">⚡ Automatic Setup (Windows 1-Click Installer)</h3>
-            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">Recommended</span>
+            <span class="text-[10px] vc-tabular uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">Recommended</span>
           </div>
           <p class="text-slate-300 mb-2.5">
-            Download and run the automatic setup script in the same folder as this HTML file. It automatically creates <code class="text-amber-300 font-mono">C:\OBS-VakyaCast\</code>, generates <code class="text-emerald-300 font-mono">obs_dock.html</code> &amp; <code class="text-sky-300 font-mono">obs_overlay.html</code>, builds an importable OBS Scene JSON, creates a Standalone Desktop App shortcut, and copies the Dock URL to your clipboard!
+            Download and run the automatic setup script in the same folder as this HTML file. It automatically creates <code class="text-amber-300 vc-tabular">C:\OBS-VakyaCast\</code>, generates <code class="text-emerald-300 vc-tabular">obs_dock.html</code> &amp; <code class="text-sky-300 vc-tabular">obs_overlay.html</code>, builds an importable OBS Scene JSON, creates a Standalone Desktop App shortcut, and copies the Dock URL to your clipboard!
           </p>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnDownloadBatSetup" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shadow">
@@ -2012,14 +2012,14 @@
             <li>
               <strong>Add the Control Dock in OBS:</strong> Go to top menu <strong>Docks → Custom Browser Docks</strong>, set Dock Name to <code class="text-white">Bible Lower Third</code>, and paste this URL:
               <div class="mt-1 flex items-center gap-1.5">
-                <code id="generatedDockUrlCode" class="flex-1 p-1.5 rounded bg-slate-900 text-emerald-300 font-mono select-all truncate">file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=dock</code>
+                <code id="generatedDockUrlCode" class="flex-1 p-1.5 rounded bg-slate-900 text-emerald-300 vc-tabular select-all truncate">file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=dock</code>
                 <button id="btnCopyDockUrl" type="button" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold shrink-0">📋 Copy Dock URL</button>
               </div>
             </li>
             <li>
               <strong>Add the Transparent Overlay in OBS:</strong> In your Scene, click <strong>+ → Browser</strong>, uncheck <em>"Local file"</em>, set Width <code class="text-white">1920</code> &amp; Height <code class="text-white">1080</code>, and paste this URL:
               <div class="mt-1 flex items-center gap-1.5">
-                <code id="generatedOverlayUrlCode" class="flex-1 p-1.5 rounded bg-slate-900 text-sky-300 font-mono select-all truncate">file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=overlay</code>
+                <code id="generatedOverlayUrlCode" class="flex-1 p-1.5 rounded bg-slate-900 text-sky-300 vc-tabular select-all truncate">file:///C:/OBS-VakyaCast/bible_lower_third_studio.html?mode=overlay</code>
                 <button id="btnCopyOverlayUrl" type="button" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold shrink-0">📋 Copy Overlay URL</button>
               </div>
             </li>
@@ -2050,47 +2050,47 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Focus Smart Search Bar</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded font-mono font-bold">/ or Ctrl+K</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded vc-tabular font-bold">/ or Ctrl+K</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Go Live / Update Verse</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded font-mono font-bold">Enter</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded vc-tabular font-bold">Enter</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Toggle Show / Hide</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-white rounded font-mono font-bold">Spacebar</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-white rounded vc-tabular font-bold">Spacebar</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Instant Panic Hide</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-rose-400 rounded font-mono font-bold">Escape</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-rose-400 rounded vc-tabular font-bold">Escape</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Next / Previous Verse</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-sky-300 rounded font-mono font-bold">→ or ←</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-sky-300 rounded vc-tabular font-bold">→ or ←</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Expand / Shrink Range</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded font-mono font-bold">Shift + →/←</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded vc-tabular font-bold">Shift + →/←</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Add Selection to Queue</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-indigo-300 rounded font-mono font-bold">Shift + Enter</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-indigo-300 rounded vc-tabular font-bold">Shift + Enter</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Fire Queue Slot 1–9</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded font-mono font-bold">Alt + 1..9</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-amber-300 rounded vc-tabular font-bold">Alt + 1..9</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Cycle Language</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded font-mono font-bold">L</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-emerald-300 rounded vc-tabular font-bold">L</kbd>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
           <span class="text-slate-300">Toggle Bilingual Sub-label</span>
-          <kbd class="px-2 py-0.5 bg-slate-800 text-sky-300 rounded font-mono font-bold">B</kbd>
+          <kbd class="px-2 py-0.5 bg-slate-800 text-sky-300 rounded vc-tabular font-bold">B</kbd>
         </div>
       </div>
       <div class="text-[11px] text-slate-400 bg-slate-950 p-3 rounded-lg border border-slate-800">
-        <strong>Smart Command Examples:</strong> Type <code class="text-amber-300 font-mono">yoh 15:4</code>, <code class="text-amber-300 font-mono">yoh 15:4-15</code>, <code class="text-amber-300 font-mono">jn 15 4 15</code>, <code class="text-amber-300 font-mono">ps 23:1-6</code>, <code class="text-amber-300 font-mono">1sam 3:1-10</code>, or <code class="text-amber-300 font-mono">యోహాను 15:4-15</code> and hit <strong>Enter</strong>!
+        <strong>Smart Command Examples:</strong> Type <code class="text-amber-300 vc-tabular">yoh 15:4</code>, <code class="text-amber-300 vc-tabular">yoh 15:4-15</code>, <code class="text-amber-300 vc-tabular">jn 15 4 15</code>, <code class="text-amber-300 vc-tabular">ps 23:1-6</code>, <code class="text-amber-300 vc-tabular">1sam 3:1-10</code>, or <code class="text-amber-300 vc-tabular">యోహాను 15:4-15</code> and hit <strong>Enter</strong>!
       </div>
     </div>
   </div>
@@ -2109,8 +2109,8 @@
       <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
         <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-2">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-emerald-400">IndexedDB Offline Cache Status (<code class="font-mono">VakyaCastBibleDB_v1</code>)</span>
-            <span id="bibleCacheStatsBadge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Ready</span>
+            <span class="font-bold text-emerald-400">IndexedDB Offline Cache Status (<code class="vc-tabular">VakyaCastBibleDB_v1</code>)</span>
+            <span id="bibleCacheStatsBadge" class="vc-tabular text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Ready</span>
           </div>
           <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
             <div id="bibleSyncProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 18%;"></div>
