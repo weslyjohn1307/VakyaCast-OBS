@@ -53,9 +53,31 @@
         return `<div class="vc-stage-line ${isTelugu ? 'vc-stage-te' : ''}">${lineBody}</div>`;
       }).join('');
       const nextRaw = String(s.lyricsNextLine || '').trim();
-      nextHtml = nextRaw
+      // Arrangement progress strip belongs HERE on Rear Stage Monitor (facing worship leader & band — NEVER audience TV!)
+      let stageStripHtml = '';
+      const lookupSong = typeof V2.getLyricsSongById === 'function' ? V2.getLyricsSongById : null;
+      if (V2.lyricsCues && lookupSong && s.lyricsSongId) {
+        const songObj = lookupSong(s.lyricsSongId);
+        if (songObj && Array.isArray(songObj.slides) && songObj.slides.length > 1) {
+          const pMeta = V2.lyricsCues.buildProgressMeta(songObj.slides, s.lyricsSlideIdx || 0, songObj.sequence);
+          // Collapse duplicate split-stanza labels (V1 1/2 + V1 2/2 -> single V1 chip) so band sees clean song flow
+          const collapsed = [];
+          for (const it of pMeta.items) {
+            const prev = collapsed[collapsed.length - 1];
+            if (prev && prev.label === it.label) {
+              if (it.active) prev.active = true;
+            } else {
+              collapsed.push({ label: it.label, active: it.active });
+            }
+          }
+          if (collapsed.length > 1) {
+            stageStripHtml = `<div class="vc-lyric-progress-strip" style="margin-top:12px;">${collapsed.map(it => `<span class="vc-lyric-prog-item ${it.active ? 'active' : ''}">${escapeSimple(it.label)}</span>`).join('')}</div>`;
+          }
+        }
+      }
+      nextHtml = (nextRaw
         ? `<div class="vc-stage-next-lbl">NEXT</div><div class="vc-stage-next-txt ${isTelugu ? 'vc-stage-te' : ''}">${escapeSimple(nextRaw.replace(/\[[A-G][^\]]{0,10}\]/g, ''))}</div>`
-        : `<div class="vc-stage-next-lbl">END OF ARRANGEMENT</div>`;
+        : `<div class="vc-stage-next-lbl">END OF SONG</div>`) + stageStripHtml;
     } else if (isLiveBible) {
       const refText = (typeof global.getFormattedCitation === 'function')
         ? global.getFormattedCitation(s.bookId, s.chapter, s.verseStart, s.verseEnd, s.lang, s.wholeChapter)

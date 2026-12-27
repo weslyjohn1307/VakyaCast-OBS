@@ -3224,9 +3224,9 @@ body.vc-stage-confidence-mode {
     schemaVersion: SCHEMA_VERSION,
     // Lyrics v2 presentation controls
     lyricsDensityMode: 'auto',         // 'auto' | '2l' | '4l'
-    lyricsSectionBadgeMode: 'pill',    // 'pill' | 'editorial' | 'off'
+    lyricsSectionBadgeMode: 'off',     // 'off' | 'pill' | 'editorial' (Audience TV stays clean; Rear Stage always shows section)
     lyricsShowRepeatBadges: true,      // Parse (2), (x3), ||phrase|| into crisp musical badges
-    lyricsShowProgressStrip: true,     // Subtle arrangement progress dots (C1 • V1 • C1)
+    lyricsShowProgressStrip: false,    // Operator/Band arrangement strip lives strictly on ?mode=stage (NEVER audience TV!)
     lyricsShowBilingual: true,         // Render paired secondary/transliteration line if separated by " / " or " ||| " or "\t"
     lyricsStageShowChords: true,       // Show inline [G] [D/F#] chords on ?mode=stage rear monitor
     lyricsStageShowClock: true,        // Show live clock on ?mode=stage
@@ -4486,9 +4486,31 @@ body.vc-stage-confidence-mode {
         return `<div class="vc-stage-line ${isTelugu ? 'vc-stage-te' : ''}">${lineBody}</div>`;
       }).join('');
       const nextRaw = String(s.lyricsNextLine || '').trim();
-      nextHtml = nextRaw
+      // Arrangement progress strip belongs HERE on Rear Stage Monitor (facing worship leader & band — NEVER audience TV!)
+      let stageStripHtml = '';
+      const lookupSong = typeof V2.getLyricsSongById === 'function' ? V2.getLyricsSongById : null;
+      if (V2.lyricsCues && lookupSong && s.lyricsSongId) {
+        const songObj = lookupSong(s.lyricsSongId);
+        if (songObj && Array.isArray(songObj.slides) && songObj.slides.length > 1) {
+          const pMeta = V2.lyricsCues.buildProgressMeta(songObj.slides, s.lyricsSlideIdx || 0, songObj.sequence);
+          // Collapse duplicate split-stanza labels (V1 1/2 + V1 2/2 -> single V1 chip) so band sees clean song flow
+          const collapsed = [];
+          for (const it of pMeta.items) {
+            const prev = collapsed[collapsed.length - 1];
+            if (prev && prev.label === it.label) {
+              if (it.active) prev.active = true;
+            } else {
+              collapsed.push({ label: it.label, active: it.active });
+            }
+          }
+          if (collapsed.length > 1) {
+            stageStripHtml = `<div class="vc-lyric-progress-strip" style="margin-top:12px;">${collapsed.map(it => `<span class="vc-lyric-prog-item ${it.active ? 'active' : ''}">${escapeSimple(it.label)}</span>`).join('')}</div>`;
+          }
+        }
+      }
+      nextHtml = (nextRaw
         ? `<div class="vc-stage-next-lbl">NEXT</div><div class="vc-stage-next-txt ${isTelugu ? 'vc-stage-te' : ''}">${escapeSimple(nextRaw.replace(/\[[A-G][^\]]{0,10}\]/g, ''))}</div>`
-        : `<div class="vc-stage-next-lbl">END OF ARRANGEMENT</div>`;
+        : `<div class="vc-stage-next-lbl">END OF SONG</div>`) + stageStripHtml;
     } else if (isLiveBible) {
       const refText = (typeof global.getFormattedCitation === 'function')
         ? global.getFormattedCitation(s.bookId, s.chapter, s.verseStart, s.verseEnd, s.lang, s.wholeChapter)
@@ -8135,7 +8157,9 @@ body.vc-stage-confidence-mode {
         if (paged.isPaginated && paged.activeVerses.length) {
           effVerseStart = paged.activeVerses[0].num;
           effVerseEnd = paged.activeVerses[paged.activeVerses.length - 1].num;
-          pageBadgeHtml = ` <span class="vc-broadcast-tag" style="vertical-align:middle;">${escapeHtml(paged.pageBadge)}</span>`;
+          // Audience screen shows the clean active Scripture range (e.g. యోహాను 15:3–4) without PowerPoint "2/4" slide counters!
+          // Operator sees "Verses 1–6 — Page 2 of 4" in Studio and ?mode=stage.
+          pageBadgeHtml = '';
           if (!renderState.customOverride) {
             mainCitation = getFormattedCitation(renderState.bookId, renderState.chapter, effVerseStart, effVerseEnd, renderState.lang, false);
             englishParallel = getEnglishParallelCitation(renderState.bookId, renderState.chapter, effVerseStart, effVerseEnd, false);
@@ -8562,21 +8586,11 @@ body.vc-stage-confidence-mode {
       const sectionLabelTxt = (sectionBadgeMode !== 'off' && renderState.lyricsSection && cuesApi)
         ? cuesApi.getSectionLabel(renderState.lyricsSection, isTeluguSong)
         : '';
+      // Never print internal operator chunk counters ("1/2") or C1/V1/V2 progress strips on the congregation TV!
+      // Arrangement progress strip lives strictly on ?mode=stage (Rear Stage Monitor for worship band) & Studio Deck.
       const sectionTagHtml = sectionLabelTxt
-        ? `<span class="vc-broadcast-tag">${escapeHtml(sectionLabelTxt)}${densityChunks.length > 1 ? ` ${activeDenseIdx + 1}/${densityChunks.length}` : ''}</span>`
+        ? `<span class="vc-broadcast-tag">${escapeHtml(sectionLabelTxt)}</span>`
         : '';
-      // Arrangement Progress Strip (C1  V1  [C1]  V2) via V2.lyricsCues.buildProgressMeta
-      let progressStripHtml = '';
-      const lookupSong = window.VakyaCastV2?.getLyricsSongById || (typeof getLyricsSongById === 'function' ? getLyricsSongById : null);
-      if (showProgressStrip && cuesApi && lookupSong && renderState.lyricsSongId) {
-        const activeSongObj = lookupSong(renderState.lyricsSongId);
-        if (activeSongObj && Array.isArray(activeSongObj.slides) && activeSongObj.slides.length > 1) {
-          const pMeta = cuesApi.buildProgressMeta(activeSongObj.slides, renderState.lyricsSlideIdx || 0, activeSongObj.sequence);
-          if (pMeta.items.length > 1 && pMeta.items.length <= 16) {
-            progressStripHtml = `<div class="vc-lyric-progress-strip">${pMeta.items.map(it => `<span class="vc-lyric-prog-item ${it.active ? 'active' : ''}">${escapeHtml(it.label)}</span>`).join('')}</div>`;
-          }
-        }
-      }
 
       const stagedBadge = isStagedPreview
         ? `<div class="vc-staged-preview-badge absolute top-6 left-6 z-40 px-5 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-[24px] font-semibold tracking-wider text-zinc-200 uppercase">LYRICS PREVIEW • OFF AIR</div>`
@@ -8631,7 +8645,7 @@ body.vc-stage-confidence-mode {
 
         const headerHtml = (renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
           <div style="color: ${theme.badgeColor}; font-size: ${hdrCqi}; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 0.5cqi; opacity: 0.92; font-family: ${activeFontStack}; display: inline-flex; align-items: center; gap: 0.35em;">
-            ${lyrStarInline}${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} • ` : ''}${escapeHtml(renderState.lyricsTitle)}${subChunks.length > 1 ? ` (${activeSubIdx + 1}/${subChunks.length})` : ''}
+            ${lyrStarInline}${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} — ` : ''}${escapeHtml(renderState.lyricsTitle)}
           </div>
         ` : '';
 
@@ -8737,8 +8751,8 @@ body.vc-stage-confidence-mode {
                 ${linesHtml}
               </div>
               ${renderState.lyricsShowNextCue && nextCueRaw ? `
-                <div style="color: ${isLyrScLight ? 'rgba(15,23,42,0.55)' : 'rgba(203,213,225,0.62)'}; font-size: 3.0cqi; font-weight: 500; margin-top: 2cqi; line-height: 1.4;">
-                  Next: ${escapeHtml(nextCueRaw)}
+                <div style="color: ${isLyrScLight ? 'rgba(15,23,42,0.52)' : 'rgba(203,213,225,0.56)'}; font-size: 2.8cqi; font-weight: 500; margin-top: 2cqi; line-height: 1.4;">
+                  ${escapeHtml(nextCueRaw)}
                 </div>
               ` : ''}
             </div>
@@ -8795,12 +8809,11 @@ body.vc-stage-confidence-mode {
                 ${linesHtml}
               </div>
             </div>
-            ${renderState.lyricsShowNextCue ? `
-              <div style="color: ${isLightCanvas ? 'rgba(15,23,42,0.56)' : 'rgba(226,232,240,0.62)'}; font-size: ${cueSizeRem}rem; font-weight: 500; line-height: 1.4; margin-top: ${(0.9 * lScale).toFixed(3)}rem;">
-                ${nextCueRaw ? `Next: ${escapeHtml(nextCueRaw)}` : '▪ End'}
+            ${renderState.lyricsShowNextCue && nextCueRaw ? `
+              <div style="color: ${isLightCanvas ? 'rgba(15,23,42,0.50)' : 'rgba(226,232,240,0.54)'}; font-size: ${cueSizeRem}rem; font-weight: 500; line-height: 1.4; margin-top: ${(0.9 * lScale).toFixed(3)}rem;">
+                ${escapeHtml(nextCueRaw)}
               </div>
             ` : ''}
-            ${progressStripHtml}
           </div>
         </div>
       `;
@@ -8898,7 +8911,8 @@ body.vc-stage-confidence-mode {
           if (spPg.isPaginated && spPg.activeVerses.length) {
             splitVs = spPg.activeVerses[0].num;
             splitVe = spPg.activeVerses[spPg.activeVerses.length - 1].num;
-            splitPageTag = ` <span class="vc-broadcast-tag">${escapeHtml(spPg.pageBadge)}</span>`;
+            // Clean active verse range only on audience Split panel (no "2/4" slide counter box!)
+            splitPageTag = '';
             if (!renderState.customOverride) {
               splitMainCit = getFormattedCitation(renderState.bookId, renderState.chapter, splitVs, splitVe, renderState.lang, false);
               splitEnCit = getEnglishParallelCitation(renderState.bookId, renderState.chapter, splitVs, splitVe, false);

@@ -39,25 +39,34 @@ h_main = hashlib.sha256(HTML_MAIN.read_bytes()).hexdigest()[:16]
 h_mirror = hashlib.sha256(HTML_MIRROR.read_bytes()).hexdigest()[:16]
 check("Compiled HTML mirror parity", h_main == h_mirror, f"main={h_main} mirror={h_mirror}")
 
-# 2. Live Runtime Call-Site Audit (Zero Dead Facades!)
+# 2. Live Runtime Call-Site Audit (Zero Dead Facades + Audience Screen Firewall!)
 all_modules_src = "\n".join(p.read_text(encoding="utf-8") for p in sorted(MODULES_DIR.glob("*.js")))
+all_v2_src = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "src" / "v2").rglob("*.js")))
+all_runtime_src = all_modules_src + "\n" + all_v2_src
 REQUIRED_WIRING = [
-    ("RulesEngine ON_AIR_TRANSITION dispatch", r"store\.dispatch\(\s*'ON_AIR_TRANSITION'"),
-    ("RulesEngine evaluateReadability guard", r"rules\.evaluateReadability\("),
-    ("Compositor fadeOutAndClear exits", r"compositor\.fadeOutAndClear\("),
-    ("Compositor applyPlane3SafeRect", r"compositor\.applyPlane3SafeRect\("),
-    ("Lyrics buildProgressMeta progress strip", r"cuesApi\.buildProgressMeta\("),
-    ("Lyrics universal chunkByDensity stepping", r"getActiveLyricsChunksForText\("),
-    ("Bible Pager in Full-Screen + Split", r"biblePager\.paginateVerseRange\("),
-    ("VirtualStage in Fullscreen Overlay Test", r"registerVirtualStage\(ovRoot,\s*ovAnchor"),
-    ("Hung Quote micro-typography class", r"vc-hung-quote"),
-    ("True en-dash verse range suffix", r"\$\{chapter\}:\$\{verseStart\}–\$\{verseEnd\}"),
-    ("Standalone virtualPx SVG emblem bay", r"virtualPx:\s*sizePx"),
-    ("Manger parallax texture enabled on xmas_manger", r"fsTexture:\s*'xmas_manger_silhouette'"),
+    ("RulesEngine ON_AIR_TRANSITION dispatch", r"store\.dispatch\(\s*'ON_AIR_TRANSITION'", all_modules_src),
+    ("RulesEngine evaluateReadability guard", r"rules\.evaluateReadability\(", all_modules_src),
+    ("Compositor fadeOutAndClear exits", r"compositor\.fadeOutAndClear\(", all_modules_src),
+    ("Compositor applyPlane3SafeRect", r"compositor\.applyPlane3SafeRect\(", all_modules_src),
+    ("Lyrics buildProgressMeta lives on Rear Stage Monitor only", r"V2\.lyricsCues\.buildProgressMeta\(", all_v2_src),
+    ("Lyrics universal chunkByDensity stepping", r"getActiveLyricsChunksForText\(", all_modules_src),
+    ("Bible Pager in Full-Screen + Split", r"biblePager\.paginateVerseRange\(", all_modules_src),
+    ("VirtualStage in Fullscreen Overlay Test", r"registerVirtualStage\(ovRoot,\s*ovAnchor", all_modules_src),
+    ("Hung Quote micro-typography class", r"vc-hung-quote", all_modules_src),
+    ("True en-dash verse range suffix", r"\$\{chapter\}:\$\{verseStart\}–\$\{verseEnd\}", all_modules_src),
+    ("Standalone virtualPx SVG emblem bay", r"virtualPx:\s*sizePx", all_modules_src),
+    ("Manger parallax texture enabled on xmas_manger", r"fsTexture:\s*'xmas_manger_silhouette'", all_modules_src),
 ]
-for label, pat in REQUIRED_WIRING:
-    hits = len(re.findall(pat, all_modules_src))
+for label, pat, haystack in REQUIRED_WIRING:
+    hits = len(re.findall(pat, haystack))
     check(f"Runtime wiring: {label}", hits >= 1, f"call_sites={hits}")
+
+# 2B. Audience Screen Firewall (NEVER leak operator/band codes onto congregation TV!)
+lyrics_eng_src = (MODULES_DIR / "06_lyrics_engine.js").read_text(encoding="utf-8")
+backdrop_src = (MODULES_DIR / "05_backdrop_lab.js").read_text(encoding="utf-8")
+check("Audience Firewall: Zero C1/V1 progress strip on audience Lyrics", "vc-lyric-progress-strip" not in lyrics_eng_src)
+check("Audience Firewall: Zero '▪ End' or 'Next:' label on audience Lyrics", "▪ End" not in lyrics_eng_src and "Next: ${" not in lyrics_eng_src)
+check("Audience Firewall: Zero PowerPoint '2/4' box next to Bible citation", "vc-broadcast-tag" not in backdrop_src)
 
 # 3. CSS & Anti-Slop Invariants
 css_v2 = STYLES_V2.read_text(encoding="utf-8")

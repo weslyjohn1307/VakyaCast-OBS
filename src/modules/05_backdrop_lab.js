@@ -757,7 +757,9 @@
         if (paged.isPaginated && paged.activeVerses.length) {
           effVerseStart = paged.activeVerses[0].num;
           effVerseEnd = paged.activeVerses[paged.activeVerses.length - 1].num;
-          pageBadgeHtml = ` <span class="vc-broadcast-tag" style="vertical-align:middle;">${escapeHtml(paged.pageBadge)}</span>`;
+          // Audience screen shows the clean active Scripture range (e.g. యోహాను 15:3–4) without PowerPoint "2/4" slide counters!
+          // Operator sees "Verses 1–6 — Page 2 of 4" in Studio and ?mode=stage.
+          pageBadgeHtml = '';
           if (!renderState.customOverride) {
             mainCitation = getFormattedCitation(renderState.bookId, renderState.chapter, effVerseStart, effVerseEnd, renderState.lang, false);
             englishParallel = getEnglishParallelCitation(renderState.bookId, renderState.chapter, effVerseStart, effVerseEnd, false);

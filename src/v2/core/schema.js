@@ -15,9 +15,9 @@
     schemaVersion: SCHEMA_VERSION,
     // Lyrics v2 presentation controls
     lyricsDensityMode: 'auto',         // 'auto' | '2l' | '4l'
-    lyricsSectionBadgeMode: 'pill',    // 'pill' | 'editorial' | 'off'
+    lyricsSectionBadgeMode: 'off',     // 'off' | 'pill' | 'editorial' (Audience TV stays clean; Rear Stage always shows section)
     lyricsShowRepeatBadges: true,      // Parse (2), (x3), ||phrase|| into crisp musical badges
-    lyricsShowProgressStrip: true,     // Subtle arrangement progress dots (C1 • V1 • C1)
+    lyricsShowProgressStrip: false,    // Operator/Band arrangement strip lives strictly on ?mode=stage (NEVER audience TV!)
     lyricsShowBilingual: true,         // Render paired secondary/transliteration line if separated by " / " or " ||| " or "\t"
     lyricsStageShowChords: true,       // Show inline [G] [D/F#] chords on ?mode=stage rear monitor
     lyricsStageShowClock: true,        // Show live clock on ?mode=stage

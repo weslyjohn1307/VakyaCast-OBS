@@ -137,21 +137,11 @@
       const sectionLabelTxt = (sectionBadgeMode !== 'off' && renderState.lyricsSection && cuesApi)
         ? cuesApi.getSectionLabel(renderState.lyricsSection, isTeluguSong)
         : '';
+      // Never print internal operator chunk counters ("1/2") or C1/V1/V2 progress strips on the congregation TV!
+      // Arrangement progress strip lives strictly on ?mode=stage (Rear Stage Monitor for worship band) & Studio Deck.
       const sectionTagHtml = sectionLabelTxt
-        ? `<span class="vc-broadcast-tag">${escapeHtml(sectionLabelTxt)}${densityChunks.length > 1 ? ` ${activeDenseIdx + 1}/${densityChunks.length}` : ''}</span>`
+        ? `<span class="vc-broadcast-tag">${escapeHtml(sectionLabelTxt)}</span>`
         : '';
-      // Arrangement Progress Strip (C1  V1  [C1]  V2) via V2.lyricsCues.buildProgressMeta
-      let progressStripHtml = '';
-      const lookupSong = window.VakyaCastV2?.getLyricsSongById || (typeof getLyricsSongById === 'function' ? getLyricsSongById : null);
-      if (showProgressStrip && cuesApi && lookupSong && renderState.lyricsSongId) {
-        const activeSongObj = lookupSong(renderState.lyricsSongId);
-        if (activeSongObj && Array.isArray(activeSongObj.slides) && activeSongObj.slides.length > 1) {
-          const pMeta = cuesApi.buildProgressMeta(activeSongObj.slides, renderState.lyricsSlideIdx || 0, activeSongObj.sequence);
-          if (pMeta.items.length > 1 && pMeta.items.length <= 16) {
-            progressStripHtml = `<div class="vc-lyric-progress-strip">${pMeta.items.map(it => `<span class="vc-lyric-prog-item ${it.active ? 'active' : ''}">${escapeHtml(it.label)}</span>`).join('')}</div>`;
-          }
-        }
-      }
 
       const stagedBadge = isStagedPreview
         ? `<div class="vc-staged-preview-badge absolute top-6 left-6 z-40 px-5 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-[24px] font-semibold tracking-wider text-zinc-200 uppercase">LYRICS PREVIEW • OFF AIR</div>`
@@ -206,7 +196,7 @@
 
         const headerHtml = (renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
           <div style="color: ${theme.badgeColor}; font-size: ${hdrCqi}; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 0.5cqi; opacity: 0.92; font-family: ${activeFontStack}; display: inline-flex; align-items: center; gap: 0.35em;">
-            ${lyrStarInline}${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} • ` : ''}${escapeHtml(renderState.lyricsTitle)}${subChunks.length > 1 ? ` (${activeSubIdx + 1}/${subChunks.length})` : ''}
+            ${lyrStarInline}${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} — ` : ''}${escapeHtml(renderState.lyricsTitle)}
           </div>
         ` : '';
 
@@ -312,8 +302,8 @@
                 ${linesHtml}
               </div>
               ${renderState.lyricsShowNextCue && nextCueRaw ? `
-                <div style="color: ${isLyrScLight ? 'rgba(15,23,42,0.55)' : 'rgba(203,213,225,0.62)'}; font-size: 3.0cqi; font-weight: 500; margin-top: 2cqi; line-height: 1.4;">
-                  Next: ${escapeHtml(nextCueRaw)}
+                <div style="color: ${isLyrScLight ? 'rgba(15,23,42,0.52)' : 'rgba(203,213,225,0.56)'}; font-size: 2.8cqi; font-weight: 500; margin-top: 2cqi; line-height: 1.4;">
+                  ${escapeHtml(nextCueRaw)}
                 </div>
               ` : ''}
             </div>
@@ -370,12 +360,11 @@
                 ${linesHtml}
               </div>
             </div>
-            ${renderState.lyricsShowNextCue ? `
-              <div style="color: ${isLightCanvas ? 'rgba(15,23,42,0.56)' : 'rgba(226,232,240,0.62)'}; font-size: ${cueSizeRem}rem; font-weight: 500; line-height: 1.4; margin-top: ${(0.9 * lScale).toFixed(3)}rem;">
-                ${nextCueRaw ? `Next: ${escapeHtml(nextCueRaw)}` : '▪ End'}
+            ${renderState.lyricsShowNextCue && nextCueRaw ? `
+              <div style="color: ${isLightCanvas ? 'rgba(15,23,42,0.50)' : 'rgba(226,232,240,0.54)'}; font-size: ${cueSizeRem}rem; font-weight: 500; line-height: 1.4; margin-top: ${(0.9 * lScale).toFixed(3)}rem;">
+                ${escapeHtml(nextCueRaw)}
               </div>
             ` : ''}
-            ${progressStripHtml}
           </div>
         </div>
       `;
@@ -473,7 +462,8 @@
           if (spPg.isPaginated && spPg.activeVerses.length) {
             splitVs = spPg.activeVerses[0].num;
             splitVe = spPg.activeVerses[spPg.activeVerses.length - 1].num;
-            splitPageTag = ` <span class="vc-broadcast-tag">${escapeHtml(spPg.pageBadge)}</span>`;
+            // Clean active verse range only on audience Split panel (no "2/4" slide counter box!)
+            splitPageTag = '';
             if (!renderState.customOverride) {
               splitMainCit = getFormattedCitation(renderState.bookId, renderState.chapter, splitVs, splitVe, renderState.lang, false);
               splitEnCit = getEnglishParallelCitation(renderState.bookId, renderState.chapter, splitVs, splitVe, false);
