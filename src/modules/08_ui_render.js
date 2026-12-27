@@ -368,7 +368,8 @@
       renderVerseWorkbench();
       renderStagePreview();
       renderQueueAndHistory();
-      broadcastStateToOverlays();
+      if (!renderAll._skipBroadcastOnce) broadcastStateToOverlays();
+      renderAll._skipBroadcastOnce = false;
     }
 
     function renderVerseWorkbench() {

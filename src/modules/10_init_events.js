@@ -286,7 +286,7 @@
           const hit = await fetchBridgeWithFallback('/state', { method: 'GET', mode: 'cors', cache: 'no-store', timeoutMs: 2000 });
           const badge = document.getElementById('syncChannelBadge');
           if (hit && hit.res) {
-            bridgePollDelayMs = isBridgeReceiver ? 250 : 2000;
+            bridgePollDelayMs = isBridgeReceiver ? 120 : 2000;
             if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
             try {
               const data = await hit.res.json();

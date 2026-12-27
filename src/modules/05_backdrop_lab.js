@@ -607,15 +607,21 @@
         if (blendMode !== 'normal') {
           mediaStyleParts.push(`mix-blend-mode: ${blendMode}; opacity: ${blendMode === 'screen' ? '0.80' : '0.88'};`);
         }
+        const isOpaqueNormal = blendMode === 'normal';
         const filterStyle = mediaStyleParts.join(' ');
-        // Structural mount key ONLY — changing Dimmer, Blur, Blend or Palette NEVER destroys/reloads <video>!
-        const bgKey = `media|${mediaUrl}|${isVid ? 'v' : 'i'}|${texKey}`;
+        // Structural mount key ONLY — changing Dimmer, Blur, or Palette NEVER destroys/reloads <video>!
+        // Include 'b' vs 'o' only so switching between opaque (0% shader GPU) and blended mounts/unmounts the shader cleanly.
+        const bgKey = `media|${mediaUrl}|${isVid ? 'v' : 'i'}|${texKey}|${isOpaqueNormal ? 'o' : 'b'}`;
         const mediaEl = isVid
           ? `<video class="fs-bg-video absolute inset-0 w-full h-full object-cover" src="${escapeHtml(mediaUrl)}" autoplay loop muted playsinline preload="auto" style="${filterStyle}"></video>`
           : `<img class="fs-bg-image absolute inset-0 w-full h-full object-cover" src="${escapeHtml(mediaUrl)}" alt="" style="${filterStyle}" onerror="this.style.display='none'" />`;
+        // Only run live WebGL shader underneath when video is BLENDED — when opaque ('normal'), skip hidden shader entirely (saves 100% GPU!)
+        const underShaderHtml = isOpaqueNormal
+          ? `<div class="fs-shader-fallback absolute inset-0" style="background: ${preset.cssFallback};"></div>`
+          : `<canvas class="fs-shader-canvas" style="opacity:0.95;"></canvas>`;
         return `
           <div class="fs-backdrop-layer" data-bg-key="${escapeHtml(bgKey)}" style="background: ${preset.cssFallback};">
-            <canvas class="fs-shader-canvas" style="opacity:0.95;"></canvas>
+            ${underShaderHtml}
             ${mediaEl}
             ${texMarkup}
             <div class="fs-bg-scrim fs-dimmer-scrim" style="${vignetteCss}"></div>

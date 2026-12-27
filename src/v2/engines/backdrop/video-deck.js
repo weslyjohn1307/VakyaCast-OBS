@@ -96,7 +96,7 @@
     if (incomingVid) {
       incomingVid.addEventListener('loadeddata', finishSwap, { once: true });
       incomingVid.addEventListener('error', finishSwap, { once: true });
-      const safety = setTimeout(finishSwap, 1100);
+      const safety = setTimeout(finishSwap, 450);
       videoTimers.set(incomingVid, safety);
     } else {
       requestAnimationFrame(finishSwap);

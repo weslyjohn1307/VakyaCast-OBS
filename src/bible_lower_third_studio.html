@@ -3963,7 +3963,7 @@ body.vc-stage-confidence-mode {
     if (incomingVid) {
       incomingVid.addEventListener('loadeddata', finishSwap, { once: true });
       incomingVid.addEventListener('error', finishSwap, { once: true });
-      const safety = setTimeout(finishSwap, 1100);
+      const safety = setTimeout(finishSwap, 450);
       videoTimers.set(incomingVid, safety);
     } else {
       requestAnimationFrame(finishSwap);
@@ -8033,15 +8033,21 @@ body.vc-stage-confidence-mode {
         if (blendMode !== 'normal') {
           mediaStyleParts.push(`mix-blend-mode: ${blendMode}; opacity: ${blendMode === 'screen' ? '0.80' : '0.88'};`);
         }
+        const isOpaqueNormal = blendMode === 'normal';
         const filterStyle = mediaStyleParts.join(' ');
-        // Structural mount key ONLY — changing Dimmer, Blur, Blend or Palette NEVER destroys/reloads <video>!
-        const bgKey = `media|${mediaUrl}|${isVid ? 'v' : 'i'}|${texKey}`;
+        // Structural mount key ONLY — changing Dimmer, Blur, or Palette NEVER destroys/reloads <video>!
+        // Include 'b' vs 'o' only so switching between opaque (0% shader GPU) and blended mounts/unmounts the shader cleanly.
+        const bgKey = `media|${mediaUrl}|${isVid ? 'v' : 'i'}|${texKey}|${isOpaqueNormal ? 'o' : 'b'}`;
         const mediaEl = isVid
           ? `<video class="fs-bg-video absolute inset-0 w-full h-full object-cover" src="${escapeHtml(mediaUrl)}" autoplay loop muted playsinline preload="auto" style="${filterStyle}"></video>`
           : `<img class="fs-bg-image absolute inset-0 w-full h-full object-cover" src="${escapeHtml(mediaUrl)}" alt="" style="${filterStyle}" onerror="this.style.display='none'" />`;
+        // Only run live WebGL shader underneath when video is BLENDED — when opaque ('normal'), skip hidden shader entirely (saves 100% GPU!)
+        const underShaderHtml = isOpaqueNormal
+          ? `<div class="fs-shader-fallback absolute inset-0" style="background: ${preset.cssFallback};"></div>`
+          : `<canvas class="fs-shader-canvas" style="opacity:0.95;"></canvas>`;
         return `
           <div class="fs-backdrop-layer" data-bg-key="${escapeHtml(bgKey)}" style="background: ${preset.cssFallback};">
-            <canvas class="fs-shader-canvas" style="opacity:0.95;"></canvas>
+            ${underShaderHtml}
             ${mediaEl}
             ${texMarkup}
             <div class="fs-bg-scrim fs-dimmer-scrim" style="${vignetteCss}"></div>
@@ -9849,7 +9855,8 @@ body.vc-stage-confidence-mode {
       renderVerseWorkbench();
       renderStagePreview();
       renderQueueAndHistory();
-      broadcastStateToOverlays();
+      if (!renderAll._skipBroadcastOnce) broadcastStateToOverlays();
+      renderAll._skipBroadcastOnce = false;
     }
 
     function renderVerseWorkbench() {
@@ -11515,6 +11522,8 @@ body.vc-stage-confidence-mode {
         state.isLive = true;
       }
       state.liveProgram = snapshotStagedProgram();
+      // BROADCAST TO OBS FIRST (0ms head start before rebuilding 66 books / chapter feed / preview DOM!)
+      broadcastStateToOverlays();
       const top = state.history[0];
       if (!top || top.bookId !== state.bookId || top.chapter !== state.chapter || Boolean(top.wholeChapter) !== Boolean(state.wholeChapter) || top.verseStart !== state.verseStart || top.verseEnd !== state.verseEnd) {
         state.history.unshift({
@@ -11529,6 +11538,7 @@ body.vc-stage-confidence-mode {
         savePersistedHistory();
       }
       startAutoHideIfConfigured();
+      renderAll._skipBroadcastOnce = true;
       renderAll();
       // OBS WebSocket Auto-Scene Switch for Bible Scene Overlay mode (Center Stage → Book Overlay)
       if (state.presentationMode === 'scene_overlay' && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
@@ -11549,6 +11559,9 @@ body.vc-stage-confidence-mode {
         state.isLive = false;
         state.liveProgram = null;
         clearAutoHideTimers();
+        // Broadcast Hide to OBS immediately (0ms delay!)
+        broadcastStateToOverlays();
+        renderAll._skipBroadcastOnce = true;
         renderAll();
         if (wasSceneOverlay && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
           const camScene = (state.obsCameraScene || 'Center Stage').trim();
@@ -11558,7 +11571,11 @@ body.vc-stage-confidence-mode {
       };
       const ltNode = document.querySelector('#previewVirtual1080Stage .lt-wrapper.lt-visible');
       if (wasLiveBible && ltNode && window.VakyaCastV2?.compositor?.fadeOutAndClear && !isInstantPanic) {
-        window.VakyaCastV2.compositor.fadeOutAndClear(ltNode, commitHide, 220, false);
+        // Tell OBS to start hiding immediately while Studio preview fades out smoothly
+        state.isLive = false;
+        state.liveProgram = null;
+        broadcastStateToOverlays();
+        window.VakyaCastV2.compositor.fadeOutAndClear(ltNode, commitHide, 180, false);
       } else {
         commitHide();
       }
@@ -11886,7 +11903,7 @@ body.vc-stage-confidence-mode {
           const hit = await fetchBridgeWithFallback('/state', { method: 'GET', mode: 'cors', cache: 'no-store', timeoutMs: 2000 });
           const badge = document.getElementById('syncChannelBadge');
           if (hit && hit.res) {
-            bridgePollDelayMs = isBridgeReceiver ? 250 : 2000;
+            bridgePollDelayMs = isBridgeReceiver ? 120 : 2000;
             if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
             try {
               const data = await hit.res.json();
