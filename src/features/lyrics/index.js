@@ -135,6 +135,7 @@ export function renderChordProHtml(rawLine, escapeFn) {
 }
 
 export * from './kinetic.js';
+export * from './overrides.js';
 
 export const lyricsCuesApi = {
   getSectionLabel,

@@ -339,33 +339,52 @@
       }
     };
 
+    // M-09: Authentic Local PC Telugu Unicode Font Catalog (Zero Noto Sans / Noto Serif defaults!)
+    const LOCAL_TELUGU_FONT_MAP = {
+      ramabhadra: `'Ramabhadra', 'Anek Telugu', sans-serif`,
+      kohinoor:   `'Kohinoor Telugu', 'Anek Telugu', sans-serif`,
+      anek:       `'Anek Telugu', 'Inter', sans-serif`,
+      suranna:    `'Suranna', 'Sree Krushnadevaraya', serif`,
+      sree:       `'Sree Krushnadevaraya', 'Suranna', serif`,
+      ramaraja:   `'Ramaraja', 'Suranna', serif`,
+      mallanna:   `'Mallanna', 'Anek Telugu', sans-serif`,
+      mandali:    `'Mandali', 'Anek Telugu', sans-serif`,
+      baloo:      `'Baloo Tammudu 2', 'Anek Telugu', sans-serif`,
+      hind:       `'Hind Guntur', 'Anek Telugu', sans-serif`,
+      ntr:        `'NTR', 'Anek Telugu', sans-serif`,
+      ponnala:    `'Ponnala', 'Suranna', serif`,
+      gidugu:     `'Gidugu', 'Anek Telugu', sans-serif`,
+      tenali:     `'Tenali Ramakrishna', 'Anek Telugu', sans-serif`,
+      timmana:    `'Timmana', 'Anek Telugu', sans-serif`,
+      dhurjati:   `'Dhurjati', 'Anek Telugu', sans-serif`,
+      peddana:    `'Peddana', 'Suranna', serif`,
+      // Legacy aliases mapped away from Noto onto authentic Telugu fonts
+      sans:       `'Anek Telugu', 'Ramabhadra', sans-serif`,
+      serif:      `'Suranna', 'Sree Krushnadevaraya', serif`
+    };
+
+    function resolveFontStackByKey(fontKey, fallbackKey = 'ramabhadra') {
+      const k = String(fontKey || '').trim().toLowerCase();
+      if (LOCAL_TELUGU_FONT_MAP[k]) return LOCAL_TELUGU_FONT_MAP[k];
+      if (fontKey && fontKey.length > 1 && !/^(sans|serif)$/i.test(fontKey)) {
+        return `'${fontKey}', 'Ramabhadra', 'Anek Telugu', sans-serif`;
+      }
+      return LOCAL_TELUGU_FONT_MAP[fallbackKey] || LOCAL_TELUGU_FONT_MAP.ramabhadra;
+    }
+
     function resolveBroadcastFontStack(renderState) {
       if (renderState.customFontFamilyName) {
-        return `'${renderState.customFontFamilyName}', 'Anek Telugu', 'Noto Sans Telugu', sans-serif`;
+        return `'${renderState.customFontFamilyName}', 'Ramabhadra', 'Anek Telugu', sans-serif`;
       }
-      const map = {
-        anek: `'Anek Telugu', 'Inter', sans-serif`,
-        ramabhadra: `'Ramabhadra', 'Noto Sans Telugu', sans-serif`,
-        suranna: `'Suranna', 'Noto Serif Telugu', serif`,
-        sans: `'Noto Sans Telugu', 'Inter', sans-serif`,
-        serif: `'Noto Serif Telugu', Georgia, serif`,
-        mandali: `'Mandali', 'Noto Sans Telugu', sans-serif`,
-        ntr: `'NTR', 'Noto Sans Telugu', sans-serif`,
-        mallanna: `'Mallanna', 'Noto Sans Telugu', sans-serif`,
-        sree: `'Sree Krushnadevaraya', 'Noto Serif Telugu', serif`,
-        tenali: `'Tenali Ramakrishna', 'Noto Sans Telugu', sans-serif`,
-        timmana: `'Timmana', 'Noto Sans Telugu', sans-serif`,
-        gidugu: `'Gidugu', 'Noto Sans Telugu', sans-serif`
-      };
-      return map[renderState.fontFamily] || map.anek;
+      return resolveFontStackByKey(renderState.fontFamily || 'anek', 'anek');
     }
 
     function resolveEnglishFontStack(renderState) {
-      const serifChoices = new Set(['suranna', 'serif', 'sree']);
+      const serifChoices = new Set(['suranna', 'serif', 'sree', 'ramaraja', 'ponnala', 'peddana']);
       if (serifChoices.has(renderState.fontFamily)) {
         return `'Source Serif 4', Georgia, serif`;
       }
-      return `'Anek Latin', 'Noto Sans', sans-serif`;
+      return `'Anek Latin', 'Inter', sans-serif`;
     }
 
     function styleFullScreenVerseNumbers(html, accentColor) {

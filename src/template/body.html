@@ -947,18 +947,28 @@
               <div>
                 <label for="selectFontFamily" class="block text-[11px] text-zinc-400 mb-1">Telugu &amp; Broadcast Font</label>
                 <select id="selectFontFamily" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1.5 text-zinc-100 outline-none">
-                  <option value="anek">Anek Telugu (Variable 300–800)</option>
-                  <option value="ramabhadra">Ramabhadra (Heavy Display)</option>
-                  <option value="suranna">Suranna (Classical Literary Serif)</option>
-                  <option value="sans">Noto Sans Telugu (Clean Bold)</option>
-                  <option value="serif">Noto Serif Telugu (Classic Literary)</option>
-                  <option value="mandali">Mandali (Modern Broadcast)</option>
-                  <option value="ntr">NTR (Sharp Headline)</option>
-                  <option value="mallanna">Mallanna (Rounded Editorial)</option>
-                  <option value="sree">Sree Krushnadevaraya</option>
-                  <option value="tenali">Tenali Ramakrishna</option>
-                  <option value="timmana">Timmana</option>
-                  <option value="gidugu">Gidugu</option>
+                  <optgroup label="Bold Church Projection (Local PC)">
+                    <option value="ramabhadra">Ramabhadra (Heavy Projection)</option>
+                    <option value="kohinoor">Kohinoor Telugu Bold</option>
+                    <option value="anek">Anek Telugu (Variable 300–800)</option>
+                    <option value="baloo">Baloo Tammudu 2 (Warm Bold)</option>
+                    <option value="hind">Hind Guntur (Clean Humanist)</option>
+                  </optgroup>
+                  <optgroup label="Regal Editorial Display (Local PC)">
+                    <option value="suranna">Suranna (Classical Literary Serif)</option>
+                    <option value="sree">Sree Krushnadevaraya (Royal)</option>
+                    <option value="ramaraja">Ramaraja (Stately Classical)</option>
+                    <option value="ponnala">Ponnala (Editorial)</option>
+                  </optgroup>
+                  <optgroup label="Clean Telugu Sans (Local PC)">
+                    <option value="mallanna">Mallanna (Rounded Editorial)</option>
+                    <option value="mandali">Mandali (Modern Broadcast)</option>
+                    <option value="ntr">NTR (Sharp Headline)</option>
+                    <option value="tenali">Tenali Ramakrishna</option>
+                    <option value="timmana">Timmana</option>
+                    <option value="gidugu">Gidugu</option>
+                    <option value="dhurjati">Dhurjati</option>
+                  </optgroup>
                 </select>
               </div>
               <div>
@@ -1655,6 +1665,18 @@
                   <span id="lyricsVerifiedBadge" class="hidden px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ Verified</span>
                   <span id="lyricsLtSubStepBadge" class="hidden px-1.5 py-0.5 rounded text-[9px] tabular-nums font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">LT 1/2</span>
                 </div>
+                <div class="flex flex-wrap items-center gap-1">
+                  <span id="lyricsSongLookBadge" class="text-[9px] text-zinc-400 px-1">Global Look</span>
+                  <button id="btnSaveSongLook" type="button" class="px-1.5 py-0.5 rounded bg-white/[0.08] hover:bg-white/[0.16] text-zinc-100 border border-white/10 text-[10px] font-medium transition" title="Remember current font, background, kinetic & text effect for THIS song">
+                    Save to Song
+                  </button>
+                  <button id="btnResetSongLook" type="button" class="hidden px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/25 text-[10px] font-medium transition" title="Revert this song to Global Default look">
+                    Reset Global
+                  </button>
+                  <button id="btnLaunchVandanambuSpecial" type="button" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/35 text-[10px] font-semibold transition telugu-font-sans" title="Load #139 వందనంబొనర్తుమో ప్రభో ప్రభో in Cornelius Visual Editorial Anthem Showcase (13 cues + 4-Act Lighting Arc)">
+                    ★ #139 వందనంబొనర్తుమో
+                  </button>
+                </div>
                 <!-- Instant Musical Section Jump Pills (C1 V1 V2 V3 B1) -->
                 <div id="lyricsSectionJumpBar" class="flex flex-wrap items-center gap-1">
                   <!-- Populated dynamically -->
@@ -1727,6 +1749,7 @@
                       <label for="selectLyricsKineticStyle" class="text-[10px] text-zinc-400 shrink-0">Kinetic:</label>
                       <select id="selectLyricsKineticStyle" class="flex-1 bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-zinc-100 outline-none">
                         <option value="sanctuary_breath">Sanctuary Breath (Grow &amp; Settle)</option>
+                        <option value="starlight_editorial">Starlight Editorial (Cornelius Shimmer)</option>
                         <option value="word_cadence">Word Cadence (Word-by-Word)</option>
                         <option value="cornelius_slit">Cornelius Slit (Track Matte)</option>
                         <option value="focus_rack">Cinema Focus Rack</option>
@@ -1735,6 +1758,34 @@
                         <option value="chorus_bloom">Chorus Bloom (Section-Aware)</option>
                         <option value="off">Instant Cut (No Motion)</option>
                       </select>
+                    </div>
+                    <!-- Local PC Telugu Lyrics Font + Broadcast Text Effect + Dual-Voice Editorial -->
+                    <div class="grid grid-cols-12 gap-1.5 items-center">
+                      <select id="selectLyricsFont" title="Local PC Telugu Lyrics Font (M-09)" class="col-span-5 bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-zinc-100 outline-none">
+                        <option value="ramabhadra">Font: Ramabhadra (Bold)</option>
+                        <option value="kohinoor">Font: Kohinoor Telugu</option>
+                        <option value="anek">Font: Anek Telugu</option>
+                        <option value="suranna">Font: Suranna (Serif)</option>
+                        <option value="sree">Font: Sree Krushnadevaraya</option>
+                        <option value="ramaraja">Font: Ramaraja</option>
+                        <option value="mallanna">Font: Mallanna</option>
+                        <option value="mandali">Font: Mandali</option>
+                        <option value="baloo">Font: Baloo Tammudu 2</option>
+                        <option value="hind">Font: Hind Guntur</option>
+                        <option value="ponnala">Font: Ponnala</option>
+                        <option value="gidugu">Font: Gidugu</option>
+                        <option value="ntr">Font: NTR</option>
+                      </select>
+                      <select id="selectLyricsTextEffect" title="Broadcast Text Effect" class="col-span-4 bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-zinc-100 outline-none">
+                        <option value="distance_crisp">Effect: Distance Crisp</option>
+                        <option value="cathedral_bloom">Effect: Cathedral Bloom</option>
+                        <option value="warm_gold_glow">Effect: Warm Gold Halo</option>
+                        <option value="clean_flat">Effect: Clean Flat</option>
+                      </select>
+                      <label class="col-span-3 inline-flex items-center justify-end gap-1 text-[10px] text-zinc-300 cursor-pointer" title="Cornelius Dual-Voice: Airy Line 1 + Massive Hero Serif Line 2">
+                        <input id="chkLyricsEditorialDual" type="checkbox" class="accent-white" />
+                        <span>Dual-Voice</span>
+                      </label>
                     </div>
                   </div>
 

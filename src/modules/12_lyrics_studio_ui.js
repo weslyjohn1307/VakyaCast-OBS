@@ -4,17 +4,49 @@
       let customSongBooks = [];         // [{ id: 'book_...', name: 'Carols 2025', lang: 'en' }]
       let modalEditingSongId = '';      // Isolated from live state.lyricsSongId so +SongBook / +New Song NEVER overwrites existing songs!
 
+      let _globalLyricsBaseline = null;
+
+      function captureGlobalLyricsBaseline() {
+        const api = window.VakyaCastV2?.lyricsOverrides;
+        if (!api) return;
+        const snap = {};
+        api.SONG_OVERRIDE_KEYS.forEach((k) => { snap[k] = state[k]; });
+        _globalLyricsBaseline = snap;
+      }
+
+      function applyPerSongAndSlideOverrides(songId, slideOverride) {
+        const api = window.VakyaCastV2?.lyricsOverrides;
+        if (!api) return;
+        const map = (state.lyricsSongOverrides && typeof state.lyricsSongOverrides === 'object') ? state.lyricsSongOverrides : {};
+        const songOv = map[songId] || null;
+        if (!_globalLyricsBaseline) captureGlobalLyricsBaseline();
+        if (songOv || slideOverride) {
+          const eff = api.resolveEffectiveLyricsState(_globalLyricsBaseline || state, songOv, slideOverride || null);
+          api.SONG_OVERRIDE_KEYS.forEach((k) => {
+            if (eff[k] !== undefined) state[k] = eff[k];
+          });
+        } else if (_globalLyricsBaseline) {
+          api.SONG_OVERRIDE_KEYS.forEach((k) => {
+            if (_globalLyricsBaseline[k] !== undefined) state[k] = _globalLyricsBaseline[k];
+          });
+        }
+      }
+
       function getSongPlaybackSlides(song) {
         if (!song || !Array.isArray(song.slides)) return [];
-        const seq = Array.isArray(song.sequence) ? song.sequence.filter(Boolean) : [];
-        if (!seq.length) return song.slides;
+        const songOv = (state.lyricsSongOverrides && state.lyricsSongOverrides[song.id]) || null;
+        const baseSlides = (songOv && Array.isArray(songOv.customSlides) && songOv.customSlides.length)
+          ? songOv.customSlides
+          : song.slides;
+        const seq = (!songOv?.customSlides && Array.isArray(song.sequence)) ? song.sequence.filter(Boolean) : [];
+        if (!seq.length) return baseSlides;
         const expanded = [];
         seq.forEach(tok => {
           const target = String(tok).trim().toUpperCase();
-          const matching = song.slides.filter(s => String(s.label || '').toUpperCase() === target);
+          const matching = baseSlides.filter(s => String(s.label || '').toUpperCase() === target);
           if (matching.length) expanded.push(...matching);
         });
-        return expanded.length ? expanded : song.slides;
+        return expanded.length ? expanded : baseSlides;
       }
 
       const BUILTIN_SONGBOOKS = [
@@ -139,6 +171,18 @@
             ? 'px-2.5 py-1.5 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 text-[11px] font-semibold transition'
             : 'px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 border border-white/[0.09] text-[11px] font-medium transition';
         }
+        const selF = document.getElementById('selectLyricsFont'); if (selF) selF.value = state.lyricsFontFamily || 'ramabhadra';
+        const selEff = document.getElementById('selectLyricsTextEffect'); if (selEff) selEff.value = state.lyricsTextEffect || 'distance_crisp';
+        const chkDual = document.getElementById('chkLyricsEditorialDual'); if (chkDual) chkDual.checked = Boolean(state.lyricsEditorialDual);
+        const selKin = document.getElementById('selectLyricsKineticStyle'); if (selKin) selKin.value = state.lyricsKineticStyle || 'sanctuary_breath';
+        const hasSongOv = Boolean(state.lyricsSongId && state.lyricsSongOverrides && state.lyricsSongOverrides[state.lyricsSongId]);
+        const ovBadge = document.getElementById('lyricsSongLookBadge');
+        if (ovBadge) {
+          ovBadge.textContent = hasSongOv ? '★ Song Look Saved' : 'Global Look';
+          ovBadge.className = hasSongOv ? 'text-[9px] text-amber-300 font-semibold px-1' : 'text-[9px] text-zinc-400 px-1';
+        }
+        const resetOvBtn = document.getElementById('btnResetSongLook');
+        if (resetOvBtn) resetOvBtn.classList.toggle('hidden', !hasSongOv);
         const chkH = document.getElementById('chkLyricsShowHeader'); if (chkH) chkH.checked = Boolean(state.lyricsShowHeader);
         const chkN = document.getElementById('chkLyricsShowNextCue'); if (chkN) chkN.checked = Boolean(state.lyricsShowNextCue);
         const chkC = document.getElementById('chkLyricsStripChords'); if (chkC) chkC.checked = Boolean(state.lyricsStripChords);
@@ -254,11 +298,16 @@
       }
 
       function applyActiveLyricsSlide(song, slideIdx, autoAir = false, subStepIdx = 0) {
+        if (!song) return;
+        const switchingSong = song.id !== state.lyricsSongId;
         const playSlides = getSongPlaybackSlides(song);
-        if (!song || !playSlides.length) return;
+        if (!playSlides.length) return;
         const idx = Math.max(0, Math.min(playSlides.length - 1, slideIdx));
         const curSlide = playSlides[idx];
         const nextSlide = playSlides[idx + 1];
+        if (switchingSong || curSlide.override) {
+          applyPerSongAndSlideOverrides(song.id, curSlide.override || null);
+        }
         state.lyricsSongId = song.id;
         state.lyricsSlideIdx = idx;
         state.lyricsSubStepIdx = Math.max(0, subStepIdx || 0);
@@ -1127,6 +1176,61 @@
         e.target.value = '';
       });
 
+      document.getElementById('selectLyricsFont')?.addEventListener('change', (e) => {
+        state.lyricsFontFamily = e.target.value || 'ramabhadra';
+        if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
+        renderStagePreview(); broadcastStateToOverlays(); scheduleSavePreferences();
+      });
+      document.getElementById('selectLyricsTextEffect')?.addEventListener('change', (e) => {
+        state.lyricsTextEffect = e.target.value || 'distance_crisp';
+        if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
+        renderStagePreview(); broadcastStateToOverlays(); scheduleSavePreferences();
+      });
+      document.getElementById('chkLyricsEditorialDual')?.addEventListener('change', (e) => {
+        state.lyricsEditorialDual = e.target.checked;
+        if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
+        renderStagePreview(); broadcastStateToOverlays(); scheduleSavePreferences();
+      });
+      document.getElementById('btnSaveSongLook')?.addEventListener('click', () => {
+        const api = window.VakyaCastV2?.lyricsOverrides;
+        if (!api || !state.lyricsSongId) return;
+        if (!state.lyricsSongOverrides || typeof state.lyricsSongOverrides !== 'object') state.lyricsSongOverrides = {};
+        const existingSlides = state.lyricsSongOverrides[state.lyricsSongId]?.customSlides || null;
+        state.lyricsSongOverrides[state.lyricsSongId] = api.extractSongOverrideSnapshot(state, existingSlides);
+        syncLyricsUiPills();
+        scheduleSavePreferences();
+        showToast(`Saved custom look for #${state.lyricsSongNum || state.lyricsSongId}`);
+      });
+      document.getElementById('btnResetSongLook')?.addEventListener('click', () => {
+        if (!state.lyricsSongId || !state.lyricsSongOverrides) return;
+        delete state.lyricsSongOverrides[state.lyricsSongId];
+        applyPerSongAndSlideOverrides(state.lyricsSongId, null);
+        const song = getLyricsSongById(state.lyricsSongId);
+        if (song) applyActiveLyricsSlide(song, 0, false);
+        syncLyricsUiPills();
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+        showToast('Reverted song to Global Default look');
+      });
+      document.getElementById('btnLaunchVandanambuSpecial')?.addEventListener('click', () => {
+        const api = window.VakyaCastV2?.lyricsOverrides;
+        const preset = api?.SPECIAL_SHOWCASE_PRESETS?.te_139;
+        if (!preset) return;
+        if (!_globalLyricsBaseline) captureGlobalLyricsBaseline();
+        if (!state.lyricsSongOverrides || typeof state.lyricsSongOverrides !== 'object') state.lyricsSongOverrides = {};
+        state.lyricsSongOverrides.te_139 = JSON.parse(JSON.stringify(preset));
+        const song = getLyricsSongById('te_139');
+        if (song) {
+          state.lyricsSongId = ''; // Force per-song cascade reload
+          loadSongIntoLyricsEditor(song);
+          applyActiveLyricsSlide(song, 1, false); // Start cleanly on Cue 1 (Pallavi A); Cue 0 is Intro card
+          syncLyricsUiPills();
+          scheduleSavePreferences();
+          showToast('★ Special Showcase Loaded: #139 వందనంబొనర్తుమో ప్రభో ప్రభో (13 Cues • 4-Act Arc)');
+        }
+      });
+
       document.getElementById('chkLyricsShowHeader')?.addEventListener('change', (e) => {
         state.lyricsShowHeader = e.target.checked; renderStagePreview(); broadcastStateToOverlays(); scheduleSavePreferences();
       });
@@ -1470,6 +1574,10 @@
       if (payload.lyricsHideRepeatCues !== undefined) state.lyricsHideRepeatCues = Boolean(payload.lyricsHideRepeatCues);
       if (payload.lyricsAlign) state.lyricsAlign = payload.lyricsAlign;
       if (payload.lyricsScalePercent) state.lyricsScalePercent = payload.lyricsScalePercent;
+      if (payload.lyricsFontFamily) state.lyricsFontFamily = payload.lyricsFontFamily;
+      if (payload.lyricsHeroFontFamily) state.lyricsHeroFontFamily = payload.lyricsHeroFontFamily;
+      if (payload.lyricsTextEffect) state.lyricsTextEffect = payload.lyricsTextEffect;
+      if (payload.lyricsEditorialDual !== undefined) state.lyricsEditorialDual = Boolean(payload.lyricsEditorialDual);
       if (payload.typoAutoFit !== undefined) state.typoAutoFit = Boolean(payload.typoAutoFit);
       if (payload.typoSafeMargin !== undefined) state.typoSafeMargin = payload.typoSafeMargin;
       if (payload.typoLineHeight !== undefined) state.typoLineHeight = payload.typoLineHeight;

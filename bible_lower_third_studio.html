@@ -2232,18 +2232,28 @@ body.vc-stage-confidence-mode {
               <div>
                 <label for="selectFontFamily" class="block text-[11px] text-zinc-400 mb-1">Telugu &amp; Broadcast Font</label>
                 <select id="selectFontFamily" class="w-full bg-[#111114] border border-white/10 rounded-lg px-2 py-1.5 text-zinc-100 outline-none">
-                  <option value="anek">Anek Telugu (Variable 300–800)</option>
-                  <option value="ramabhadra">Ramabhadra (Heavy Display)</option>
-                  <option value="suranna">Suranna (Classical Literary Serif)</option>
-                  <option value="sans">Noto Sans Telugu (Clean Bold)</option>
-                  <option value="serif">Noto Serif Telugu (Classic Literary)</option>
-                  <option value="mandali">Mandali (Modern Broadcast)</option>
-                  <option value="ntr">NTR (Sharp Headline)</option>
-                  <option value="mallanna">Mallanna (Rounded Editorial)</option>
-                  <option value="sree">Sree Krushnadevaraya</option>
-                  <option value="tenali">Tenali Ramakrishna</option>
-                  <option value="timmana">Timmana</option>
-                  <option value="gidugu">Gidugu</option>
+                  <optgroup label="Bold Church Projection (Local PC)">
+                    <option value="ramabhadra">Ramabhadra (Heavy Projection)</option>
+                    <option value="kohinoor">Kohinoor Telugu Bold</option>
+                    <option value="anek">Anek Telugu (Variable 300–800)</option>
+                    <option value="baloo">Baloo Tammudu 2 (Warm Bold)</option>
+                    <option value="hind">Hind Guntur (Clean Humanist)</option>
+                  </optgroup>
+                  <optgroup label="Regal Editorial Display (Local PC)">
+                    <option value="suranna">Suranna (Classical Literary Serif)</option>
+                    <option value="sree">Sree Krushnadevaraya (Royal)</option>
+                    <option value="ramaraja">Ramaraja (Stately Classical)</option>
+                    <option value="ponnala">Ponnala (Editorial)</option>
+                  </optgroup>
+                  <optgroup label="Clean Telugu Sans (Local PC)">
+                    <option value="mallanna">Mallanna (Rounded Editorial)</option>
+                    <option value="mandali">Mandali (Modern Broadcast)</option>
+                    <option value="ntr">NTR (Sharp Headline)</option>
+                    <option value="tenali">Tenali Ramakrishna</option>
+                    <option value="timmana">Timmana</option>
+                    <option value="gidugu">Gidugu</option>
+                    <option value="dhurjati">Dhurjati</option>
+                  </optgroup>
                 </select>
               </div>
               <div>
@@ -2940,6 +2950,18 @@ body.vc-stage-confidence-mode {
                   <span id="lyricsVerifiedBadge" class="hidden px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ Verified</span>
                   <span id="lyricsLtSubStepBadge" class="hidden px-1.5 py-0.5 rounded text-[9px] tabular-nums font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">LT 1/2</span>
                 </div>
+                <div class="flex flex-wrap items-center gap-1">
+                  <span id="lyricsSongLookBadge" class="text-[9px] text-zinc-400 px-1">Global Look</span>
+                  <button id="btnSaveSongLook" type="button" class="px-1.5 py-0.5 rounded bg-white/[0.08] hover:bg-white/[0.16] text-zinc-100 border border-white/10 text-[10px] font-medium transition" title="Remember current font, background, kinetic & text effect for THIS song">
+                    Save to Song
+                  </button>
+                  <button id="btnResetSongLook" type="button" class="hidden px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/25 text-[10px] font-medium transition" title="Revert this song to Global Default look">
+                    Reset Global
+                  </button>
+                  <button id="btnLaunchVandanambuSpecial" type="button" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/35 text-[10px] font-semibold transition telugu-font-sans" title="Load #139 వందనంబొనర్తుమో ప్రభో ప్రభో in Cornelius Visual Editorial Anthem Showcase (13 cues + 4-Act Lighting Arc)">
+                    ★ #139 వందనంబొనర్తుమో
+                  </button>
+                </div>
                 <!-- Instant Musical Section Jump Pills (C1 V1 V2 V3 B1) -->
                 <div id="lyricsSectionJumpBar" class="flex flex-wrap items-center gap-1">
                   <!-- Populated dynamically -->
@@ -3012,6 +3034,7 @@ body.vc-stage-confidence-mode {
                       <label for="selectLyricsKineticStyle" class="text-[10px] text-zinc-400 shrink-0">Kinetic:</label>
                       <select id="selectLyricsKineticStyle" class="flex-1 bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-zinc-100 outline-none">
                         <option value="sanctuary_breath">Sanctuary Breath (Grow &amp; Settle)</option>
+                        <option value="starlight_editorial">Starlight Editorial (Cornelius Shimmer)</option>
                         <option value="word_cadence">Word Cadence (Word-by-Word)</option>
                         <option value="cornelius_slit">Cornelius Slit (Track Matte)</option>
                         <option value="focus_rack">Cinema Focus Rack</option>
@@ -3020,6 +3043,34 @@ body.vc-stage-confidence-mode {
                         <option value="chorus_bloom">Chorus Bloom (Section-Aware)</option>
                         <option value="off">Instant Cut (No Motion)</option>
                       </select>
+                    </div>
+                    <!-- Local PC Telugu Lyrics Font + Broadcast Text Effect + Dual-Voice Editorial -->
+                    <div class="grid grid-cols-12 gap-1.5 items-center">
+                      <select id="selectLyricsFont" title="Local PC Telugu Lyrics Font (M-09)" class="col-span-5 bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-zinc-100 outline-none">
+                        <option value="ramabhadra">Font: Ramabhadra (Bold)</option>
+                        <option value="kohinoor">Font: Kohinoor Telugu</option>
+                        <option value="anek">Font: Anek Telugu</option>
+                        <option value="suranna">Font: Suranna (Serif)</option>
+                        <option value="sree">Font: Sree Krushnadevaraya</option>
+                        <option value="ramaraja">Font: Ramaraja</option>
+                        <option value="mallanna">Font: Mallanna</option>
+                        <option value="mandali">Font: Mandali</option>
+                        <option value="baloo">Font: Baloo Tammudu 2</option>
+                        <option value="hind">Font: Hind Guntur</option>
+                        <option value="ponnala">Font: Ponnala</option>
+                        <option value="gidugu">Font: Gidugu</option>
+                        <option value="ntr">Font: NTR</option>
+                      </select>
+                      <select id="selectLyricsTextEffect" title="Broadcast Text Effect" class="col-span-4 bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-zinc-100 outline-none">
+                        <option value="distance_crisp">Effect: Distance Crisp</option>
+                        <option value="cathedral_bloom">Effect: Cathedral Bloom</option>
+                        <option value="warm_gold_glow">Effect: Warm Gold Halo</option>
+                        <option value="clean_flat">Effect: Clean Flat</option>
+                      </select>
+                      <label class="col-span-3 inline-flex items-center justify-end gap-1 text-[10px] text-zinc-300 cursor-pointer" title="Cornelius Dual-Voice: Airy Line 1 + Massive Hero Serif Line 2">
+                        <input id="chkLyricsEditorialDual" type="checkbox" class="accent-white" />
+                        <span>Dual-Voice</span>
+                      </label>
                     </div>
                   </div>
 
@@ -3827,15 +3878,18 @@ body.vc-stage-confidence-mode {
     const isLowerThird = Boolean(opts.isLowerThird);
     const isSplit = Boolean(opts.isSplit);
     const isTelugu = Boolean(opts.isTelugu);
+    const isEditorialDual = Boolean(opts.isEditorialDual);
     let baseCeil;
     if (isLowerThird) {
-      baseCeil = lineCount <= 2 ? 62 : 48;
+      baseCeil = lineCount <= 2 ? 68 : 52;
     } else if (isSplit) {
-      baseCeil = lineCount <= 2 ? 78 : lineCount === 3 ? 66 : 54;
+      baseCeil = lineCount <= 2 ? 96 : lineCount === 3 ? 80 : 64;
+    } else if (isEditorialDual) {
+      baseCeil = 176;
     } else {
-      baseCeil = lineCount <= 1 ? 112 : lineCount === 2 ? 98 : lineCount === 3 ? 84 : lineCount === 4 ? 72 : 60;
+      baseCeil = lineCount <= 1 ? 215 : lineCount === 2 ? 185 : lineCount === 3 ? 152 : lineCount === 4 ? 124 : 98;
     }
-    const minFloor = (isLowerThird ? 20 : isSplit ? 24 : 30) * scaleRatio;
+    const minFloor = (isLowerThird ? 20 : isSplit ? 24 : 34) * scaleRatio;
     const ceilPx = Math.max(minFloor + 4, baseCeil * scaleRatio * zoom);
     const lineDivs = Array.from(targetEl.querySelectorAll(".vc-lyric-line"));
     const allLines = lineDivs.length ? lineDivs : Array.from(targetEl.children);
@@ -3844,13 +3898,13 @@ body.vc-stage-confidence-mode {
     });
     let lo = minFloor;
     let hi = ceilPx;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 10; i++) {
       const mid = (lo + hi) * 0.5;
       targetEl.style.fontSize = `${mid.toFixed(1)}px`;
       if (fitsWidth(targetEl, availW) && innerEl.scrollHeight <= availH + 2) lo = mid;
       else hi = mid;
     }
-    const comfortThreshold = (isLowerThird ? 32 : isSplit ? 34 : 44) * scaleRatio;
+    const comfortThreshold = (isLowerThird ? 32 : isSplit ? 38 : 54) * scaleRatio;
     if (lo < comfortThreshold) {
       allLines.forEach((d) => {
         d.style.whiteSpace = "";
@@ -3858,7 +3912,7 @@ body.vc-stage-confidence-mode {
       });
       let bLo = minFloor;
       let bHi = ceilPx;
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 10; i++) {
         const mid = (bLo + bHi) * 0.5;
         targetEl.style.fontSize = `${mid.toFixed(1)}px`;
         if (targetEl.scrollWidth <= availW + 4 && innerEl.scrollHeight <= availH + 2) bLo = mid;
@@ -3869,7 +3923,7 @@ body.vc-stage-confidence-mode {
         d.style.whiteSpace = "nowrap";
       });
     }
-    const finalPx = Math.max(isLowerThird ? 10 : 12, lo * (isTelugu ? 0.96 : 1));
+    const finalPx = Math.max(isLowerThird ? 10 : 12, lo * (isTelugu ? 0.985 : 1));
     targetEl.style.fontSize = `${finalPx.toFixed(1)}px`;
     return finalPx;
   }
@@ -3972,6 +4026,7 @@ body.vc-stage-confidence-mode {
   // src/features/lyrics/kinetic.js
   var KINETIC_PRESETS = Object.freeze({
     sanctuary_breath: { key: "sanctuary_breath", label: "Sanctuary Breath", needsWords: false },
+    starlight_editorial: { key: "starlight_editorial", label: "Starlight Editorial", needsWords: true },
     word_cadence: { key: "word_cadence", label: "Word Cadence", needsWords: true },
     cornelius_slit: { key: "cornelius_slit", label: "Cornelius Slit", needsWords: false },
     focus_rack: { key: "focus_rack", label: "Cinema Focus", needsWords: false },
@@ -4044,6 +4099,22 @@ body.vc-stage-confidence-mode {
       gsap.fromTo(lines, { opacity: 0 }, { opacity: 1, duration: 0.16, stagger: 0.02, ease: "power1.out", clearProps: "opacity" });
       return true;
     }
+    if (preset === "starlight_editorial" && words.length) {
+      gsap.fromTo(
+        words,
+        { opacity: 0, scale: 0.96, filter: "blur(9px)" },
+        {
+          opacity: 1,
+          scale: 1,
+          filter: "blur(0px)",
+          duration: 0.72,
+          stagger: { amount: 0.42, from: "random" },
+          ease: "power2.out",
+          clearProps: "transform,filter,opacity"
+        }
+      );
+      return true;
+    }
     if (preset === "word_cadence" && words.length) {
       gsap.fromTo(
         words,
@@ -4108,6 +4179,156 @@ body.vc-stage-confidence-mode {
     clampSafeBpm,
     createTapTempoMeter,
     playKineticLyricsEntrance
+  };
+
+  // src/features/lyrics/overrides.js
+  var SONG_OVERRIDE_KEYS = Object.freeze([
+    "lyricsFontFamily",
+    "lyricsHeroFontFamily",
+    "lyricsTextEffect",
+    "lyricsEditorialDual",
+    "lyricsKineticStyle",
+    "lyricsAlign",
+    "lyricsScalePercent",
+    "typoSafeMargin",
+    "typoLineHeight",
+    "lyricsDensityMode",
+    "lyricsMode",
+    "theme",
+    "fsBackdropSource",
+    "fsShaderEngine",
+    "fsShaderPreset",
+    "fsEnergy",
+    "fsDimmer",
+    "fsCustomBgUrl",
+    "fsCustomBgKind",
+    "fsFlutedGlass",
+    "fsFlutedPanes",
+    "fsDustAmount",
+    "fsBloomAmount"
+  ]);
+  var LIGHTING_ACTS = Object.freeze({
+    cobalt_calm: {
+      fsBackdropSource: "shader",
+      fsShaderEngine: "fluted_glass",
+      fsShaderPreset: "holy_cobalt",
+      fsEnergy: "calm",
+      fsFlutedGlass: 86,
+      fsFlutedPanes: 7,
+      fsDustAmount: 24,
+      fsBloomAmount: 78,
+      fsDimmer: 8
+    },
+    cobalt_lift: {
+      fsBackdropSource: "shader",
+      fsShaderEngine: "fluted_glass",
+      fsShaderPreset: "holy_cobalt",
+      fsEnergy: "lift",
+      fsFlutedGlass: 84,
+      fsFlutedPanes: 7,
+      fsDustAmount: 58,
+      fsBloomAmount: 84,
+      fsDimmer: 8
+    },
+    dawn_gold: {
+      fsBackdropSource: "shader",
+      fsShaderEngine: "fluted_glass",
+      fsShaderPreset: "gilded_sanctuary",
+      fsEnergy: "lift",
+      fsFlutedGlass: 80,
+      fsFlutedPanes: 7,
+      fsDustAmount: 66,
+      fsBloomAmount: 88,
+      fsDimmer: 10
+    },
+    cathedral_peak: {
+      fsBackdropSource: "shader",
+      fsShaderEngine: "fluted_glass",
+      fsShaderPreset: "holy_cobalt",
+      fsEnergy: "peak",
+      fsFlutedGlass: 82,
+      fsFlutedPanes: 7,
+      fsDustAmount: 84,
+      fsBloomAmount: 94,
+      fsDimmer: 6
+    }
+  });
+  var SPECIAL_SHOWCASE_PRESETS = Object.freeze({
+    te_139: Object.freeze({
+      songId: "te_139",
+      name: "వందనంబొనర్తుమో ప్రభో ప్రభో (Editorial Anthem)",
+      lyricsFontFamily: "anek",
+      lyricsHeroFontFamily: "suranna",
+      lyricsTextEffect: "cathedral_bloom",
+      lyricsEditorialDual: true,
+      lyricsKineticStyle: "starlight_editorial",
+      lyricsAlign: "center",
+      lyricsScalePercent: 104,
+      typoSafeMargin: 4,
+      typoLineHeight: 1.38,
+      lyricsDensityMode: "auto",
+      lyricsMode: "full_screen",
+      ...LIGHTING_ACTS.cobalt_calm,
+      customSlides: [
+        { label: "I1", text: "నూతన సంవత్సర కృతజ్ఞతా ఆరాధన\nవందనంబొనర్తుమో ప్రభో", override: { lightingAct: "cobalt_calm", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "C1", text: "వందనంబొనర్తుమో ప్రభో\nవందనంబొనర్తుమో ప్రభో ప్రభో", override: { lightingAct: "cobalt_calm", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "C1", text: "వందనంబు తండ్రి తనయ శుద్ధాత్ముడా\nవందనంబు లందుకో ప్రభో", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V1", text: "ఇన్ని నాళ్ళు ధరను మమ్ము బ్రోచియు\nగన్న తండ్రి మించి ఎపుడు గాచియు", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V1", text: "ఎన్నలేని దీవెన లిడు నన్న యేసువా\nయన్ని రెట్లు స్తోత్రములివిగో", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V2", text: "ప్రాత వత్సరంపు బాప మంతయు\nబ్రీతిని మన్నించి మమ్ము గావుము", override: { lightingAct: "cobalt_calm", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V2", text: "నూత నాబ్దమునను నీదు నీతి నొసగుమా\nదాత క్రీస్తు నాథ రక్షకా", override: { lightingAct: "dawn_gold", textEffect: "warm_gold_glow", editorialDual: true } },
+        { label: "V3", text: "దేవ మాదు కాలుసేతు లెల్లను\nసేవకాలి తనువు దినములన్నియు", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V3", text: "నీ వొసంగు వెండి పసిడి జ్ఞానమంత\nనీ సేవకై యంగీకరించుమా", override: { lightingAct: "dawn_gold", textEffect: "warm_gold_glow", editorialDual: true } },
+        { label: "V4", text: "కోతకొరకు దాసజనము నంపుము\nఈ తరి మా లోటుపాట్లు దీర్చుము", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V4", text: "పాతకంబు లెల్ల మాపి భీతి బాపుము\nఖ్యాతి నొందు నీతి సూర్యుడా", override: { lightingAct: "dawn_gold", textEffect: "warm_gold_glow", editorialDual: true } },
+        { label: "V5", text: "మా సభలను పెద్దజేసి పెంచుము\nనీ సువార్త జెప్ప శక్తి నీయుము", override: { lightingAct: "cathedral_peak", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V5", text: "మోసపుచ్చు నందకార మంత ద్రోయుము\nయేసు కృపన్ గుమ్మరించుము", override: { lightingAct: "cathedral_peak", textEffect: "cathedral_bloom", editorialDual: true } }
+      ]
+    })
+  });
+  function extractSongOverrideSnapshot(srcState, customSlides = null) {
+    const s = srcState || {};
+    const out = { savedAt: Date.now() };
+    for (const k of SONG_OVERRIDE_KEYS) {
+      if (typeof s[k] !== "undefined") out[k] = s[k];
+    }
+    if (Array.isArray(customSlides) && customSlides.length) {
+      out.customSlides = customSlides.map((sl) => ({
+        label: sl.label || "V1",
+        text: String(sl.text || ""),
+        ...sl.override ? { override: { ...sl.override } } : {}
+      }));
+    }
+    return out;
+  }
+  function resolveEffectiveLyricsState(globalState, songOverride = null, slideOverride = null) {
+    const base = { ...globalState || {} };
+    if (songOverride && typeof songOverride === "object") {
+      for (const k of SONG_OVERRIDE_KEYS) {
+        if (typeof songOverride[k] !== "undefined" && songOverride[k] !== null) {
+          base[k] = songOverride[k];
+        }
+      }
+    }
+    if (slideOverride && typeof slideOverride === "object") {
+      if (slideOverride.lightingAct && LIGHTING_ACTS[slideOverride.lightingAct]) {
+        Object.assign(base, LIGHTING_ACTS[slideOverride.lightingAct]);
+      }
+      if (slideOverride.textEffect) base.lyricsTextEffect = slideOverride.textEffect;
+      if (typeof slideOverride.editorialDual === "boolean") base.lyricsEditorialDual = slideOverride.editorialDual;
+      if (slideOverride.kinetic) base.lyricsKineticStyle = slideOverride.kinetic;
+      if (typeof slideOverride.scalePercent === "number") base.lyricsScalePercent = slideOverride.scalePercent;
+      if (slideOverride.fontFamily) base.lyricsFontFamily = slideOverride.fontFamily;
+      if (slideOverride.heroFontFamily) base.lyricsHeroFontFamily = slideOverride.heroFontFamily;
+    }
+    return base;
+  }
+  var lyricsOverridesApi = {
+    SONG_OVERRIDE_KEYS,
+    LIGHTING_ACTS,
+    SPECIAL_SHOWCASE_PRESETS,
+    extractSongOverrideSnapshot,
+    resolveEffectiveLyricsState
   };
 
   // src/features/lyrics/index.js
@@ -4898,6 +5119,7 @@ body.vc-stage-confidence-mode {
     biblePager: biblePagerApi,
     lyricsCues: lyricsCuesApi,
     lyricsKinetic: lyricsKineticApi,
+    lyricsOverrides: lyricsOverridesApi,
     motifs: { MOTIF_OPTICAL_SCALE, normalizeMotifSvg, getMangerParallaxOverlaySvg },
     videoDeck,
     obsTally,
@@ -5482,8 +5704,13 @@ body.vc-stage-confidence-mode {
       lyricsHideRepeatCues: true,       // M-08: Always clean ||దేవుని||, (2), [x4], [BRIDGE] on Congregation TV
       lyricsAlign: 'center',            // 'center' | 'left'
       lyricsScalePercent: 100,          // 75..135
+      lyricsFontFamily: 'ramabhadra',   // M-09: Default Telugu Lyrics font = Ramabhadra (distance projection king!)
+      lyricsHeroFontFamily: 'suranna',  // Editorial Dual-Voice Hero font = Suranna Bold
+      lyricsTextEffect: 'distance_crisp', // 'distance_crisp' | 'cathedral_bloom' | 'warm_gold_glow' | 'clean_flat'
+      lyricsEditorialDual: false,       // True for Cornelius Visual 2-line Setup Sans + Hero Serif slides
+      lyricsSongOverrides: {},          // Per-song persistent memory map { [songId]: { ... } }
       typoAutoFit: true,                // True Two-Way Auto-Fit filling TV Safe Box
-      typoSafeMargin: 5,                // 3 (Tight) | 5 (Balanced) | 8 (Wide) % margin
+      typoSafeMargin: 4,                // 3 (Tight) | 4 (Full Distance) | 6 (Balanced) | 8 (Wide) % margin
       typoLineHeight: 1.44,             // 1.15..1.80 (auto >= 1.38 floor on Telugu)
       typoTracking: -0.01,              // -0.03..+0.10 em (English only; locked 0 on Telugu)
       lyricsLtStyle: 'cinema_band',     // 'cinema_band' | 'frosted_bar' | 'solid_strip'
@@ -5672,6 +5899,11 @@ body.vc-stage-confidence-mode {
         lyricsHideRepeatCues: Boolean(state.lyricsHideRepeatCues),
         lyricsAlign: state.lyricsAlign,
         lyricsScalePercent: state.lyricsScalePercent,
+        lyricsFontFamily: state.lyricsFontFamily || 'ramabhadra',
+        lyricsHeroFontFamily: state.lyricsHeroFontFamily || 'suranna',
+        lyricsTextEffect: state.lyricsTextEffect || 'distance_crisp',
+        lyricsEditorialDual: Boolean(state.lyricsEditorialDual),
+        lyricsSongOverrides: (state.lyricsSongOverrides && typeof state.lyricsSongOverrides === 'object') ? state.lyricsSongOverrides : {},
         typoAutoFit: Boolean(state.typoAutoFit),
         typoSafeMargin: state.typoSafeMargin,
         typoLineHeight: state.typoLineHeight,
@@ -5724,7 +5956,7 @@ body.vc-stage-confidence-mode {
         'titleSeries', 'titleText', 'titleSubtitle', 'titleScripture', 'titleSpeaker', 'titleRole',
         'titleFormat', 'titleMotion', 'titleHoldMode', 'titleHoldSeconds', 'titlePosition', 'titleScalePercent',
         'lyricsMode', 'lyricsShowHeader',
-        'lyricsShowNextCue', 'lyricsStripChords', 'lyricsHideRepeatCues', 'lyricsAlign', 'lyricsScalePercent', 'typoAutoFit', 'typoSafeMargin', 'typoLineHeight', 'typoTracking', 'lyricsLtStyle', 'lyricsLtMaxLines', 'lyricsDensityMode', 'lyricsSectionBadgeMode', 'lyricsShowRepeatBadges', 'lyricsShowProgressStrip', 'lyricsShowBilingual', 'lyricsStageShowChords', 'bibleAutoPaginate', 'bibleVersesPerPage', 'dualMonitorMode', 'lyricsAgenda',
+        'lyricsShowNextCue', 'lyricsStripChords', 'lyricsHideRepeatCues', 'lyricsAlign', 'lyricsScalePercent', 'lyricsFontFamily', 'lyricsHeroFontFamily', 'lyricsTextEffect', 'lyricsEditorialDual', 'lyricsSongOverrides', 'typoAutoFit', 'typoSafeMargin', 'typoLineHeight', 'typoTracking', 'lyricsLtStyle', 'lyricsLtMaxLines', 'lyricsDensityMode', 'lyricsSectionBadgeMode', 'lyricsShowRepeatBadges', 'lyricsShowProgressStrip', 'lyricsShowBilingual', 'lyricsStageShowChords', 'bibleAutoPaginate', 'bibleVersesPerPage', 'dualMonitorMode', 'lyricsAgenda',
         'obsAutoSwitchScene',
         'obsCameraScene', 'obsPictureScene', 'obsWsUrl', 'obsWsPassword'
       ];
@@ -6813,33 +7045,52 @@ body.vc-stage-confidence-mode {
       }
     };
 
+    // M-09: Authentic Local PC Telugu Unicode Font Catalog (Zero Noto Sans / Noto Serif defaults!)
+    const LOCAL_TELUGU_FONT_MAP = {
+      ramabhadra: `'Ramabhadra', 'Anek Telugu', sans-serif`,
+      kohinoor:   `'Kohinoor Telugu', 'Anek Telugu', sans-serif`,
+      anek:       `'Anek Telugu', 'Inter', sans-serif`,
+      suranna:    `'Suranna', 'Sree Krushnadevaraya', serif`,
+      sree:       `'Sree Krushnadevaraya', 'Suranna', serif`,
+      ramaraja:   `'Ramaraja', 'Suranna', serif`,
+      mallanna:   `'Mallanna', 'Anek Telugu', sans-serif`,
+      mandali:    `'Mandali', 'Anek Telugu', sans-serif`,
+      baloo:      `'Baloo Tammudu 2', 'Anek Telugu', sans-serif`,
+      hind:       `'Hind Guntur', 'Anek Telugu', sans-serif`,
+      ntr:        `'NTR', 'Anek Telugu', sans-serif`,
+      ponnala:    `'Ponnala', 'Suranna', serif`,
+      gidugu:     `'Gidugu', 'Anek Telugu', sans-serif`,
+      tenali:     `'Tenali Ramakrishna', 'Anek Telugu', sans-serif`,
+      timmana:    `'Timmana', 'Anek Telugu', sans-serif`,
+      dhurjati:   `'Dhurjati', 'Anek Telugu', sans-serif`,
+      peddana:    `'Peddana', 'Suranna', serif`,
+      // Legacy aliases mapped away from Noto onto authentic Telugu fonts
+      sans:       `'Anek Telugu', 'Ramabhadra', sans-serif`,
+      serif:      `'Suranna', 'Sree Krushnadevaraya', serif`
+    };
+
+    function resolveFontStackByKey(fontKey, fallbackKey = 'ramabhadra') {
+      const k = String(fontKey || '').trim().toLowerCase();
+      if (LOCAL_TELUGU_FONT_MAP[k]) return LOCAL_TELUGU_FONT_MAP[k];
+      if (fontKey && fontKey.length > 1 && !/^(sans|serif)$/i.test(fontKey)) {
+        return `'${fontKey}', 'Ramabhadra', 'Anek Telugu', sans-serif`;
+      }
+      return LOCAL_TELUGU_FONT_MAP[fallbackKey] || LOCAL_TELUGU_FONT_MAP.ramabhadra;
+    }
+
     function resolveBroadcastFontStack(renderState) {
       if (renderState.customFontFamilyName) {
-        return `'${renderState.customFontFamilyName}', 'Anek Telugu', 'Noto Sans Telugu', sans-serif`;
+        return `'${renderState.customFontFamilyName}', 'Ramabhadra', 'Anek Telugu', sans-serif`;
       }
-      const map = {
-        anek: `'Anek Telugu', 'Inter', sans-serif`,
-        ramabhadra: `'Ramabhadra', 'Noto Sans Telugu', sans-serif`,
-        suranna: `'Suranna', 'Noto Serif Telugu', serif`,
-        sans: `'Noto Sans Telugu', 'Inter', sans-serif`,
-        serif: `'Noto Serif Telugu', Georgia, serif`,
-        mandali: `'Mandali', 'Noto Sans Telugu', sans-serif`,
-        ntr: `'NTR', 'Noto Sans Telugu', sans-serif`,
-        mallanna: `'Mallanna', 'Noto Sans Telugu', sans-serif`,
-        sree: `'Sree Krushnadevaraya', 'Noto Serif Telugu', serif`,
-        tenali: `'Tenali Ramakrishna', 'Noto Sans Telugu', sans-serif`,
-        timmana: `'Timmana', 'Noto Sans Telugu', sans-serif`,
-        gidugu: `'Gidugu', 'Noto Sans Telugu', sans-serif`
-      };
-      return map[renderState.fontFamily] || map.anek;
+      return resolveFontStackByKey(renderState.fontFamily || 'anek', 'anek');
     }
 
     function resolveEnglishFontStack(renderState) {
-      const serifChoices = new Set(['suranna', 'serif', 'sree']);
+      const serifChoices = new Set(['suranna', 'serif', 'sree', 'ramaraja', 'ponnala', 'peddana']);
       if (serifChoices.has(renderState.fontFamily)) {
         return `'Source Serif 4', Georgia, serif`;
       }
-      return `'Anek Latin', 'Noto Sans', sans-serif`;
+      return `'Anek Latin', 'Inter', sans-serif`;
     }
 
     function styleFullScreenVerseNumbers(html, accentColor) {
@@ -8623,10 +8874,15 @@ body.vc-stage-confidence-mode {
       const shouldShow = isLive || isStagedPreview;
       const isClearText = Boolean(renderState.lyricsClearText);
       const animClass = `fs-anim-${renderState.animStyle || 'broadcast_mask'}`;
-      // English Worship Font locked to Inter Bold (700) per operator spec
+      // English Worship Font locked to Inter Bold (700); Telugu uses authentic Local PC Fonts (M-09, default Ramabhadra)
       const enWorshipFont = "'Inter', 'Anek Latin', sans-serif";
       const isTeluguSong = renderState.lyricsLang === 'te' || /[\u0C00-\u0C7F]/.test(renderState.lyricsText || '');
-      const activeFontStack = isTeluguSong ? fontStack : enWorshipFont;
+      const lyrFontKey = renderState.lyricsFontFamily || 'ramabhadra';
+      const lyrHeroFontKey = renderState.lyricsHeroFontFamily || 'suranna';
+      const activeFontStack = isTeluguSong ? resolveFontStackByKey(lyrFontKey, 'ramabhadra') : enWorshipFont;
+      const heroFontStack = isTeluguSong ? resolveFontStackByKey(lyrHeroFontKey, 'suranna') : `'Source Serif 4', Georgia, serif`;
+      const isEditorialDual = Boolean(renderState.lyricsEditorialDual) && lMode === 'full_screen';
+      const textEffectKey = renderState.lyricsTextEffect || 'distance_crisp';
 
       const cuesApi = window.VakyaCastV2?.lyricsCues;
       const afApi = window.VakyaCastV2?.autofit2d;
@@ -8664,13 +8920,21 @@ body.vc-stage-confidence-mode {
         const kinApi = window.VakyaCastV2?.lyricsKinetic;
         const kinPreset = kinApi ? kinApi.resolveKineticPreset(renderState.lyricsKineticStyle) : 'sanctuary_breath';
         const useWordSpans = Boolean(kinApi && kinApi.KINETIC_PRESETS[kinPreset]?.needsWords);
-        return parsedLines.map((pl) => {
-          const displaySegments = (allowBalanceSplit && afApi && pl.text)
+        const useDualVoice = isEditorialDual && parsedLines.length === 2;
+        return parsedLines.map((pl, lineIdx) => {
+          const displaySegments = (!useDualVoice && allowBalanceSplit && afApi && pl.text)
             ? afApi.balancePhraseLine(pl.text, isTeluguSong)
             : [pl.text];
+          const isSetupLine = useDualVoice && lineIdx === 0;
+          const isHeroLine = useDualVoice && lineIdx === 1;
+          const lineExtraStyle = isSetupLine
+            ? `font-size: 0.52em; font-weight: 400; opacity: 0.90; font-family: ${activeFontStack}; margin-bottom: 0.14em;`
+            : (isHeroLine
+                ? `font-size: 1.0em; font-weight: 700; font-family: ${heroFontStack};`
+                : '');
           const segHtml = displaySegments.map((seg) => {
             const innerTxt = useWordSpans ? kinApi.wrapKineticWordsHtml(seg, escapeHtml) : escapeHtml(seg);
-            return `<div class="vc-lyric-line" style="line-height: ${lhVal}; padding: ${padCss};">${innerTxt}</div>`;
+            return `<div class="vc-lyric-line${isHeroLine ? ' vc-lyric-hero-line' : ''}" style="line-height: ${lhVal}; padding: ${padCss}; ${lineExtraStyle}">${innerTxt}</div>`;
           }).join('');
           const secHtml = (showBilingual && pl.secondary)
             ? `<div class="vc-lyric-secondary-line">${escapeHtml(pl.secondary)}</div>`
@@ -8694,16 +8958,17 @@ body.vc-stage-confidence-mode {
         ? `<div class="vc-staged-preview-badge absolute top-6 left-6 z-40 px-5 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-[24px] font-semibold tracking-wider text-zinc-200 uppercase">LYRICS PREVIEW • OFF AIR</div>`
         : '';
 
-      const userLh = Math.max(1.15, Math.min(1.80, parseFloat(renderState.typoLineHeight) || 1.44));
-      const activeLh = isTeluguSong ? Math.max(1.38, userLh) : userLh; // Telugu Zero-Clip floor >= 1.38
+      const userLh = Math.max(1.15, Math.min(1.80, parseFloat(renderState.typoLineHeight) || 1.38));
+      const activeLh = isTeluguSong ? Math.max(1.36, userLh) : userLh; // Telugu Zero-Clip floor >= 1.36
       const rawTrack = Math.max(-0.03, Math.min(0.10, parseFloat(renderState.typoTracking) ?? -0.01));
       const activeTrack = isTeluguSong ? '0' : `${rawTrack.toFixed(3)}em`; // Telugu locked at 0 so ligatures NEVER break!
-      const safeMarginX = Math.max(2, Math.min(10, parseInt(renderState.typoSafeMargin, 10) || 5));
+      const safeMarginX = Math.max(2, Math.min(10, parseInt(renderState.typoSafeMargin, 10) || 4));
       const safeMarginY = Math.max(3, Math.round(safeMarginX * 0.85 * 10) / 10);
 
-      // Complete cache key — toggling Title, Next Cue, Align, Chords, Repeats, Density, Kinetic or Section Badge ALWAYS repaints!
+      // Complete cache key — toggling Font, Text Effect, Editorial Dual, Kinetic, or Backdrop ALWAYS repaints!
       const contentKey = [
-        'LYR2', renderState.lyricsSongId, renderState.lyricsSlideIdx, subIdx, lMode,
+        'LYR3', renderState.lyricsSongId, renderState.lyricsSlideIdx, subIdx, lMode,
+        lyrFontKey, lyrHeroFontKey, textEffectKey, isEditorialDual ? 'ED1' : 'ED0',
         renderState.lyricsKineticStyle || 'sanctuary_breath',
         renderState.fsBpmSync ? renderState.fsBpm : 0,
         renderState.lyricsLtStyle || 'cinema_band', renderState.lyricsLtMaxLines || 2,
@@ -8883,12 +9148,26 @@ body.vc-stage-confidence-mode {
       const headerSizeRem = (1.95 * lScale).toFixed(3);
       const cueSizeRem = (2.05 * lScale).toFixed(3);
 
-      const textColor = isLightCanvas ? '#0f172a' : (shaderPreset.textColor || '#f8fafc');
+      const textColor = isLightCanvas ? '#0f172a' : (textEffectKey === 'warm_gold_glow' ? '#fffdf7' : (shaderPreset.textColor || '#ffffff'));
       const badgeColor = isLightCanvas ? '#fde68a' : (shaderPreset.refAccent || theme.badgeColor);
       const pillBg = isLightCanvas ? 'rgba(15, 23, 42, 0.90)' : 'rgba(9, 13, 24, 0.56)';
       const alignCls = renderState.lyricsAlign === 'left' ? 'items-start text-left' : 'items-center text-center';
-      const shadowCss = isLightCanvas ? '' : 'text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88), 0 0 30px rgba(255, 255, 255, 0.18);';
-      const linesHtml = renderParsedLinesHtml(activeLh.toFixed(2), isTeluguSong ? '0.16em 0' : '0.06em 0', true);
+      const resolveTextEffectShadow = () => {
+        if (isLightCanvas) return '';
+        if (textEffectKey === 'cathedral_bloom') {
+          return 'text-shadow: 0 0 26px rgba(175, 222, 255, 0.58), 0 0 64px rgba(56, 139, 255, 0.32), 0 2px 12px rgba(0, 0, 0, 0.55);';
+        }
+        if (textEffectKey === 'warm_gold_glow') {
+          return 'text-shadow: 0 0 28px rgba(253, 224, 138, 0.58), 0 0 68px rgba(217, 119, 6, 0.30), 0 2px 12px rgba(0, 0, 0, 0.58);';
+        }
+        if (textEffectKey === 'clean_flat') {
+          return 'text-shadow: 0 2px 10px rgba(0, 0, 0, 0.48);';
+        }
+        // Default: 'distance_crisp' (maximum 100ft church projector legibility)
+        return 'text-shadow: 0 4px 18px rgba(0, 0, 0, 0.78), 0 1px 4px rgba(0, 0, 0, 0.92);';
+      };
+      const shadowCss = resolveTextEffectShadow();
+      const linesHtml = renderParsedLinesHtml(activeLh.toFixed(2), isTeluguSong ? '0.14em 0' : '0.06em 0', true);
 
       return `
         ${stagedBadge}
@@ -8904,7 +9183,7 @@ body.vc-stage-confidence-mode {
               </div>
             ` : ''}
             <div class="fs-mask w-full">
-              <div class="fs-stage-verse w-full flex flex-col ${alignCls}" data-autofit-target="lyrics" data-autofit-lines="${parsedLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${textColor}; font-size: ${lyricSizeRem}rem; font-weight: 700; letter-spacing: ${activeTrack};">
+              <div class="fs-stage-verse w-full flex flex-col ${alignCls}" data-autofit-target="lyrics" data-autofit-lines="${parsedLines.length}" data-autofit-editorial="${isEditorialDual && parsedLines.length === 2 ? '1' : '0'}" data-autofit-zoom="${scaleMult}" style="color: ${textColor}; font-size: ${lyricSizeRem}rem; font-weight: 700; letter-spacing: ${activeTrack};">
                 ${linesHtml}
               </div>
             </div>
@@ -9471,6 +9750,10 @@ body.vc-stage-confidence-mode {
         lyricsHideRepeatCues: Boolean(state.lyricsHideRepeatCues),
         lyricsAlign: state.lyricsAlign,
         lyricsScalePercent: state.lyricsScalePercent,
+        lyricsFontFamily: state.lyricsFontFamily || 'ramabhadra',
+        lyricsHeroFontFamily: state.lyricsHeroFontFamily || 'suranna',
+        lyricsTextEffect: state.lyricsTextEffect || 'distance_crisp',
+        lyricsEditorialDual: Boolean(state.lyricsEditorialDual),
         typoAutoFit: Boolean(state.typoAutoFit),
         typoSafeMargin: state.typoSafeMargin,
         typoLineHeight: state.typoLineHeight,
@@ -10894,10 +11177,11 @@ body.vc-stage-confidence-mode {
         const lineCount = parseInt(lyrTarget.getAttribute('data-autofit-lines'), 10) || 2;
         const zoom = parseFloat(lyrTarget.getAttribute('data-autofit-zoom')) || 1;
         const isSplit = lyrTarget.getAttribute('data-autofit-split') === '1';
+        const isEditorialDual = lyrTarget.getAttribute('data-autofit-editorial') === '1';
         if (window.VakyaCastV2?.autofit2d) {
           window.VakyaCastV2.autofit2d.fitLyricsTarget(lyrTarget, inner, availW, availH, {
             lineCount, scaleRatio: isSplit ? Math.min(1, rootW / 960) : scaleRatio, zoom,
-            isSplit, isTelugu: /[\u0C00-\u0C7F]/.test(lyrTarget.textContent || '')
+            isSplit, isEditorialDual, isTelugu: /[\u0C00-\u0C7F]/.test(lyrTarget.textContent || '')
           });
         }
       }
@@ -14719,17 +15003,49 @@ body.vc-stage-confidence-mode {
       let customSongBooks = [];         // [{ id: 'book_...', name: 'Carols 2025', lang: 'en' }]
       let modalEditingSongId = '';      // Isolated from live state.lyricsSongId so +SongBook / +New Song NEVER overwrites existing songs!
 
+      let _globalLyricsBaseline = null;
+
+      function captureGlobalLyricsBaseline() {
+        const api = window.VakyaCastV2?.lyricsOverrides;
+        if (!api) return;
+        const snap = {};
+        api.SONG_OVERRIDE_KEYS.forEach((k) => { snap[k] = state[k]; });
+        _globalLyricsBaseline = snap;
+      }
+
+      function applyPerSongAndSlideOverrides(songId, slideOverride) {
+        const api = window.VakyaCastV2?.lyricsOverrides;
+        if (!api) return;
+        const map = (state.lyricsSongOverrides && typeof state.lyricsSongOverrides === 'object') ? state.lyricsSongOverrides : {};
+        const songOv = map[songId] || null;
+        if (!_globalLyricsBaseline) captureGlobalLyricsBaseline();
+        if (songOv || slideOverride) {
+          const eff = api.resolveEffectiveLyricsState(_globalLyricsBaseline || state, songOv, slideOverride || null);
+          api.SONG_OVERRIDE_KEYS.forEach((k) => {
+            if (eff[k] !== undefined) state[k] = eff[k];
+          });
+        } else if (_globalLyricsBaseline) {
+          api.SONG_OVERRIDE_KEYS.forEach((k) => {
+            if (_globalLyricsBaseline[k] !== undefined) state[k] = _globalLyricsBaseline[k];
+          });
+        }
+      }
+
       function getSongPlaybackSlides(song) {
         if (!song || !Array.isArray(song.slides)) return [];
-        const seq = Array.isArray(song.sequence) ? song.sequence.filter(Boolean) : [];
-        if (!seq.length) return song.slides;
+        const songOv = (state.lyricsSongOverrides && state.lyricsSongOverrides[song.id]) || null;
+        const baseSlides = (songOv && Array.isArray(songOv.customSlides) && songOv.customSlides.length)
+          ? songOv.customSlides
+          : song.slides;
+        const seq = (!songOv?.customSlides && Array.isArray(song.sequence)) ? song.sequence.filter(Boolean) : [];
+        if (!seq.length) return baseSlides;
         const expanded = [];
         seq.forEach(tok => {
           const target = String(tok).trim().toUpperCase();
-          const matching = song.slides.filter(s => String(s.label || '').toUpperCase() === target);
+          const matching = baseSlides.filter(s => String(s.label || '').toUpperCase() === target);
           if (matching.length) expanded.push(...matching);
         });
-        return expanded.length ? expanded : song.slides;
+        return expanded.length ? expanded : baseSlides;
       }
 
       const BUILTIN_SONGBOOKS = [
@@ -14854,6 +15170,18 @@ body.vc-stage-confidence-mode {
             ? 'px-2.5 py-1.5 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/50 text-[11px] font-semibold transition'
             : 'px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 border border-white/[0.09] text-[11px] font-medium transition';
         }
+        const selF = document.getElementById('selectLyricsFont'); if (selF) selF.value = state.lyricsFontFamily || 'ramabhadra';
+        const selEff = document.getElementById('selectLyricsTextEffect'); if (selEff) selEff.value = state.lyricsTextEffect || 'distance_crisp';
+        const chkDual = document.getElementById('chkLyricsEditorialDual'); if (chkDual) chkDual.checked = Boolean(state.lyricsEditorialDual);
+        const selKin = document.getElementById('selectLyricsKineticStyle'); if (selKin) selKin.value = state.lyricsKineticStyle || 'sanctuary_breath';
+        const hasSongOv = Boolean(state.lyricsSongId && state.lyricsSongOverrides && state.lyricsSongOverrides[state.lyricsSongId]);
+        const ovBadge = document.getElementById('lyricsSongLookBadge');
+        if (ovBadge) {
+          ovBadge.textContent = hasSongOv ? '★ Song Look Saved' : 'Global Look';
+          ovBadge.className = hasSongOv ? 'text-[9px] text-amber-300 font-semibold px-1' : 'text-[9px] text-zinc-400 px-1';
+        }
+        const resetOvBtn = document.getElementById('btnResetSongLook');
+        if (resetOvBtn) resetOvBtn.classList.toggle('hidden', !hasSongOv);
         const chkH = document.getElementById('chkLyricsShowHeader'); if (chkH) chkH.checked = Boolean(state.lyricsShowHeader);
         const chkN = document.getElementById('chkLyricsShowNextCue'); if (chkN) chkN.checked = Boolean(state.lyricsShowNextCue);
         const chkC = document.getElementById('chkLyricsStripChords'); if (chkC) chkC.checked = Boolean(state.lyricsStripChords);
@@ -14969,11 +15297,16 @@ body.vc-stage-confidence-mode {
       }
 
       function applyActiveLyricsSlide(song, slideIdx, autoAir = false, subStepIdx = 0) {
+        if (!song) return;
+        const switchingSong = song.id !== state.lyricsSongId;
         const playSlides = getSongPlaybackSlides(song);
-        if (!song || !playSlides.length) return;
+        if (!playSlides.length) return;
         const idx = Math.max(0, Math.min(playSlides.length - 1, slideIdx));
         const curSlide = playSlides[idx];
         const nextSlide = playSlides[idx + 1];
+        if (switchingSong || curSlide.override) {
+          applyPerSongAndSlideOverrides(song.id, curSlide.override || null);
+        }
         state.lyricsSongId = song.id;
         state.lyricsSlideIdx = idx;
         state.lyricsSubStepIdx = Math.max(0, subStepIdx || 0);
@@ -15842,6 +16175,61 @@ body.vc-stage-confidence-mode {
         e.target.value = '';
       });
 
+      document.getElementById('selectLyricsFont')?.addEventListener('change', (e) => {
+        state.lyricsFontFamily = e.target.value || 'ramabhadra';
+        if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
+        renderStagePreview(); broadcastStateToOverlays(); scheduleSavePreferences();
+      });
+      document.getElementById('selectLyricsTextEffect')?.addEventListener('change', (e) => {
+        state.lyricsTextEffect = e.target.value || 'distance_crisp';
+        if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
+        renderStagePreview(); broadcastStateToOverlays(); scheduleSavePreferences();
+      });
+      document.getElementById('chkLyricsEditorialDual')?.addEventListener('change', (e) => {
+        state.lyricsEditorialDual = e.target.checked;
+        if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
+        renderStagePreview(); broadcastStateToOverlays(); scheduleSavePreferences();
+      });
+      document.getElementById('btnSaveSongLook')?.addEventListener('click', () => {
+        const api = window.VakyaCastV2?.lyricsOverrides;
+        if (!api || !state.lyricsSongId) return;
+        if (!state.lyricsSongOverrides || typeof state.lyricsSongOverrides !== 'object') state.lyricsSongOverrides = {};
+        const existingSlides = state.lyricsSongOverrides[state.lyricsSongId]?.customSlides || null;
+        state.lyricsSongOverrides[state.lyricsSongId] = api.extractSongOverrideSnapshot(state, existingSlides);
+        syncLyricsUiPills();
+        scheduleSavePreferences();
+        showToast(`Saved custom look for #${state.lyricsSongNum || state.lyricsSongId}`);
+      });
+      document.getElementById('btnResetSongLook')?.addEventListener('click', () => {
+        if (!state.lyricsSongId || !state.lyricsSongOverrides) return;
+        delete state.lyricsSongOverrides[state.lyricsSongId];
+        applyPerSongAndSlideOverrides(state.lyricsSongId, null);
+        const song = getLyricsSongById(state.lyricsSongId);
+        if (song) applyActiveLyricsSlide(song, 0, false);
+        syncLyricsUiPills();
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+        showToast('Reverted song to Global Default look');
+      });
+      document.getElementById('btnLaunchVandanambuSpecial')?.addEventListener('click', () => {
+        const api = window.VakyaCastV2?.lyricsOverrides;
+        const preset = api?.SPECIAL_SHOWCASE_PRESETS?.te_139;
+        if (!preset) return;
+        if (!_globalLyricsBaseline) captureGlobalLyricsBaseline();
+        if (!state.lyricsSongOverrides || typeof state.lyricsSongOverrides !== 'object') state.lyricsSongOverrides = {};
+        state.lyricsSongOverrides.te_139 = JSON.parse(JSON.stringify(preset));
+        const song = getLyricsSongById('te_139');
+        if (song) {
+          state.lyricsSongId = ''; // Force per-song cascade reload
+          loadSongIntoLyricsEditor(song);
+          applyActiveLyricsSlide(song, 1, false); // Start cleanly on Cue 1 (Pallavi A); Cue 0 is Intro card
+          syncLyricsUiPills();
+          scheduleSavePreferences();
+          showToast('★ Special Showcase Loaded: #139 వందనంబొనర్తుమో ప్రభో ప్రభో (13 Cues • 4-Act Arc)');
+        }
+      });
+
       document.getElementById('chkLyricsShowHeader')?.addEventListener('change', (e) => {
         state.lyricsShowHeader = e.target.checked; renderStagePreview(); broadcastStateToOverlays(); scheduleSavePreferences();
       });
@@ -16185,6 +16573,10 @@ body.vc-stage-confidence-mode {
       if (payload.lyricsHideRepeatCues !== undefined) state.lyricsHideRepeatCues = Boolean(payload.lyricsHideRepeatCues);
       if (payload.lyricsAlign) state.lyricsAlign = payload.lyricsAlign;
       if (payload.lyricsScalePercent) state.lyricsScalePercent = payload.lyricsScalePercent;
+      if (payload.lyricsFontFamily) state.lyricsFontFamily = payload.lyricsFontFamily;
+      if (payload.lyricsHeroFontFamily) state.lyricsHeroFontFamily = payload.lyricsHeroFontFamily;
+      if (payload.lyricsTextEffect) state.lyricsTextEffect = payload.lyricsTextEffect;
+      if (payload.lyricsEditorialDual !== undefined) state.lyricsEditorialDual = Boolean(payload.lyricsEditorialDual);
       if (payload.typoAutoFit !== undefined) state.typoAutoFit = Boolean(payload.typoAutoFit);
       if (payload.typoSafeMargin !== undefined) state.typoSafeMargin = payload.typoSafeMargin;
       if (payload.typoLineHeight !== undefined) state.typoLineHeight = payload.typoLineHeight;

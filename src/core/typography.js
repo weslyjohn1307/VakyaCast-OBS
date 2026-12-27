@@ -71,16 +71,22 @@ export function fitLyricsTarget(targetEl, innerEl, availW, availH, opts = {}) {
   const isSplit = Boolean(opts.isSplit);
   const isTelugu = Boolean(opts.isTelugu);
 
+  const isEditorialDual = Boolean(opts.isEditorialDual);
+
   let baseCeil;
   if (isLowerThird) {
-    baseCeil = lineCount <= 2 ? 62 : 48;
+    baseCeil = lineCount <= 2 ? 68 : 52;
   } else if (isSplit) {
-    baseCeil = lineCount <= 2 ? 78 : lineCount === 3 ? 66 : 54;
+    baseCeil = lineCount <= 2 ? 96 : lineCount === 3 ? 80 : 64;
+  } else if (isEditorialDual) {
+    // Editorial Dual-Voice (Cornelius Visual): Hero Line 2 scales massively up to 176px while Line 1 stays 0.56x!
+    baseCeil = 176;
   } else {
-    baseCeil = lineCount <= 1 ? 112 : lineCount === 2 ? 98 : lineCount === 3 ? 84 : lineCount === 4 ? 72 : 60;
+    // True Distance-First Church Projection Scale (fills ~90% width x ~75% height on 1920x1080)
+    baseCeil = lineCount <= 1 ? 215 : lineCount === 2 ? 185 : lineCount === 3 ? 152 : lineCount === 4 ? 124 : 98;
   }
 
-  const minFloor = (isLowerThird ? 20 : isSplit ? 24 : 30) * scaleRatio;
+  const minFloor = (isLowerThird ? 20 : isSplit ? 24 : 34) * scaleRatio;
   const ceilPx = Math.max(minFloor + 4, baseCeil * scaleRatio * zoom);
   const lineDivs = Array.from(targetEl.querySelectorAll('.vc-lyric-line'));
   const allLines = lineDivs.length ? lineDivs : Array.from(targetEl.children);
@@ -88,14 +94,14 @@ export function fitLyricsTarget(targetEl, innerEl, availW, availH, opts = {}) {
   allLines.forEach((d) => { d.style.whiteSpace = 'nowrap'; });
   let lo = minFloor;
   let hi = ceilPx;
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     const mid = (lo + hi) * 0.5;
     targetEl.style.fontSize = `${mid.toFixed(1)}px`;
     if (fitsWidth(targetEl, availW) && innerEl.scrollHeight <= availH + 2) lo = mid;
     else hi = mid;
   }
 
-  const comfortThreshold = (isLowerThird ? 32 : isSplit ? 34 : 44) * scaleRatio;
+  const comfortThreshold = (isLowerThird ? 32 : isSplit ? 38 : 54) * scaleRatio;
   if (lo < comfortThreshold) {
     allLines.forEach((d) => {
       d.style.whiteSpace = '';
@@ -103,7 +109,7 @@ export function fitLyricsTarget(targetEl, innerEl, availW, availH, opts = {}) {
     });
     let bLo = minFloor;
     let bHi = ceilPx;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 10; i++) {
       const mid = (bLo + bHi) * 0.5;
       targetEl.style.fontSize = `${mid.toFixed(1)}px`;
       if (targetEl.scrollWidth <= availW + 4 && innerEl.scrollHeight <= availH + 2) bLo = mid;
@@ -113,7 +119,7 @@ export function fitLyricsTarget(targetEl, innerEl, availW, availH, opts = {}) {
     else allLines.forEach((d) => { d.style.whiteSpace = 'nowrap'; });
   }
 
-  const finalPx = Math.max(isLowerThird ? 10 : 12, lo * (isTelugu ? 0.96 : 1.0));
+  const finalPx = Math.max(isLowerThird ? 10 : 12, lo * (isTelugu ? 0.985 : 1.0));
   targetEl.style.fontSize = `${finalPx.toFixed(1)}px`;
   return finalPx;
 }

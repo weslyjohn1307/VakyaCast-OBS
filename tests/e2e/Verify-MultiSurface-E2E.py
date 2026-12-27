@@ -328,6 +328,54 @@ def main():
                   and te_ov_audit.get("broadcastTags") == 0 and not te_ov_audit.get("hasArrow") and not te_ov_audit.get("hasPipes"),
                   json.dumps(te_ov_audit, ensure_ascii=False))
             snap(overlay, "03b_overlay_lyrics_telugu_clean_1920x1080.png")
+
+            # 5c. M-10 Distance-First Full-Canvas Telugu Scale Check on te_1 V1 (must fill screen boldly, > 105px!)
+            te_scale = overlay.evaluate("""() => {
+              const target = document.querySelector('#pureOverlayRoot [data-autofit-target="lyrics"]');
+              const line = document.querySelector('#pureOverlayRoot .vc-lyric-line');
+              return {
+                fontPx: target ? parseFloat(getComputedStyle(target).fontSize) : 0,
+                lineWidthPx: line ? Math.round(line.getBoundingClientRect().width) : 0
+              };
+            }""")
+            check("M-10 Distance-First Telugu Lyrics Auto-Fill (fills 1920x1080 boldly, >= 105px)",
+                  te_scale["fontPx"] >= 105,
+                  json.dumps(te_scale))
+
+            # 5d. #139 వందనంబొనర్తుమో ప్రభో ప్రభో Special Showcase (1-click launch -> Dual-Voice Editorial + 4-Act Lighting Arc)
+            studio.fill("#lyricsSearchInput", "")
+            studio.click("#btnLaunchVandanambuSpecial")
+            time.sleep(0.35)
+            studio.click("#btnLyricsShowAir")
+            vand_ok = False
+            vand_audit = {}
+            for _ in range(25):
+                time.sleep(0.16)
+                vand_audit = overlay.evaluate("""() => {
+                  const lines = Array.from(document.querySelectorAll('#pureOverlayRoot .vc-lyric-line'));
+                  const txt = (document.getElementById('pureOverlayRoot')?.innerText || '').trim();
+                  return {
+                    hasVandanam: txt.includes('వందనంబొనర్తుమో'),
+                    lineCount: lines.length,
+                    setupPx: lines[0] ? parseFloat(getComputedStyle(lines[0]).fontSize) : 0,
+                    heroPx: lines[1] ? parseFloat(getComputedStyle(lines[1]).fontSize) : 0,
+                    hasHeroCls: Boolean(lines[1]?.classList.contains('vc-lyric-hero-line')),
+                    hasPipes: txt.includes('||') || txt.includes('↩')
+                  };
+                }""")
+                if vand_audit.get("hasVandanam") and vand_audit.get("heroPx", 0) > 0:
+                    vand_ok = True
+                    break
+            check("M-10 Special Showcase #139 Pallavi: Dual-Voice Editorial (Hero > 1.5x Setup) & zero cue slop",
+                  vand_ok and vand_audit.get("heroPx", 0) > vand_audit.get("setupPx", 0) * 1.5 and not vand_audit.get("hasPipes"),
+                  json.dumps(vand_audit, ensure_ascii=False))
+            snap(overlay, "03c_vandanambu_pallavi_editorial_1920x1080.png")
+
+            # Advance to Cue 6 (New Year Dawn Gold Act: "దాత క్రీస్తు నాథ రక్షకా")
+            studio.locator("#lyricsSlideGrid button").nth(6).click()
+            time.sleep(0.55)
+            snap(overlay, "03d_vandanambu_newyear_dawngold_1920x1080.png")
+            # Reset #139 override? No — keep #139 Special Showcase saved! Just clean search box.
             studio.fill("#lyricsSearchInput", "")
 
             # 6. I-2 Atomic Escape Panic Clear

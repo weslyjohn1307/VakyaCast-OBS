@@ -564,8 +564,13 @@
       lyricsHideRepeatCues: true,       // M-08: Always clean ||దేవుని||, (2), [x4], [BRIDGE] on Congregation TV
       lyricsAlign: 'center',            // 'center' | 'left'
       lyricsScalePercent: 100,          // 75..135
+      lyricsFontFamily: 'ramabhadra',   // M-09: Default Telugu Lyrics font = Ramabhadra (distance projection king!)
+      lyricsHeroFontFamily: 'suranna',  // Editorial Dual-Voice Hero font = Suranna Bold
+      lyricsTextEffect: 'distance_crisp', // 'distance_crisp' | 'cathedral_bloom' | 'warm_gold_glow' | 'clean_flat'
+      lyricsEditorialDual: false,       // True for Cornelius Visual 2-line Setup Sans + Hero Serif slides
+      lyricsSongOverrides: {},          // Per-song persistent memory map { [songId]: { ... } }
       typoAutoFit: true,                // True Two-Way Auto-Fit filling TV Safe Box
-      typoSafeMargin: 5,                // 3 (Tight) | 5 (Balanced) | 8 (Wide) % margin
+      typoSafeMargin: 4,                // 3 (Tight) | 4 (Full Distance) | 6 (Balanced) | 8 (Wide) % margin
       typoLineHeight: 1.44,             // 1.15..1.80 (auto >= 1.38 floor on Telugu)
       typoTracking: -0.01,              // -0.03..+0.10 em (English only; locked 0 on Telugu)
       lyricsLtStyle: 'cinema_band',     // 'cinema_band' | 'frosted_bar' | 'solid_strip'

@@ -155,6 +155,11 @@
         lyricsHideRepeatCues: Boolean(state.lyricsHideRepeatCues),
         lyricsAlign: state.lyricsAlign,
         lyricsScalePercent: state.lyricsScalePercent,
+        lyricsFontFamily: state.lyricsFontFamily || 'ramabhadra',
+        lyricsHeroFontFamily: state.lyricsHeroFontFamily || 'suranna',
+        lyricsTextEffect: state.lyricsTextEffect || 'distance_crisp',
+        lyricsEditorialDual: Boolean(state.lyricsEditorialDual),
+        lyricsSongOverrides: (state.lyricsSongOverrides && typeof state.lyricsSongOverrides === 'object') ? state.lyricsSongOverrides : {},
         typoAutoFit: Boolean(state.typoAutoFit),
         typoSafeMargin: state.typoSafeMargin,
         typoLineHeight: state.typoLineHeight,
@@ -207,7 +212,7 @@
         'titleSeries', 'titleText', 'titleSubtitle', 'titleScripture', 'titleSpeaker', 'titleRole',
         'titleFormat', 'titleMotion', 'titleHoldMode', 'titleHoldSeconds', 'titlePosition', 'titleScalePercent',
         'lyricsMode', 'lyricsShowHeader',
-        'lyricsShowNextCue', 'lyricsStripChords', 'lyricsHideRepeatCues', 'lyricsAlign', 'lyricsScalePercent', 'typoAutoFit', 'typoSafeMargin', 'typoLineHeight', 'typoTracking', 'lyricsLtStyle', 'lyricsLtMaxLines', 'lyricsDensityMode', 'lyricsSectionBadgeMode', 'lyricsShowRepeatBadges', 'lyricsShowProgressStrip', 'lyricsShowBilingual', 'lyricsStageShowChords', 'bibleAutoPaginate', 'bibleVersesPerPage', 'dualMonitorMode', 'lyricsAgenda',
+        'lyricsShowNextCue', 'lyricsStripChords', 'lyricsHideRepeatCues', 'lyricsAlign', 'lyricsScalePercent', 'lyricsFontFamily', 'lyricsHeroFontFamily', 'lyricsTextEffect', 'lyricsEditorialDual', 'lyricsSongOverrides', 'typoAutoFit', 'typoSafeMargin', 'typoLineHeight', 'typoTracking', 'lyricsLtStyle', 'lyricsLtMaxLines', 'lyricsDensityMode', 'lyricsSectionBadgeMode', 'lyricsShowRepeatBadges', 'lyricsShowProgressStrip', 'lyricsShowBilingual', 'lyricsStageShowChords', 'bibleAutoPaginate', 'bibleVersesPerPage', 'dualMonitorMode', 'lyricsAgenda',
         'obsAutoSwitchScene',
         'obsCameraScene', 'obsPictureScene', 'obsWsUrl', 'obsWsPassword'
       ];

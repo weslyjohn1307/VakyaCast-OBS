@@ -31,12 +31,22 @@ test('All 12 optical shader families & 3 GPU tiers exist in vakyacast_shader_eng
   assert.ok(src.includes('motionPaused'), 'Missing WCAG 2.2.2 motionPaused handling');
 });
 
-test('All 8 Kinetic Lyrics presets resolve cleanly with safe fallback', () => {
+test('All 9 Kinetic Lyrics presets (incl. starlight_editorial) resolve cleanly with safe fallback', () => {
   const keys = Object.keys(KINETIC_PRESETS);
-  assert.equal(keys.length, 8);
+  assert.equal(keys.length, 9);
+  assert.equal(resolveKineticPreset('starlight_editorial'), 'starlight_editorial');
   assert.equal(resolveKineticPreset('word_cadence'), 'word_cadence');
   assert.equal(resolveKineticPreset('cornelius_slit'), 'cornelius_slit');
   assert.equal(resolveKineticPreset('invalid_mode'), 'sanctuary_breath');
+});
+
+test('M-09: Local PC Telugu Font Catalog retires Noto defaults & defaults Lyrics to Ramabhadra', () => {
+  const themesSrc = fs.readFileSync(path.join(ROOT, 'src/modules/04_overlay_themes.js'), 'utf8');
+  const dataSrc = fs.readFileSync(path.join(ROOT, 'src/modules/01_bible_data.js'), 'utf8');
+  assert.match(themesSrc, /LOCAL_TELUGU_FONT_MAP/, 'Local PC Telugu font map required');
+  assert.match(themesSrc, /ramabhadra:\s*`'Ramabhadra'/, 'Ramabhadra must be mapped');
+  assert.match(themesSrc, /suranna:\s*`'Suranna'/, 'Suranna must be mapped');
+  assert.match(dataSrc, /lyricsFontFamily:\s*'ramabhadra'/, 'Default Telugu lyrics font must be Ramabhadra (never Noto)');
 });
 
 test('ADR-007 Telugu Zero-Clip: wrapKineticWordsHtml splits by whitespace ONLY, preserving conjuncts', () => {

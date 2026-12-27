@@ -73,10 +73,15 @@
       const shouldShow = isLive || isStagedPreview;
       const isClearText = Boolean(renderState.lyricsClearText);
       const animClass = `fs-anim-${renderState.animStyle || 'broadcast_mask'}`;
-      // English Worship Font locked to Inter Bold (700) per operator spec
+      // English Worship Font locked to Inter Bold (700); Telugu uses authentic Local PC Fonts (M-09, default Ramabhadra)
       const enWorshipFont = "'Inter', 'Anek Latin', sans-serif";
       const isTeluguSong = renderState.lyricsLang === 'te' || /[\u0C00-\u0C7F]/.test(renderState.lyricsText || '');
-      const activeFontStack = isTeluguSong ? fontStack : enWorshipFont;
+      const lyrFontKey = renderState.lyricsFontFamily || 'ramabhadra';
+      const lyrHeroFontKey = renderState.lyricsHeroFontFamily || 'suranna';
+      const activeFontStack = isTeluguSong ? resolveFontStackByKey(lyrFontKey, 'ramabhadra') : enWorshipFont;
+      const heroFontStack = isTeluguSong ? resolveFontStackByKey(lyrHeroFontKey, 'suranna') : `'Source Serif 4', Georgia, serif`;
+      const isEditorialDual = Boolean(renderState.lyricsEditorialDual) && lMode === 'full_screen';
+      const textEffectKey = renderState.lyricsTextEffect || 'distance_crisp';
 
       const cuesApi = window.VakyaCastV2?.lyricsCues;
       const afApi = window.VakyaCastV2?.autofit2d;
@@ -114,13 +119,21 @@
         const kinApi = window.VakyaCastV2?.lyricsKinetic;
         const kinPreset = kinApi ? kinApi.resolveKineticPreset(renderState.lyricsKineticStyle) : 'sanctuary_breath';
         const useWordSpans = Boolean(kinApi && kinApi.KINETIC_PRESETS[kinPreset]?.needsWords);
-        return parsedLines.map((pl) => {
-          const displaySegments = (allowBalanceSplit && afApi && pl.text)
+        const useDualVoice = isEditorialDual && parsedLines.length === 2;
+        return parsedLines.map((pl, lineIdx) => {
+          const displaySegments = (!useDualVoice && allowBalanceSplit && afApi && pl.text)
             ? afApi.balancePhraseLine(pl.text, isTeluguSong)
             : [pl.text];
+          const isSetupLine = useDualVoice && lineIdx === 0;
+          const isHeroLine = useDualVoice && lineIdx === 1;
+          const lineExtraStyle = isSetupLine
+            ? `font-size: 0.52em; font-weight: 400; opacity: 0.90; font-family: ${activeFontStack}; margin-bottom: 0.14em;`
+            : (isHeroLine
+                ? `font-size: 1.0em; font-weight: 700; font-family: ${heroFontStack};`
+                : '');
           const segHtml = displaySegments.map((seg) => {
             const innerTxt = useWordSpans ? kinApi.wrapKineticWordsHtml(seg, escapeHtml) : escapeHtml(seg);
-            return `<div class="vc-lyric-line" style="line-height: ${lhVal}; padding: ${padCss};">${innerTxt}</div>`;
+            return `<div class="vc-lyric-line${isHeroLine ? ' vc-lyric-hero-line' : ''}" style="line-height: ${lhVal}; padding: ${padCss}; ${lineExtraStyle}">${innerTxt}</div>`;
           }).join('');
           const secHtml = (showBilingual && pl.secondary)
             ? `<div class="vc-lyric-secondary-line">${escapeHtml(pl.secondary)}</div>`
@@ -144,16 +157,17 @@
         ? `<div class="vc-staged-preview-badge absolute top-6 left-6 z-40 px-5 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-[24px] font-semibold tracking-wider text-zinc-200 uppercase">LYRICS PREVIEW • OFF AIR</div>`
         : '';
 
-      const userLh = Math.max(1.15, Math.min(1.80, parseFloat(renderState.typoLineHeight) || 1.44));
-      const activeLh = isTeluguSong ? Math.max(1.38, userLh) : userLh; // Telugu Zero-Clip floor >= 1.38
+      const userLh = Math.max(1.15, Math.min(1.80, parseFloat(renderState.typoLineHeight) || 1.38));
+      const activeLh = isTeluguSong ? Math.max(1.36, userLh) : userLh; // Telugu Zero-Clip floor >= 1.36
       const rawTrack = Math.max(-0.03, Math.min(0.10, parseFloat(renderState.typoTracking) ?? -0.01));
       const activeTrack = isTeluguSong ? '0' : `${rawTrack.toFixed(3)}em`; // Telugu locked at 0 so ligatures NEVER break!
-      const safeMarginX = Math.max(2, Math.min(10, parseInt(renderState.typoSafeMargin, 10) || 5));
+      const safeMarginX = Math.max(2, Math.min(10, parseInt(renderState.typoSafeMargin, 10) || 4));
       const safeMarginY = Math.max(3, Math.round(safeMarginX * 0.85 * 10) / 10);
 
-      // Complete cache key — toggling Title, Next Cue, Align, Chords, Repeats, Density, Kinetic or Section Badge ALWAYS repaints!
+      // Complete cache key — toggling Font, Text Effect, Editorial Dual, Kinetic, or Backdrop ALWAYS repaints!
       const contentKey = [
-        'LYR2', renderState.lyricsSongId, renderState.lyricsSlideIdx, subIdx, lMode,
+        'LYR3', renderState.lyricsSongId, renderState.lyricsSlideIdx, subIdx, lMode,
+        lyrFontKey, lyrHeroFontKey, textEffectKey, isEditorialDual ? 'ED1' : 'ED0',
         renderState.lyricsKineticStyle || 'sanctuary_breath',
         renderState.fsBpmSync ? renderState.fsBpm : 0,
         renderState.lyricsLtStyle || 'cinema_band', renderState.lyricsLtMaxLines || 2,
@@ -333,12 +347,26 @@
       const headerSizeRem = (1.95 * lScale).toFixed(3);
       const cueSizeRem = (2.05 * lScale).toFixed(3);
 
-      const textColor = isLightCanvas ? '#0f172a' : (shaderPreset.textColor || '#f8fafc');
+      const textColor = isLightCanvas ? '#0f172a' : (textEffectKey === 'warm_gold_glow' ? '#fffdf7' : (shaderPreset.textColor || '#ffffff'));
       const badgeColor = isLightCanvas ? '#fde68a' : (shaderPreset.refAccent || theme.badgeColor);
       const pillBg = isLightCanvas ? 'rgba(15, 23, 42, 0.90)' : 'rgba(9, 13, 24, 0.56)';
       const alignCls = renderState.lyricsAlign === 'left' ? 'items-start text-left' : 'items-center text-center';
-      const shadowCss = isLightCanvas ? '' : 'text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88), 0 0 30px rgba(255, 255, 255, 0.18);';
-      const linesHtml = renderParsedLinesHtml(activeLh.toFixed(2), isTeluguSong ? '0.16em 0' : '0.06em 0', true);
+      const resolveTextEffectShadow = () => {
+        if (isLightCanvas) return '';
+        if (textEffectKey === 'cathedral_bloom') {
+          return 'text-shadow: 0 0 26px rgba(175, 222, 255, 0.58), 0 0 64px rgba(56, 139, 255, 0.32), 0 2px 12px rgba(0, 0, 0, 0.55);';
+        }
+        if (textEffectKey === 'warm_gold_glow') {
+          return 'text-shadow: 0 0 28px rgba(253, 224, 138, 0.58), 0 0 68px rgba(217, 119, 6, 0.30), 0 2px 12px rgba(0, 0, 0, 0.58);';
+        }
+        if (textEffectKey === 'clean_flat') {
+          return 'text-shadow: 0 2px 10px rgba(0, 0, 0, 0.48);';
+        }
+        // Default: 'distance_crisp' (maximum 100ft church projector legibility)
+        return 'text-shadow: 0 4px 18px rgba(0, 0, 0, 0.78), 0 1px 4px rgba(0, 0, 0, 0.92);';
+      };
+      const shadowCss = resolveTextEffectShadow();
+      const linesHtml = renderParsedLinesHtml(activeLh.toFixed(2), isTeluguSong ? '0.14em 0' : '0.06em 0', true);
 
       return `
         ${stagedBadge}
@@ -354,7 +382,7 @@
               </div>
             ` : ''}
             <div class="fs-mask w-full">
-              <div class="fs-stage-verse w-full flex flex-col ${alignCls}" data-autofit-target="lyrics" data-autofit-lines="${parsedLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${textColor}; font-size: ${lyricSizeRem}rem; font-weight: 700; letter-spacing: ${activeTrack};">
+              <div class="fs-stage-verse w-full flex flex-col ${alignCls}" data-autofit-target="lyrics" data-autofit-lines="${parsedLines.length}" data-autofit-editorial="${isEditorialDual && parsedLines.length === 2 ? '1' : '0'}" data-autofit-zoom="${scaleMult}" style="color: ${textColor}; font-size: ${lyricSizeRem}rem; font-weight: 700; letter-spacing: ${activeTrack};">
                 ${linesHtml}
               </div>
             </div>

@@ -1342,10 +1342,11 @@
         const lineCount = parseInt(lyrTarget.getAttribute('data-autofit-lines'), 10) || 2;
         const zoom = parseFloat(lyrTarget.getAttribute('data-autofit-zoom')) || 1;
         const isSplit = lyrTarget.getAttribute('data-autofit-split') === '1';
+        const isEditorialDual = lyrTarget.getAttribute('data-autofit-editorial') === '1';
         if (window.VakyaCastV2?.autofit2d) {
           window.VakyaCastV2.autofit2d.fitLyricsTarget(lyrTarget, inner, availW, availH, {
             lineCount, scaleRatio: isSplit ? Math.min(1, rootW / 960) : scaleRatio, zoom,
-            isSplit, isTelugu: /[\u0C00-\u0C7F]/.test(lyrTarget.textContent || '')
+            isSplit, isEditorialDual, isTelugu: /[\u0C00-\u0C7F]/.test(lyrTarget.textContent || '')
           });
         }
       }

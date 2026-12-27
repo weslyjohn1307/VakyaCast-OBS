@@ -20,14 +20,15 @@
 import { escapeHtml } from '../../core/dom-guards.js';
 
 export const KINETIC_PRESETS = Object.freeze({
-  sanctuary_breath: { key: 'sanctuary_breath', label: 'Sanctuary Breath', needsWords: false },
-  word_cadence:     { key: 'word_cadence',     label: 'Word Cadence',     needsWords: true  },
-  cornelius_slit:   { key: 'cornelius_slit',   label: 'Cornelius Slit',   needsWords: false },
-  focus_rack:       { key: 'focus_rack',       label: 'Cinema Focus',     needsWords: false },
-  perspective_lift: { key: 'perspective_lift', label: '3D Stage Lift',    needsWords: false },
-  anthem_highlight: { key: 'anthem_highlight', label: 'Anthem Ignite',    needsWords: true  },
-  chorus_bloom:     { key: 'chorus_bloom',     label: 'Chorus Bloom',     needsWords: false },
-  off:              { key: 'off',              label: 'Instant Cut',      needsWords: false }
+  sanctuary_breath:    { key: 'sanctuary_breath',    label: 'Sanctuary Breath',    needsWords: false },
+  starlight_editorial: { key: 'starlight_editorial', label: 'Starlight Editorial', needsWords: true  },
+  word_cadence:        { key: 'word_cadence',        label: 'Word Cadence',        needsWords: true  },
+  cornelius_slit:      { key: 'cornelius_slit',      label: 'Cornelius Slit',      needsWords: false },
+  focus_rack:          { key: 'focus_rack',          label: 'Cinema Focus',        needsWords: false },
+  perspective_lift:    { key: 'perspective_lift',    label: '3D Stage Lift',       needsWords: false },
+  anthem_highlight:    { key: 'anthem_highlight',    label: 'Anthem Ignite',       needsWords: true  },
+  chorus_bloom:        { key: 'chorus_bloom',        label: 'Chorus Bloom',        needsWords: false },
+  off:                 { key: 'off',                 label: 'Instant Cut',         needsWords: false }
 });
 
 export function resolveKineticPreset(raw) {
@@ -115,6 +116,24 @@ export function playKineticLyricsEntrance(wrapperEl, opts = {}) {
   // Accessibility: calm opacity dissolve under reduced motion (never abrupt 0.01ms flash)
   if (reducedMotion || opts.motionPaused) {
     gsap.fromTo(lines, { opacity: 0 }, { opacity: 1, duration: 0.16, stagger: 0.02, ease: 'power1.out', clearProps: 'opacity' });
+    return true;
+  }
+
+  if (preset === 'starlight_editorial' && words.length) {
+    // Cornelius Visual organic randomized word luminous bloom (Telugu-safe: word tokens only, zero split(''))
+    gsap.fromTo(
+      words,
+      { opacity: 0, scale: 0.96, filter: 'blur(9px)' },
+      {
+        opacity: 1,
+        scale: 1,
+        filter: 'blur(0px)',
+        duration: 0.72,
+        stagger: { amount: 0.42, from: 'random' },
+        ease: 'power2.out',
+        clearProps: 'transform,filter,opacity'
+      }
+    );
     return true;
   }
 
