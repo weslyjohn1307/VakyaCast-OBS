@@ -212,11 +212,17 @@
 
       let ctrl = activeShaderControllers.get(canvas);
       if (!ctrl) {
-        const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
+        const glAttrs = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false, failIfMajorPerformanceCaveat: false };
+        const gl = canvas.getContext('webgl2', glAttrs) || canvas.getContext('webgl', glAttrs) || canvas.getContext('experimental-webgl', glAttrs);
         if (!gl) {
           activateCssFallback();
           return;
         }
+        try {
+          gl.disable(gl.BLEND);
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.CULL_FACE);
+        } catch (_) {}
         // Crash-proof protection if Windows/OBS resets GPU context during a live service
         canvas.addEventListener('webglcontextlost', (ev) => {
           ev.preventDefault();
@@ -393,13 +399,16 @@
 
       const drawFrame = (ts, forceNow = false) => {
         if (!canvas.isConnected) { ctrl.running = false; return; }
-        // Live-Safe 30fps cap (imperceptible for slow gradients, cuts OBS GPU load in half!)
-        if (!forceNow && ctrl.lastRenderTs && (ts - ctrl.lastRenderTs) < 32) {
+        // Lightweight Live-Safe GPU budget (30 FPS output / 24 FPS preview, max 960x540 / 480x270)
+        const inPreview = Boolean(canvas.closest('#previewLowerThirdMount'));
+        if (!forceNow && ctrl.lastRenderTs && (ts - ctrl.lastRenderTs) < (inPreview ? 40 : 32)) {
           if (ctrl.running && ctrl.speed > 0) ctrl.rafId = requestAnimationFrame(drawFrame);
           return;
         }
-        const w = Math.max(360, Math.min(720, Math.round(canvas.clientWidth * 0.48) || 720));
-        const h = Math.max(202, Math.min(405, Math.round(canvas.clientHeight * 0.48) || 405));
+        const maxW = inPreview ? 480 : 960;
+        const maxH = inPreview ? 270 : 540;
+        const w = Math.max(240, Math.min(maxW, Math.round((canvas.clientWidth || maxW) * 0.50)));
+        const h = Math.max(96, Math.min(maxH, Math.round((canvas.clientHeight || maxH) * 0.50)));
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
           canvas.height = h;

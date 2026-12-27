@@ -699,6 +699,133 @@ void main() {
     };
   }
 
+  let _cachedGpuInfo = null;
+
+  function acquireGpuContext(canvas) {
+    // Use 'low-power' so OBS Studio keeps maximum Intel UHD / QuickSync headroom for live streaming
+    const attrs = {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'low-power',
+      preserveDrawingBuffer: false,
+      failIfMajorPerformanceCaveat: false
+    };
+    let gl = null;
+    let api = 'none';
+    try { gl = canvas.getContext('webgl2', attrs); if (gl) api = 'webgl2'; } catch (_) {}
+    if (!gl) { try { gl = canvas.getContext('webgl', attrs); if (gl) api = 'webgl'; } catch (_) {} }
+    if (!gl) { try { gl = canvas.getContext('experimental-webgl', attrs); if (gl) api = 'webgl'; } catch (_) {} }
+    if (!gl) return { gl: null, api: 'none', info: null };
+
+    // Explicit fast-path GL state for opaque fullscreen fragment quads
+    try {
+      gl.disable(gl.BLEND);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.STENCIL_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.DITHER);
+    } catch (_) {}
+
+    let renderer = 'Unknown GPU';
+    let vendor = 'Unknown';
+    try {
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      if (dbg) {
+        renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || renderer);
+        vendor = String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || vendor);
+      } else {
+        renderer = String(gl.getParameter(gl.RENDERER) || renderer);
+        vendor = String(gl.getParameter(gl.VENDOR) || vendor);
+      }
+    } catch (_) {}
+
+    const rLow = renderer.toLowerCase();
+    const isSoftware = /swiftshader|llvmpipe|software|mesa offscreen|basic render driver|warp/.test(rLow);
+    const info = {
+      api,
+      renderer,
+      vendor,
+      isHardwareGpu: !isSoftware,
+      maxTextureSize: Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 4096
+    };
+    _cachedGpuInfo = info;
+    global.__vcGpuInfo = info;
+    return { gl, api, info };
+  }
+
+  function initShaderProgramAndQuad(gl) {
+    const vsRes = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SRC);
+    const fsRes = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SRC);
+    if (!vsRes.shader || !fsRes.shader) {
+      return { ok: false, error: vsRes.error || fsRes.error };
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vsRes.shader);
+    gl.attachShader(prog, fsRes.shader);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      return { ok: false, error: gl.getProgramInfoLog(prog) || 'link-failed' };
+    }
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    return {
+      ok: true,
+      prog,
+      buf,
+      u: {
+        res: gl.getUniformLocation(prog, 'u_res'),
+        time: gl.getUniformLocation(prog, 'u_time'),
+        engine: gl.getUniformLocation(prog, 'u_engine'),
+        scale: gl.getUniformLocation(prog, 'u_scale'),
+        energy: gl.getUniformLocation(prog, 'u_energy'),
+        fluted: gl.getUniformLocation(prog, 'u_fluted'),
+        panes: gl.getUniformLocation(prog, 'u_panes'),
+        dust: gl.getUniformLocation(prog, 'u_dust'),
+        bloom: gl.getUniformLocation(prog, 'u_bloom'),
+        chroma: gl.getUniformLocation(prog, 'u_chroma'),
+        grain: gl.getUniformLocation(prog, 'u_grain'),
+        light: gl.getUniformLocation(prog, 'u_light'),
+        c0: gl.getUniformLocation(prog, 'u_c0'),
+        c1: gl.getUniformLocation(prog, 'u_c1'),
+        c2: gl.getUniformLocation(prog, 'u_c2'),
+        c3: gl.getUniformLocation(prog, 'u_c3'),
+        accent: gl.getUniformLocation(prog, 'u_accent')
+      }
+    };
+  }
+
+  function updateGpuStatusBadge(info) {
+    if (!info || typeof document === 'undefined') return;
+    const badge = document.getElementById('vcGpuAccelBadge');
+    if (!badge) return;
+    const shortGpu = info.renderer
+      .replace(/^ANGLE\s*\([^,]*,\s*/i, '')
+      .replace(/\s*\(0x[0-9a-f]+\).*$/i, '')
+      .replace(/\s*Direct3D\d+.*$/i, '')
+      .replace(/\s*vs_\d+_\d+.*$/i, '')
+      .replace(/\s*OpenGL.*$/i, '')
+      .trim()
+      .slice(0, 26);
+    badge.textContent = info.isHardwareGpu
+      ? `${info.api.toUpperCase()} • Light`
+      : 'Software • Light';
+    badge.title = `${info.api.toUpperCase()} • ${info.renderer} (Lightweight Live-Safe • 30 FPS output / 24 FPS preview • OBS Streaming Priority)`;
+    if (shortGpu && info.isHardwareGpu) {
+      badge.dataset.gpu = shortGpu;
+    }
+    badge.className = info.isHardwareGpu
+      ? 'px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 text-[9px] font-medium whitespace-nowrap'
+      : 'px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-400/25 text-amber-300 text-[9px] font-medium whitespace-nowrap';
+  }
+
   function syncCanvas(rootEl, renderState) {
     if (!rootEl) return;
     const canvases = rootEl.matches && rootEl.matches('canvas.fs-shader-canvas')
@@ -728,77 +855,27 @@ void main() {
 
       let ctrl = controllers.get(canvas);
       if (!ctrl) {
-        const gl = canvas.getContext('webgl', {
-          alpha: false,
-          antialias: false,
-          depth: false,
-          stencil: false,
-          powerPreference: 'low-power',
-          preserveDrawingBuffer: false
-        });
+        const ctxRes = acquireGpuContext(canvas);
+        const gl = ctxRes.gl;
         if (!gl) {
           activateCssFallback('webgl-context-unavailable');
           return;
         }
-
-        canvas.addEventListener('webglcontextlost', (ev) => {
-          ev.preventDefault();
-          if (ctrl) {
-            ctrl.running = false;
-            if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
-          }
-          activateCssFallback('webgl-context-lost');
-        }, false);
-
-        const vsRes = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SRC);
-        const fsRes = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SRC);
-        if (!vsRes.shader || !fsRes.shader) {
-          console.warn('[VakyaCast ShaderEngine] Compile error:', vsRes.error || fsRes.error);
-          activateCssFallback(vsRes.error || fsRes.error);
+        const built = initShaderProgramAndQuad(gl);
+        if (!built.ok) {
+          console.warn('[VakyaCast ShaderEngine] Shader init error:', built.error);
+          activateCssFallback(built.error);
           return;
         }
-
-        const prog = gl.createProgram();
-        gl.attachShader(prog, vsRes.shader);
-        gl.attachShader(prog, fsRes.shader);
-        gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-          const linkErr = gl.getProgramInfoLog(prog) || 'link-failed';
-          console.warn('[VakyaCast ShaderEngine] Link error:', linkErr);
-          activateCssFallback(linkErr);
-          return;
-        }
-        gl.useProgram(prog);
-
-        const buf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-        const loc = gl.getAttribLocation(prog, 'p');
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        updateGpuStatusBadge(ctxRes.info);
 
         ctrl = {
           gl,
-          prog,
-          u: {
-            res: gl.getUniformLocation(prog, 'u_res'),
-            time: gl.getUniformLocation(prog, 'u_time'),
-            engine: gl.getUniformLocation(prog, 'u_engine'),
-            scale: gl.getUniformLocation(prog, 'u_scale'),
-            energy: gl.getUniformLocation(prog, 'u_energy'),
-            fluted: gl.getUniformLocation(prog, 'u_fluted'),
-            panes: gl.getUniformLocation(prog, 'u_panes'),
-            dust: gl.getUniformLocation(prog, 'u_dust'),
-            bloom: gl.getUniformLocation(prog, 'u_bloom'),
-            chroma: gl.getUniformLocation(prog, 'u_chroma'),
-            grain: gl.getUniformLocation(prog, 'u_grain'),
-            light: gl.getUniformLocation(prog, 'u_light'),
-            c0: gl.getUniformLocation(prog, 'u_c0'),
-            c1: gl.getUniformLocation(prog, 'u_c1'),
-            c2: gl.getUniformLocation(prog, 'u_c2'),
-            c3: gl.getUniformLocation(prog, 'u_c3'),
-            accent: gl.getUniformLocation(prog, 'u_accent')
-          },
+          api: ctxRes.api,
+          gpuInfo: ctxRes.info,
+          prog: built.prog,
+          u: built.u,
+          contextLost: false,
           t: 3.4,
           lastTs: 0,
           lastRenderTs: 0,
@@ -824,20 +901,59 @@ void main() {
           tgt
         };
         controllers.set(canvas, ctrl);
+
+        canvas.addEventListener('webglcontextlost', (ev) => {
+          ev.preventDefault();
+          ctrl.contextLost = true;
+          ctrl.running = false;
+          if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
+          activateCssFallback('webgl-context-lost');
+        }, false);
+
+        canvas.addEventListener('webglcontextrestored', () => {
+          const rebuilt = initShaderProgramAndQuad(ctrl.gl);
+          if (!rebuilt.ok) {
+            activateCssFallback(rebuilt.error);
+            return;
+          }
+          ctrl.prog = rebuilt.prog;
+          ctrl.u = rebuilt.u;
+          ctrl.contextLost = false;
+          canvas.style.display = 'block';
+          const fb = canvas.parentElement && canvas.parentElement.querySelector('.fs-shader-fallback');
+          if (fb) fb.classList.remove('fs-css-fallback-drift');
+          if (ctrl.tgt.speed > 0) {
+            ctrl.running = true;
+            ctrl.lastTs = 0;
+            ctrl.rafId = requestAnimationFrame(drawFrame);
+          }
+        }, false);
       }
 
+      if (ctrl.contextLost) return;
       ctrl.tgt = tgt;
       const fallbackEl = canvas.parentElement && canvas.parentElement.querySelector('.fs-shader-fallback');
       if (fallbackEl) {
         fallbackEl.style.background = tgt.palette.cssFallback;
       }
 
+      const isHw = ctrl.gpuInfo ? ctrl.gpuInfo.isHardwareGpu : false;
+      const inPreviewHost = Boolean(canvas.closest('#previewLowerThirdMount'));
+      // Lightweight Live-Safe GPU budget (~10x lighter than 1080p@60fps) so OBS QuickSync/compositing never throttles!
+      const targetFps = inPreviewHost ? 24 : 30;
+      const minFrameMs = inPreviewHost ? 40 : 32;
+
       const drawFrame = (ts, forceNow) => {
-        if (!canvas.isConnected) {
+        if (!canvas.isConnected || ctrl.contextLost) {
           ctrl.running = false;
           return;
         }
-        if (!forceNow && ctrl.lastRenderTs && (ts - ctrl.lastRenderTs) < 32) {
+        // Pause rendering completely when tab is hidden/minimized (0% GPU!)
+        if (typeof document !== 'undefined' && document.hidden && inPreviewHost && !forceNow) {
+          ctrl.running = false;
+          return;
+        }
+        if (!forceNow && ctrl.lastRenderTs && (ts - ctrl.lastRenderTs) < minFrameMs) {
           if (ctrl.running && ctrl.tgt.speed > 0) {
             ctrl.rafId = requestAnimationFrame(drawFrame);
           }
@@ -845,19 +961,19 @@ void main() {
         }
 
         const inPreview = Boolean(canvas.closest('#previewLowerThirdMount'));
-        const maxW = inPreview ? 640 : 960;
-        const maxH = inPreview ? 360 : 540;
-        const cw = canvas.clientWidth || maxW;
-        const ch = canvas.clientHeight || maxH;
-        const w = Math.max(240, Math.min(maxW, Math.round(cw * 0.54)));
-        const h = Math.max(96, Math.min(maxH, Math.round(ch * 0.54)));
+        const maxW = inPreview ? 480 : 960;
+        const maxH = inPreview ? 270 : 540;
+        const cw = canvas.clientWidth || (inPreview ? 480 : 960);
+        const ch = canvas.clientHeight || (inPreview ? 270 : 540);
+        const w = Math.max(240, Math.min(maxW, Math.round(cw * 0.50)));
+        const h = Math.max(96, Math.min(maxH, Math.round(ch * 0.50)));
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
           canvas.height = h;
           ctrl.gl.viewport(0, 0, w, h);
         }
 
-        const dt = ctrl.lastTs ? Math.min(0.1, Math.max(0.008, (ts - ctrl.lastTs) / 1000)) : 0.033;
+        const dt = ctrl.lastTs ? Math.min(0.1, Math.max(0.008, (ts - ctrl.lastTs) / 1000)) : (1 / targetFps);
         if (ctrl.lastTs && ctrl.tgt.speed > 0) {
           ctrl.t += dt * ctrl.tgt.speed;
         }
@@ -908,6 +1024,10 @@ void main() {
         global.__vcLastShaderStatus = {
           ok: true,
           error: null,
+          api: ctrl.api,
+          renderer: ctrl.gpuInfo ? ctrl.gpuInfo.renderer : 'unknown',
+          isHardwareGpu: isHw,
+          targetFps,
           engine: g.engineKey,
           palette: g.paletteKey,
           energy: Number(c.energy.toFixed(2)),
@@ -948,6 +1068,7 @@ void main() {
     resolveEngineKey,
     resolveEnergyValue,
     deriveBroadcastTheme,
+    getGpuInfo: () => _cachedGpuInfo,
     syncCanvas
   };
 })(window);

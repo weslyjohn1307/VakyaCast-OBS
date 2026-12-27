@@ -313,6 +313,8 @@
       width: 100%;
       height: 100%;
       display: block;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
     @keyframes sanctuaryCssDrift {
       0% { background-position: 0% 50%; }
@@ -1792,6 +1794,9 @@ body.vc-stage-confidence-mode {
               <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Live 16:9 Output Monitor</span>
               <span id="syncChannelBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 OBS Sync Ready
+              </span>
+              <span id="vcGpuAccelBadge" class="px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10 text-zinc-400 text-[9px] font-medium whitespace-nowrap" title="WebGL GPU Acceleration Status">
+                GPU Ready
               </span>
             </div>
             <!-- Stage Background Switcher -->
@@ -7633,11 +7638,17 @@ body.vc-stage-confidence-mode {
 
       let ctrl = activeShaderControllers.get(canvas);
       if (!ctrl) {
-        const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
+        const glAttrs = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false, failIfMajorPerformanceCaveat: false };
+        const gl = canvas.getContext('webgl2', glAttrs) || canvas.getContext('webgl', glAttrs) || canvas.getContext('experimental-webgl', glAttrs);
         if (!gl) {
           activateCssFallback();
           return;
         }
+        try {
+          gl.disable(gl.BLEND);
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.CULL_FACE);
+        } catch (_) {}
         // Crash-proof protection if Windows/OBS resets GPU context during a live service
         canvas.addEventListener('webglcontextlost', (ev) => {
           ev.preventDefault();
@@ -7814,13 +7825,16 @@ body.vc-stage-confidence-mode {
 
       const drawFrame = (ts, forceNow = false) => {
         if (!canvas.isConnected) { ctrl.running = false; return; }
-        // Live-Safe 30fps cap (imperceptible for slow gradients, cuts OBS GPU load in half!)
-        if (!forceNow && ctrl.lastRenderTs && (ts - ctrl.lastRenderTs) < 32) {
+        // Lightweight Live-Safe GPU budget (30 FPS output / 24 FPS preview, max 960x540 / 480x270)
+        const inPreview = Boolean(canvas.closest('#previewLowerThirdMount'));
+        if (!forceNow && ctrl.lastRenderTs && (ts - ctrl.lastRenderTs) < (inPreview ? 40 : 32)) {
           if (ctrl.running && ctrl.speed > 0) ctrl.rafId = requestAnimationFrame(drawFrame);
           return;
         }
-        const w = Math.max(360, Math.min(720, Math.round(canvas.clientWidth * 0.48) || 720));
-        const h = Math.max(202, Math.min(405, Math.round(canvas.clientHeight * 0.48) || 405));
+        const maxW = inPreview ? 480 : 960;
+        const maxH = inPreview ? 270 : 540;
+        const w = Math.max(240, Math.min(maxW, Math.round((canvas.clientWidth || maxW) * 0.50)));
+        const h = Math.max(96, Math.min(maxH, Math.round((canvas.clientHeight || maxH) * 0.50)));
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
           canvas.height = h;
