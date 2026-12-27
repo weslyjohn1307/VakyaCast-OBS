@@ -67,3 +67,16 @@ test('WCAG 2.3.1 BPM Clamping & Tap-Tempo Meter stay strictly <= 1.2Hz', () => {
   assert.equal(m1.bpm, 80);
   assert.ok(m1.halfNoteHz <= 1.2);
 });
+
+test('ADR-005 / Chrome Freeze Prevention: Shader main() calls evalScene() ONCE per pixel and enforces single-rAF cancellation', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'vendor/vakyacast_shader_engine.js'), 'utf8');
+  const mainStart = src.lastIndexOf('void main()');
+  const mainBody = src.slice(mainStart, src.indexOf('`;', mainStart));
+  const evalCalls = (mainBody.match(/evalScene\(/g) || []).length;
+  assert.equal(evalCalls, 1, `main() must call evalScene() exactly ONCE per pixel (found ${evalCalls})`);
+  assert.ok(src.includes('cancelAnimationFrame(ctrl.rafId)'), 'syncCanvas must cancel previous rAF before rescheduling');
+  assert.ok(src.includes('ctrl.gen = (ctrl.gen || 0) + 1'), 'syncCanvas must guard against stale rAF closures');
+
+  const labSrc = fs.readFileSync(path.join(ROOT, 'src/modules/05_backdrop_lab.js'), 'utf8');
+  assert.ok(labSrc.includes('cancelAnimationFrame(ctrl.rafId)'), 'legacy backdrop lab must cancel previous rAF before rescheduling');
+});

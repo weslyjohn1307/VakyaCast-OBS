@@ -397,17 +397,20 @@
       ctrl.scaleVal = scaleVal;
       ctrl.speed = speedVal / 36;
 
-      const drawFrame = (ts, forceNow = false) => {
-        if (!canvas.isConnected) { ctrl.running = false; return; }
-        // Lightweight Live-Safe GPU budget (30 FPS output / 24 FPS preview, max 960x540 / 480x270)
+      // Strict single-rAF invariant (cancels any prior queued frame before rescheduling!)
+      if (ctrl.rafId) {
+        cancelAnimationFrame(ctrl.rafId);
+        ctrl.rafId = 0;
+      }
+      ctrl.gen = (ctrl.gen || 0) + 1;
+      const myGen = ctrl.gen;
+
+      const renderOnce = (ts) => {
+        if (!canvas.isConnected || ctrl.gen !== myGen) return;
         const inPreview = Boolean(canvas.closest('#previewLowerThirdMount'));
-        if (!forceNow && ctrl.lastRenderTs && (ts - ctrl.lastRenderTs) < (inPreview ? 40 : 32)) {
-          if (ctrl.running && ctrl.speed > 0) ctrl.rafId = requestAnimationFrame(drawFrame);
-          return;
-        }
-        const maxW = inPreview ? 480 : 960;
-        const maxH = inPreview ? 270 : 540;
-        const w = Math.max(240, Math.min(maxW, Math.round((canvas.clientWidth || maxW) * 0.50)));
+        const maxW = inPreview ? 384 : 960;
+        const maxH = inPreview ? 216 : 540;
+        const w = Math.max(200, Math.min(maxW, Math.round((canvas.clientWidth || maxW) * 0.50)));
         const h = Math.max(96, Math.min(maxH, Math.round((canvas.clientHeight || maxH) * 0.50)));
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
@@ -430,25 +433,36 @@
         ctrl.gl.uniform1f(ctrl.uBokeh, typeof ctrl.preset.bokehAmt === 'number' ? ctrl.preset.bokehAmt : 0.35);
         ctrl.gl.uniform1f(ctrl.uLight, ctrl.preset.isLight ? 1.0 : 0.0);
         ctrl.gl.drawArrays(ctrl.gl.TRIANGLES, 0, 6);
-        if (ctrl.running && ctrl.speed > 0) {
-          ctrl.rafId = requestAnimationFrame(drawFrame);
+      };
+
+      const rafLoop = (ts) => {
+        ctrl.rafId = 0;
+        if (!canvas.isConnected || ctrl.gen !== myGen || !ctrl.running) {
+          ctrl.running = false;
+          return;
+        }
+        const inPreview = Boolean(canvas.closest('#previewLowerThirdMount'));
+        if (typeof document !== 'undefined' && document.hidden && inPreview) {
+          ctrl.running = false;
+          return;
+        }
+        if (!ctrl.lastRenderTs || (ts - ctrl.lastRenderTs) >= (inPreview ? 48 : 32)) {
+          renderOnce(ts);
+        }
+        if (ctrl.running && ctrl.gen === myGen && ctrl.speed > 0) {
+          ctrl.rafId = requestAnimationFrame(rafLoop);
         } else {
           ctrl.running = false;
         }
       };
 
       if (isActive && ctrl.speed > 0) {
-        if (!ctrl.running) {
-          ctrl.running = true;
-          ctrl.lastTs = 0;
-          ctrl.rafId = requestAnimationFrame(drawFrame);
-        } else {
-          drawFrame(performance.now(), true);
-        }
+        ctrl.running = true;
+        renderOnce(performance.now());
+        ctrl.rafId = requestAnimationFrame(rafLoop);
       } else {
         ctrl.running = false;
-        if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
-        drawFrame(performance.now(), true);
+        renderOnce(performance.now());
       }
     }
 
