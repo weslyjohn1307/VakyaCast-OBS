@@ -76,6 +76,9 @@
         if (lyricsVerifiedOverrides[id]) return lyricsVerifiedOverrides[id];
         return lyricsCatalog.find(s => s.id === id) || null;
       }
+      if (window.VakyaCastV2) {
+        window.VakyaCastV2.getLyricsSongById = getLyricsSongById;
+      }
 
       function getSectionBadgeClass(label) {
         const l = String(label || 'V1').toUpperCase();
@@ -222,18 +225,32 @@
           }
         }
 
-        // Update Lower-Third Sub-Step indicator badge (e.g. LT 1/2 when 4-line hymn splits into 2+2)
+        // Update Sub-Step indicator badge across ALL modes (Lower-Third maxLines OR Full-Screen/Split 2L/4L density!)
         const subBadge = document.getElementById('lyricsLtSubStepBadge');
         if (subBadge) {
           const cleanTxt = state.lyricsStripChords ? stripChordProTags(state.lyricsText || '') : (state.lyricsText || '');
-          const chunks = getLowerThirdSubChunks(cleanTxt, state.lyricsLtMaxLines || 2);
-          if (isLyrLt && chunks.length > 1) {
-            subBadge.textContent = `LT ${(state.lyricsSubStepIdx || 0) + 1}/${chunks.length}`;
+          const chunks = getActiveLyricsChunksForText(cleanTxt);
+          if (chunks.length > 1) {
+            const prefix = isLyrLt ? 'LT' : (state.lyricsDensityMode || 'auto').toUpperCase();
+            subBadge.textContent = `${prefix} ${(state.lyricsSubStepIdx || 0) + 1}/${chunks.length}`;
             subBadge.classList.remove('hidden');
           } else {
             subBadge.classList.add('hidden');
           }
         }
+      }
+
+      function getActiveLyricsChunksForText(rawText) {
+        const clean = state.lyricsStripChords ? stripChordProTags(rawText || '') : (rawText || '');
+        if ((state.lyricsMode || 'full_screen') === 'lower_third') {
+          return getLowerThirdSubChunks(clean, state.lyricsLtMaxLines || 2);
+        }
+        const dm = state.lyricsDensityMode || 'auto';
+        if (dm !== 'auto' && window.VakyaCastV2?.lyricsCues?.chunkByDensity) {
+          return window.VakyaCastV2.lyricsCues.chunkByDensity(clean, dm);
+        }
+        const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+        return lines.length ? [lines] : [[]];
       }
 
       function applyActiveLyricsSlide(song, slideIdx, autoAir = false, subStepIdx = 0) {
@@ -262,12 +279,19 @@
       }
 
       function showLyricsOnAir() {
-        // Strict 3-Way Mutual Exclusion: Bible, Media & Title go OFF AIR automatically
-        stopMessageTitleHard();
-        state.isLive = false;
-        state.mediaIsLive = false;
+        // Declarative RulesEngine Mutual Exclusion (allows Lyrics LT + Media Split Picture simultaneously!)
+        const lMode = state.lyricsMode || 'full_screen';
+        const targetSurface = lMode === 'lower_third' ? 'lyrics_lt' : 'lyrics_fs';
+        if (window.VakyaCastV2?.store) {
+          window.VakyaCastV2.store.dispatch('ON_AIR_TRANSITION', { surface: targetSurface }, state);
+          if (!state.mediaIsLive) stopMessageTitleHard();
+        } else {
+          stopMessageTitleHard();
+          state.isLive = false;
+          state.mediaIsLive = false;
+          state.lyricsIsLive = true;
+        }
         clearAutoHideTimers();
-        state.lyricsIsLive = true;
         state.lyricsClearText = false;
         if (!state.lyricsSongId && lyricsCatalog.length) {
           const firstTe = lyricsCatalog.find(s => s.book === 'teluguSongs') || lyricsCatalog[0];
@@ -285,15 +309,23 @@
       function hideLyricsOffAir(shouldReturnCamera = true) {
         const wasLive = state.lyricsIsLive;
         const wasSceneOv = wasLive && state.lyricsMode === 'scene_overlay';
-        state.lyricsIsLive = false;
-        state.lyricsClearText = false;
-        syncLyricsUiPills();
-        renderAll();
-        if (shouldReturnCamera && wasSceneOv && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
-          const camScene = (state.obsCameraScene || 'Center Stage').trim();
-          if (camScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(camScene);
+        const commitHide = () => {
+          state.lyricsIsLive = false;
+          state.lyricsClearText = false;
+          syncLyricsUiPills();
+          renderAll();
+          if (shouldReturnCamera && wasSceneOv && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
+            const camScene = (state.obsCameraScene || 'Center Stage').trim();
+            if (camScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(camScene);
+          }
+          if (wasLive) showToast('Lyrics Hidden (OFF AIR)');
+        };
+        const lNode = document.querySelector('#previewVirtual1080Stage .fs-wrapper.fs-visible[data-fs-mode="lyrics"], #previewVirtual1080Stage .lt-wrapper.lt-visible');
+        if (wasLive && lNode && window.VakyaCastV2?.compositor?.fadeOutAndClear) {
+          window.VakyaCastV2.compositor.fadeOutAndClear(lNode, commitHide, 220, false);
+        } else {
+          commitHide();
         }
-        if (wasLive) showToast('Lyrics Hidden (OFF AIR)');
       }
 
       function stepLyricsSlide(delta) {
@@ -301,25 +333,21 @@
         const playSlides = getSongPlaybackSlides(song);
         if (!song || !playSlides.length) return;
         state.lyricsClearText = false;
-        // Smart 2-Line Lower-Third Sub-Stepping (e.g. 4-line Amazing Grace steps 1a -> 1b before Slide 2!)
-        if (state.lyricsMode === 'lower_third') {
-          const cleanTxt = state.lyricsStripChords ? stripChordProTags(state.lyricsText || '') : (state.lyricsText || '');
-          const chunks = getLowerThirdSubChunks(cleanTxt, state.lyricsLtMaxLines || 2);
-          const curSub = state.lyricsSubStepIdx || 0;
-          if (delta > 0 && curSub + 1 < chunks.length) {
-            applyActiveLyricsSlide(song, state.lyricsSlideIdx, false, curSub + 1);
-            return;
-          }
-          if (delta < 0 && curSub > 0) {
-            applyActiveLyricsSlide(song, state.lyricsSlideIdx, false, curSub - 1);
-            return;
-          }
+        // Universal Sub-Stepping across ALL modes (Lower-Third maxLines AND Full-Screen / Split 2L & 4L density!)
+        const chunks = getActiveLyricsChunksForText(state.lyricsText || '');
+        const curSub = state.lyricsSubStepIdx || 0;
+        if (delta > 0 && curSub + 1 < chunks.length) {
+          applyActiveLyricsSlide(song, state.lyricsSlideIdx, false, curSub + 1);
+          return;
+        }
+        if (delta < 0 && curSub > 0) {
+          applyActiveLyricsSlide(song, state.lyricsSlideIdx, false, curSub - 1);
+          return;
         }
         const nextIdx = Math.max(0, Math.min(playSlides.length - 1, (state.lyricsSlideIdx || 0) + delta));
         let targetSub = 0;
-        if (delta < 0 && state.lyricsMode === 'lower_third' && nextIdx !== state.lyricsSlideIdx) {
-          const prevTxt = state.lyricsStripChords ? stripChordProTags(playSlides[nextIdx].text || '') : (playSlides[nextIdx].text || '');
-          const prevChunks = getLowerThirdSubChunks(prevTxt, state.lyricsLtMaxLines || 2);
+        if (delta < 0 && nextIdx !== state.lyricsSlideIdx) {
+          const prevChunks = getActiveLyricsChunksForText(playSlides[nextIdx].text || '');
           targetSub = Math.max(0, prevChunks.length - 1);
         }
         applyActiveLyricsSlide(song, nextIdx, false, targetSub);
@@ -1420,7 +1448,12 @@
     function enableFullscreenOverlayMode(showExitBtn) {
       document.body.classList.add('obs-overlay-mode');
       document.getElementById('appRoot').classList.add('hidden');
-      document.getElementById('pureOverlayRoot').classList.remove('hidden');
+      const ovRoot = document.getElementById('pureOverlayRoot');
+      const ovAnchor = document.getElementById('pureOverlayAnchor');
+      ovRoot.classList.remove('hidden');
+      if (ovRoot && ovAnchor && window.VakyaCastV2?.virtualStage) {
+        window.VakyaCastV2.virtualStage.registerVirtualStage(ovRoot, ovAnchor, 'contain');
+      }
       if (showExitBtn) {
         document.getElementById('btnExitOverlayTest').classList.remove('hidden');
       }

@@ -1529,36 +1529,43 @@
 
           <!-- LYRICS WORKSPACE: 4-TIER WORSHIP OPERATOR STUDIO (COMPLETELY SEPARATED FROM BIBLE & MEDIA) -->
           <div id="panelLyrics" class="hidden flex-1 flex flex-col gap-2 text-xs">
-            <!-- TIER 1: LIVE ACTION + MODE SWITCHER + INTERLUDE CLEAR-TEXT -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/[0.07]">
-              <div class="flex items-center gap-1.5">
-                <span id="lyricsLiveStatusPill" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.05] text-zinc-400 border border-white/[0.08]">
-                  ○ OFF AIR
-                </span>
-                <div class="inline-flex rounded-lg bg-[#09090b] p-0.5 border border-white/[0.08]">
-                  <button type="button" data-lyrics-mode="full_screen" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Full-Screen</button>
-                  <button type="button" data-lyrics-mode="lower_third" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Lower-Third</button>
-                  <button type="button" data-lyrics-mode="scene_overlay" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Scene Overlay</button>
+            <!-- TIER 1: LIVE ACTION + MODE SWITCHER + DENSITY + STAGE MONITOR (2 Calm Aligned Rows) -->
+            <div class="flex flex-col gap-1.5 pb-2 border-b border-white/[0.07]">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span id="lyricsLiveStatusPill" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.05] text-zinc-400 border border-white/[0.08]">
+                    ○ OFF AIR
+                  </span>
+                  <div class="inline-flex rounded-lg bg-[#09090b] p-0.5 border border-white/[0.08]">
+                    <button type="button" data-lyrics-mode="full_screen" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Full-Screen</button>
+                    <button type="button" data-lyrics-mode="lower_third" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Lower-Third</button>
+                    <button type="button" data-lyrics-mode="scene_overlay" class="lyrics-mode-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Scene Overlay</button>
+                  </div>
                 </div>
-                <div class="inline-flex rounded-lg bg-[#09090b] p-0.5 border border-white/[0.08]" title="Live stanza density (splits long verses cleanly without editing song)">
-                  <button type="button" data-lyrics-density="auto" class="lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Auto</button>
-                  <button type="button" data-lyrics-density="2l" class="lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">2L</button>
-                  <button type="button" data-lyrics-density="4l" class="lyrics-density-btn px-1.5 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">4L</button>
+                <div class="flex items-center gap-1.5">
+                  <button id="btnLyricsPrevSlide" type="button" class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[11px] transition" title="Previous Slide (←)">◀</button>
+                  <button id="btnLyricsNextSlide" type="button" class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[11px] transition" title="Next Slide (→)">▶</button>
+                  <button id="btnLyricsShowAir" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition">
+                    ▶ Show Lyrics
+                  </button>
+                  <button id="btnLyricsClearText" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 border border-white/[0.09] text-[11px] font-medium transition" title="Fade out lyrics only, keep moving Sanctuary backdrop on TV (Interlude)">
+                    Interlude
+                  </button>
+                  <button id="btnLyricsHideAir" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 border border-white/[0.09] text-xs font-medium transition">
+                    Hide
+                  </button>
                 </div>
-                <button id="btnOpenStageConfidence" type="button" class="px-2 py-0.5 rounded-md bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[10px] font-medium transition" title="Open Rear Stage Confidence Monitor (?mode=stage) for worship band & chords">Stage</button>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button id="btnLyricsPrevSlide" type="button" class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[11px] transition" title="Previous Slide (←)">◀</button>
-                <button id="btnLyricsNextSlide" type="button" class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[11px] transition" title="Next Slide (→)">▶</button>
-                <button id="btnLyricsShowAir" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition">
-                  ▶ Show Lyrics
-                </button>
-                <button id="btnLyricsClearText" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 border border-white/[0.09] text-[11px] font-medium transition" title="Fade out lyrics only, keep moving Sanctuary backdrop on TV (Interlude)">
-                  Interlude
-                </button>
-                <button id="btnLyricsHideAir" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 border border-white/[0.09] text-xs font-medium transition">
-                  Hide
-                </button>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] text-zinc-500 font-medium">Lines:</span>
+                  <div class="inline-flex rounded-lg bg-[#09090b] p-0.5 border border-white/[0.08]" title="Live stanza density (steps 1/2 -> 2/2 cleanly across all modes)">
+                    <button type="button" data-lyrics-density="auto" class="lyrics-density-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Auto</button>
+                    <button type="button" data-lyrics-density="2l" class="lyrics-density-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">2L</button>
+                    <button type="button" data-lyrics-density="4l" class="lyrics-density-btn px-2 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">4L</button>
+                  </div>
+                </div>
+                <button id="btnOpenStageConfidence" type="button" class="px-2.5 py-0.5 rounded-md bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.08] text-[10px] font-medium transition" title="Open Rear Stage Confidence Monitor (?mode=stage) for worship band & chords">Rear Stage Monitor</button>
               </div>
             </div>
 

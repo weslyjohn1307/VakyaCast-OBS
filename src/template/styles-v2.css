@@ -2,15 +2,31 @@
  * VakyaCast v2 Broadcast Presentation, Worship Cues, Stage Monitor & Dual HUD
  * ============================================================================ */
 
-/* Lyrics v2 Worship Cue Badges */
+/* Lyrics v2 Worship Cue Badges & True Alignment (Never inherit flex-col justify-content!) */
 .vc-lyric-line {
   width: 100%;
   display: inline-flex;
   align-items: baseline;
-  justify-content: inherit;
+  justify-content: center;
+  text-align: center;
   flex-wrap: nowrap;
   gap: 0.35em;
   overflow-wrap: break-word;
+}
+.text-left .vc-lyric-line,
+.items-start .vc-lyric-line {
+  justify-content: flex-start;
+  text-align: left;
+}
+.vc-lyric-center-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(ellipse 76% 62% at 50% 50%, rgba(2, 4, 10, 0.42) 0%, rgba(2, 4, 10, 0.14) 58%, transparent 100%);
+}
+.fs-theme-light .vc-lyric-center-scrim {
+  background: radial-gradient(ellipse 76% 62% at 50% 50%, rgba(250, 248, 244, 0.36) 0%, transparent 100%);
 }
 .vc-lyric-line-wrap {
   display: block;
@@ -18,6 +34,7 @@
 }
 .vc-lyric-secondary-line {
   display: block;
+  width: 100%;
   font-size: 0.64em;
   font-weight: 500;
   opacity: 0.80;
@@ -30,73 +47,77 @@
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  font-size: 0.38em;
+  font-size: 0.36em;
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1;
-  padding: 0.32em 0.62em;
-  border-radius: 999px;
+  padding: 0.30em 0.56em;
+  border-radius: 4px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .vc-lyric-repeat-badge {
-  background: rgba(251, 191, 36, 0.20);
-  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.52);
   color: #fde68a;
 }
 .vc-lyric-return-badge {
-  background: rgba(56, 189, 248, 0.18);
-  border: 1px solid rgba(56, 189, 248, 0.48);
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.44);
   color: #bae6fd;
 }
 .fs-theme-light .vc-lyric-repeat-badge {
-  background: rgba(180, 83, 9, 0.14);
-  border-color: rgba(180, 83, 9, 0.40);
+  background: rgba(180, 83, 9, 0.12);
+  border-color: rgba(180, 83, 9, 0.38);
   color: #92400e;
 }
 .fs-theme-light .vc-lyric-return-badge {
-  background: rgba(3, 105, 161, 0.12);
-  border-color: rgba(3, 105, 161, 0.36);
+  background: rgba(3, 105, 161, 0.10);
+  border-color: rgba(3, 105, 161, 0.34);
   color: #075985;
 }
 
-/* Native Section Pill & Editorial Rule */
+/* Sharp Architectural Broadcast Tag (Zero AI-slop rounded-full SaaS pills) */
+.vc-broadcast-tag,
 .vc-lyric-section-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.24em 0.72em;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.10);
+  padding: 0.18em 0.54em;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.24);
-  font-size: 0.72em;
+  font-size: 0.58em;
   font-weight: 700;
   letter-spacing: 0.04em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
+.fs-theme-light .vc-broadcast-tag,
 .fs-theme-light .vc-lyric-section-pill {
-  background: rgba(15, 23, 42, 0.08);
-  border-color: rgba(15, 23, 42, 0.20);
+  background: rgba(15, 23, 42, 0.07);
+  border-color: rgba(15, 23, 42, 0.22);
   color: #1e293b;
 }
 
-/* Arrangement Progress Strip */
+/* Whisper-Quiet Arrangement Progress Strip (Bottom Safe Edge) */
 .vc-lyric-progress-strip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 6px;
-  opacity: 0.72;
+  margin-top: 10px;
+  opacity: 0.78;
 }
 .vc-lyric-prog-item {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 999px;
-  color: rgba(226, 232, 240, 0.60);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 2px 9px;
+  border-radius: 4px;
+  color: rgba(226, 232, 240, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   font-variant-numeric: tabular-nums;
 }
 .vc-lyric-prog-item.active {
-  color: #0b0b0e;
+  color: #09090b;
   background: #fde68a;
   border-color: #fde68a;
 }
@@ -148,16 +169,28 @@
   flex-shrink: 0;
 }
 
-/* Dual Preview + Program Monitor */
+/* 2-Up Side-by-Side Broadcast Switcher (Preview Green Left | Program Red Right) */
+.vc-monitors-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+.vc-monitors-grid.vc-monitors-dual-active {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.vc-dual-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
 .vc-preview-staged-ring {
   border-color: rgba(16, 185, 129, 0.55) !important;
   box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.28);
 }
 .vc-dual-program-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 4px;
+  margin-top: 0;
 }
 .vc-dual-label {
   display: inline-flex;
@@ -166,6 +199,15 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
+}
+.vc-dual-label-pvw {
+  color: #6ee7b7;
+}
+.vc-dual-dot-pvw {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #10b981;
 }
 .vc-dual-label-pgm {
   color: #fda4af;

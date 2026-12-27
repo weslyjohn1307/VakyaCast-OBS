@@ -513,12 +513,24 @@
         const effTexOp = texKey === 'xmas_manger_silhouette' ? Math.min(0.72, texOp * 2.5) : texOp;
         const preset = resolveShaderPresetObj(renderState.fsShaderPreset);
         const isLightCanvas = (renderState.fsBackdropSource === 'shader' && preset.isLight);
+        // Dynamic WCAG AAA readability guard via RulesEngine (auto-lifts scrim if bright custom background hurts legibility)
+        let effDimmerPct = Math.max(0, Math.min(85, parseInt(renderState.fsDimmer, 10) ?? 24));
+        if (window.VakyaCastV2?.rules?.evaluateReadability && !isLightCanvas) {
+          const baseLum = renderState.fsBackdropSource === 'media'
+            ? (Number(renderState.fsCustomBgLum) || 0.25)
+            : (Number(preset.baseLum) || 0.04);
+          const readCheck = window.VakyaCastV2.rules.evaluateReadability(baseLum, true, effDimmerPct);
+          if (!readCheck.safe && readCheck.recommendedDimmer > effDimmerPct) {
+            effDimmerPct = readCheck.recommendedDimmer;
+          }
+        }
+        const effDimmer = effDimmerPct / 100;
         const scrimRgba = isLightCanvas
-          ? `rgba(248, 246, 240, ${(dimmer * 0.55).toFixed(3)})`
-          : `rgba(4, 6, 12, ${dimmer.toFixed(3)})`;
+          ? `rgba(248, 246, 240, ${(effDimmer * 0.55).toFixed(3)})`
+          : `rgba(4, 6, 12, ${effDimmer.toFixed(3)})`;
         const vignetteCss = isLightCanvas
-          ? `background: radial-gradient(ellipse at center, ${scrimRgba} 0%, rgba(235,230,220,${Math.min(0.45, dimmer * 0.6).toFixed(3)}) 100%);`
-          : `background: radial-gradient(ellipse at center, ${scrimRgba} 0%, rgba(2,4,10,${Math.min(0.92, dimmer + 0.22).toFixed(3)}) 100%);`;
+          ? `background: radial-gradient(ellipse at center, ${scrimRgba} 0%, rgba(235,230,220,${Math.min(0.45, effDimmer * 0.6).toFixed(3)}) 100%);`
+          : `background: radial-gradient(ellipse at center, ${scrimRgba} 0%, rgba(2,4,10,${Math.min(0.92, effDimmer + 0.22).toFixed(3)}) 100%);`;
         container.querySelectorAll('.fs-backdrop-layer').forEach((layer) => {
           window.VakyaCastV2.videoDeck.updateBackdropUniformsInPlace(layer, {
             blurPx,
@@ -745,8 +757,12 @@
         if (paged.isPaginated && paged.activeVerses.length) {
           effVerseStart = paged.activeVerses[0].num;
           effVerseEnd = paged.activeVerses[paged.activeVerses.length - 1].num;
-          pageBadgeHtml = ` <span class="vc-lyric-section-pill" style="font-size:0.55em;vertical-align:middle;">${escapeHtml(paged.pageBadge)}</span>`;
-          if (window.VakyaCastV2) window.VakyaCastV2._lastBiblePagination = { total: paged.totalPages, idx: paged.activePageIdx, range: `${renderState.verseStart}-${renderState.verseEnd}` };
+          pageBadgeHtml = ` <span class="vc-broadcast-tag" style="vertical-align:middle;">${escapeHtml(paged.pageBadge)}</span>`;
+          if (!renderState.customOverride) {
+            mainCitation = getFormattedCitation(renderState.bookId, renderState.chapter, effVerseStart, effVerseEnd, renderState.lang, false);
+            englishParallel = getEnglishParallelCitation(renderState.bookId, renderState.chapter, effVerseStart, effVerseEnd, false);
+          }
+          if (window.VakyaCastV2) window.VakyaCastV2._lastBiblePagination = { total: paged.totalPages, idx: paged.activePageIdx, range: `${renderState.verseStart}–${renderState.verseEnd}` };
         } else if (window.VakyaCastV2) {
           window.VakyaCastV2._lastBiblePagination = null;
         }

@@ -137,9 +137,21 @@
       const sectionLabelTxt = (sectionBadgeMode !== 'off' && renderState.lyricsSection && cuesApi)
         ? cuesApi.getSectionLabel(renderState.lyricsSection, isTeluguSong)
         : '';
-      const sectionPillHtml = sectionLabelTxt
-        ? `<span class="vc-lyric-section-pill">${escapeHtml(sectionLabelTxt)}${densityChunks.length > 1 ? ` ${activeDenseIdx + 1}/${densityChunks.length}` : ''}</span>`
+      const sectionTagHtml = sectionLabelTxt
+        ? `<span class="vc-broadcast-tag">${escapeHtml(sectionLabelTxt)}${densityChunks.length > 1 ? ` ${activeDenseIdx + 1}/${densityChunks.length}` : ''}</span>`
         : '';
+      // Arrangement Progress Strip (C1  V1  [C1]  V2) via V2.lyricsCues.buildProgressMeta
+      let progressStripHtml = '';
+      const lookupSong = window.VakyaCastV2?.getLyricsSongById || (typeof getLyricsSongById === 'function' ? getLyricsSongById : null);
+      if (showProgressStrip && cuesApi && lookupSong && renderState.lyricsSongId) {
+        const activeSongObj = lookupSong(renderState.lyricsSongId);
+        if (activeSongObj && Array.isArray(activeSongObj.slides) && activeSongObj.slides.length > 1) {
+          const pMeta = cuesApi.buildProgressMeta(activeSongObj.slides, renderState.lyricsSlideIdx || 0, activeSongObj.sequence);
+          if (pMeta.items.length > 1 && pMeta.items.length <= 16) {
+            progressStripHtml = `<div class="vc-lyric-progress-strip">${pMeta.items.map(it => `<span class="vc-lyric-prog-item ${it.active ? 'active' : ''}">${escapeHtml(it.label)}</span>`).join('')}</div>`;
+          }
+        }
+      }
 
       const stagedBadge = isStagedPreview
         ? `<div class="vc-staged-preview-badge absolute top-6 left-6 z-40 px-5 py-2 rounded-xl bg-zinc-900/90 border border-white/15 text-[24px] font-semibold tracking-wider text-zinc-200 uppercase">LYRICS PREVIEW • OFF AIR</div>`
@@ -292,10 +304,10 @@
             <div class="fs-inner-stage relative z-10 w-full flex flex-col gap-3" data-fs-content-key="${escapeHtml(scContentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.3s ease;">
               ${renderState.lyricsShowHeader && renderState.lyricsTitle ? `
                 <div style="color: ${scAccent}; font-size: 3.4cqi; font-weight: 800; line-height: 1.38; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.32em;">
-                  ${lyrStarInline}${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} ` : ''}${escapeHtml(renderState.lyricsTitle)} ${sectionPillHtml}
+                  ${lyrStarInline}${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} ` : ''}${escapeHtml(renderState.lyricsTitle)} ${sectionTagHtml}
                 </div>
                 <div style="width: 100%; height: 1px; background: linear-gradient(90deg, ${scAccent}aa 0%, ${scHair} 55%, transparent 100%);"></div>
-              ` : (sectionPillHtml ? `<div style="color: ${scAccent}; font-size: 2.8cqi;">${sectionPillHtml}</div>` : '')}
+              ` : ''}
               <div class="fs-stage-verse w-full flex flex-col items-start text-left" data-autofit-target="lyrics" data-autofit-split="1" data-autofit-lines="${parsedLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${scTextCol}; font-size: ${textCqi}; font-weight: 700; letter-spacing: ${isTeluguSong ? '0' : '-0.01em'};">
                 ${linesHtml}
               </div>
@@ -344,24 +356,26 @@
         ${stagedBadge}
         <div class="fs-wrapper ${animClass} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
           ${backdropLayerMarkup}
+          <div class="vc-lyric-center-scrim"></div>
           <div class="fs-inner-stage relative z-10 w-full flex flex-col ${alignCls}" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.32s ease; gap: ${(1.5 * lScale).toFixed(3)}rem;">
             ${(renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
               <div class="fs-stage-ref inline-flex flex-wrap items-center gap-3" style="padding-bottom: ${(0.45 * lScale).toFixed(3)}rem; border-bottom: 1px solid ${isLightCanvas ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.20)'};">
                 ${lyrStarInline}<span style="color: ${badgeColor}; font-size: ${headerSizeRem}rem; font-weight: 700; line-height: 1.38;">
-                  ${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} · ` : ''}${escapeHtml(renderState.lyricsTitle)}
-                </span>${sectionPillHtml}
+                  ${renderState.lyricsSongNum ? `#${escapeHtml(renderState.lyricsSongNum)} — ` : ''}${escapeHtml(renderState.lyricsTitle)}
+                </span>${sectionTagHtml}
               </div>
-            ` : (sectionPillHtml ? `<div class="fs-stage-ref" style="color: ${badgeColor}; font-size: ${headerSizeRem}rem;">${sectionPillHtml}</div>` : '')}
+            ` : ''}
             <div class="fs-mask w-full">
               <div class="fs-stage-verse w-full flex flex-col ${alignCls}" data-autofit-target="lyrics" data-autofit-lines="${parsedLines.length}" data-autofit-zoom="${scaleMult}" style="color: ${textColor}; font-size: ${lyricSizeRem}rem; font-weight: 700; letter-spacing: ${activeTrack};">
                 ${linesHtml}
               </div>
             </div>
             ${renderState.lyricsShowNextCue ? `
-              <div style="color: ${isLightCanvas ? 'rgba(15,23,42,0.52)' : 'rgba(226,232,240,0.58)'}; font-size: ${cueSizeRem}rem; font-weight: 500; line-height: 1.4; margin-top: ${(1.0 * lScale).toFixed(3)}rem;">
+              <div style="color: ${isLightCanvas ? 'rgba(15,23,42,0.56)' : 'rgba(226,232,240,0.62)'}; font-size: ${cueSizeRem}rem; font-weight: 500; line-height: 1.4; margin-top: ${(0.9 * lScale).toFixed(3)}rem;">
                 ${nextCueRaw ? `Next: ${escapeHtml(nextCueRaw)}` : '▪ End'}
               </div>
             ` : ''}
+            ${progressStripHtml}
           </div>
         </div>
       `;
@@ -437,8 +451,38 @@
         const edgeBorder = isLeftPanel
           ? `border-right: 1px solid ${hairlineColor};`
           : `border-left: 1px solid ${hairlineColor};`;
-        const teProcessed = buildProcessedVerseOverlayHtml(renderState.bookId, renderState.chapter, renderState.verseStart, renderState.verseEnd, renderState.wholeChapter, 'te', renderState);
-        const enProcessed = buildProcessedVerseOverlayHtml(renderState.bookId, renderState.chapter, renderState.verseStart, renderState.verseEnd, renderState.wholeChapter, 'en', renderState);
+        let splitVs = renderState.verseStart;
+        let splitVe = renderState.verseEnd;
+        let splitPageTag = '';
+        let splitMainCit = mainCitation;
+        let splitEnCit = englishParallel;
+        if (!renderState.wholeChapter && renderState.verseStart && renderState.verseEnd && renderState.verseEnd > renderState.verseStart && renderState.bibleAutoPaginate !== false && window.VakyaCastV2?.biblePager) {
+          const rObjs = [];
+          for (let vn = renderState.verseStart; vn <= renderState.verseEnd; vn++) {
+            rObjs.push({
+              num: vn,
+              te: typeof getCombinedVerseText === 'function' ? getCombinedVerseText(renderState.bookId, renderState.chapter, vn, vn, false, 'te') : '',
+              en: typeof getCombinedVerseText === 'function' ? getCombinedVerseText(renderState.bookId, renderState.chapter, vn, vn, false, 'en') : ''
+            });
+          }
+          const spPg = window.VakyaCastV2.biblePager.paginateVerseRange(rObjs, {
+            enabled: true,
+            versesPerPage: renderState.bibleVersesPerPage || 2,
+            pageIndex: renderState.biblePageIndex || 0
+          });
+          if (spPg.isPaginated && spPg.activeVerses.length) {
+            splitVs = spPg.activeVerses[0].num;
+            splitVe = spPg.activeVerses[spPg.activeVerses.length - 1].num;
+            splitPageTag = ` <span class="vc-broadcast-tag">${escapeHtml(spPg.pageBadge)}</span>`;
+            if (!renderState.customOverride) {
+              splitMainCit = getFormattedCitation(renderState.bookId, renderState.chapter, splitVs, splitVe, renderState.lang, false);
+              splitEnCit = getEnglishParallelCitation(renderState.bookId, renderState.chapter, splitVs, splitVe, false);
+            }
+            window.VakyaCastV2._lastBiblePagination = { total: spPg.totalPages, idx: spPg.activePageIdx, range: `${renderState.verseStart}–${renderState.verseEnd}` };
+          }
+        }
+        const teProcessed = buildProcessedVerseOverlayHtml(renderState.bookId, renderState.chapter, splitVs, splitVe, renderState.wholeChapter, 'te', renderState);
+        const enProcessed = buildProcessedVerseOverlayHtml(renderState.bookId, renderState.chapter, splitVs, splitVe, renderState.wholeChapter, 'en', renderState);
         const isDual = ltMode === 'ref_dual';
         const isEnOnly = ltMode === 'ref_en';
         const primaryLen = isEnOnly ? enProcessed.charLength : (isDual ? Math.max(teProcessed.charLength, enProcessed.charLength) : teProcessed.charLength);
@@ -453,7 +497,7 @@
           else if (primaryLen <= 320) { baseRefRem = 2.90; baseTeRem = 2.30; baseEnRem = 1.95; }
           else { baseRefRem = 2.55; baseTeRem = 1.88; baseEnRem = 1.60; }
         }
-        const headerPrimaryText = isEnOnly ? englishParallel : mainCitation;
+        const headerPrimaryText = isEnOnly ? splitEnCit : splitMainCit;
         const headerPrimaryFont = isEnOnly ? enFontStack : fontStack;
         const teHtml = styleFullScreenVerseNumbers(teProcessed.html, splitBadgeCol);
         const enHtml = styleFullScreenVerseNumbers(enProcessed.html, splitBadgeCol);
@@ -462,6 +506,7 @@
           renderState.bookId, renderState.chapter, renderState.verseStart, renderState.verseEnd,
           renderState.wholeChapter, ltMode, bLayout, panelW, renderState.theme, renderState.themeLinkShader,
           renderState.fsShaderPreset, renderState.fsBackdropSource, renderState.seasonalMotif,
+          renderState.biblePageIndex || 0, renderState.bibleAutoPaginate !== false ? 'PG1' : 'PG0',
           renderState.workbenchActionMode, renderState.highlightColor,
           (renderState.selectedTeWordIndices || []).join(','),
           (renderState.selectedEnWordIndices || []).join(','),
@@ -487,7 +532,7 @@
               <div class="fs-mask w-full">
                 <div class="fs-stage-ref w-full flex flex-col gap-0.5">
                   <span style="color: ${splitBadgeCol}; font-size: ${(baseRefRem * eff).toFixed(3)}rem; font-weight: 800; line-height: 1.40; letter-spacing: 0; font-family: ${headerPrimaryFont}; display: inline-flex; align-items: center; gap: 0.32em;">
-                    ${ovStarInline}${escapeHtml(headerPrimaryText)}
+                    ${ovStarInline}${escapeHtml(headerPrimaryText)}${splitPageTag}
                   </span>
                   ${(!isEnOnly && (showSub || isDual) && renderState.lang !== 'en') ? `
                     <span class="font-semibold opacity-85" style="color: ${splitSubCol}; font-size: ${(baseSubRem * eff).toFixed(3)}rem; line-height: 1.35; letter-spacing: 0.02em; font-family: ${enFontStack}; font-variant-numeric: tabular-nums;">
@@ -540,13 +585,13 @@
       const seasonalMotifKey = renderState.seasonalMotif || 'none';
       const hasSeasonalMotif = Boolean(seasonalMotifKey && seasonalMotifKey !== 'none');
       const bookSvgIcon = hasSeasonalMotif
-        ? getSeasonalMotifSvg(seasonalMotifKey, 20, 'currentColor')
+        ? getSeasonalMotifSvg(seasonalMotifKey, 22, 'currentColor', true)
         : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`;
       const ltBannerStarSvg = hasSeasonalMotif
-        ? getSeasonalMotifSvg(seasonalMotifKey, 18, theme.badgeColor)
+        ? getSeasonalMotifSvg(seasonalMotifKey, 20, theme.badgeColor, true)
         : '';
       const ltCornerAccentSvg = (hasSeasonalMotif && renderState.seasonalCornerAccent)
-        ? getSeasonalMotifSvg(seasonalMotifKey, 46, theme.badgeColor)
+        ? getSeasonalMotifSvg(seasonalMotifKey, 46, theme.badgeColor, true)
         : '';
       const ltDynBg = buildCardBackdropLayerIfDynamic(renderState, isLtLight);
       const ltTextShadow = (ltDynBg && !isLtLight) ? 'text-shadow: 0 2px 12px rgba(0, 0, 0, 0.88);' : '';
@@ -562,7 +607,7 @@
         const effectiveScale = baseScale * 1.32;
         return `
           ${mediaMarkup}
-          <div class="absolute ${posClass} z-30 transition-all duration-300" style="transform: ${isCenterPos ? `translateX(-50%) scale(${effectiveScale})` : `scale(${effectiveScale})`}; transform-origin: ${ltTransformOrigin};">
+          <div data-lt-shell="1" class="absolute ${posClass} z-30 transition-all duration-300" style="transform: ${isCenterPos ? `translateX(-50%) scale(${effectiveScale})` : `scale(${effectiveScale})`}; transform-origin: ${ltTransformOrigin};">
             <div
               class="lt-wrapper lt-broadcast-plate ${ltLightClass} ${animClass} ${ltPreviewVisClass} relative flex items-stretch"
               style="background: ${theme.cardBg}; border: 1px solid ${theme.borderColor}; border-radius: 6px; font-family: ${fontStack}; overflow: visible; ${ltTextShadow}"
@@ -638,7 +683,7 @@
       return `
         ${mediaMarkup}
         ${stageFloorScrim}
-        <div class="absolute ${posClass} z-30 transition-all duration-300" style="width: fit-content; min-width: min(560px, 84%); ${ltSafeMaxW} transform: ${isCenterPos ? `translateX(-50%) scale(${effectiveScale})` : `scale(${effectiveScale})`}; transform-origin: ${ltTransformOrigin};">
+        <div data-lt-shell="1" class="absolute ${posClass} z-30 transition-all duration-300" style="width: fit-content; min-width: min(560px, 84%); ${ltSafeMaxW} transform: ${isCenterPos ? `translateX(-50%) scale(${effectiveScale})` : `scale(${effectiveScale})`}; transform-origin: ${ltTransformOrigin};">
           <div class="lt-wrapper ${ltLightClass} ${animClass} ${ltPreviewVisClass} flex flex-col" style="font-family: ${fontStack};">
             <!-- TIER 1: DOCKED ARCHITECTURAL REFERENCE TAB (Adapts to Left / Center / Right Screen Anchor) -->
             <div class="flex items-end ${tabJustifyClass} gap-3">

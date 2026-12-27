@@ -91,7 +91,7 @@
         : '';
       topTitle = refText + pageLabel;
       mainHtml = `<div class="vc-stage-line vc-stage-bible ${isTelugu ? 'vc-stage-te' : ''}">${escapeSimple(bodyTxt || refText)}</div>`;
-      nextHtml = `<div class="vc-stage-next-lbl">${pageLabel ? 'PAGINATED • LIVE PROGRAM' : 'LIVE PROGRAM'}</div>`;
+      nextHtml = `<div class="vc-stage-next-lbl">${pageLabel ? 'PAGINATED — LIVE PROGRAM' : 'LIVE PROGRAM'}</div>`;
     }
 
     root.innerHTML = `

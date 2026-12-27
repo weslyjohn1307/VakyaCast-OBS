@@ -26,7 +26,12 @@
     const opt = MOTIF_OPTICAL_SCALE[motifKey] || { w: '1em', h: '1em' };
     let wAttr = opt.w;
     let hAttr = opt.h;
-    if (opts.sizeEm) {
+    if (opts.virtualPx && Number(opts.virtualPx) > 0) {
+      // Standalone emblem bay inside locked 1920x1080 virtual stage (preserves exact 46px corner / 24px bay mass!)
+      const basePx = Number(opts.virtualPx);
+      wAttr = Math.round(basePx * parseFloat(opt.w)) + 'px';
+      hAttr = Math.round(basePx * parseFloat(opt.h)) + 'px';
+    } else if (opts.sizeEm) {
       const m = Number(opts.sizeEm) || 1;
       const numW = parseFloat(opt.w) * m;
       const numH = parseFloat(opt.h) * m;

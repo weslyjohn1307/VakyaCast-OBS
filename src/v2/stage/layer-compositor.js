@@ -16,18 +16,23 @@
   function applyPlane3SafeRect(container, renderState) {
     if (!container || !V2.rules) return;
     const rect = V2.rules.computePlane3SafeRect(renderState);
-    const lts = container.querySelectorAll('.lt-wrapper');
-    lts.forEach((lt) => {
-      if (rect.hasSplitCollision && !lt.querySelector('.fs-anchored-bar')) {
-        lt.dataset.vcSafeRect = `${rect.left},${rect.right}`;
-        lt.style.paddingRight = Math.max(48, 1920 - rect.right) + 'px';
-        lt.style.paddingLeft = Math.max(48, rect.left) + 'px';
-        const innerCard = lt.querySelector(':scope > div');
-        if (innerCard) {
-          innerCard.style.maxWidth = rect.width + 'px';
+    // Target outer positioned Lower-Third shell and account for its CSS transform: scale(...) so it NEVER overlaps Split Media!
+    const shells = container.querySelectorAll('[data-lt-shell="1"]');
+    shells.forEach((shell) => {
+      if (rect.hasSplitCollision) {
+        const m = String(shell.style.transform || '').match(/scale\(([\d.]+)\)/);
+        const effScale = m ? Math.max(0.5, parseFloat(m[1]) || 1) : 1;
+        const safeCssWidth = Math.floor((rect.width - 28) / effScale);
+        shell.dataset.vcSafeRect = `${rect.left},${rect.right}`;
+        shell.style.maxWidth = Math.min(1080, Math.max(420, safeCssWidth)) + 'px';
+        if (rect.left > 64) {
+          shell.style.left = rect.left + 'px';
+          shell.style.right = '';
+        } else if (rect.right < 1856) {
+          shell.style.right = '';
         }
       } else {
-        delete lt.dataset.vcSafeRect;
+        delete shell.dataset.vcSafeRect;
       }
     });
   }
@@ -64,21 +69,10 @@
    */
   function updatePlane4Hud(container, isFullOverlay, renderState) {
     if (!container) return;
+    // Health status already renders cleanly in Studio's #vcMediaHealthBanner below the 16:9 viewport;
+    // keep the 16:9 broadcast canvas uncluttered (zero duplicate floating chip inside preview or overlay).
     const existing = container.querySelector(':scope > .vc-plane4-health-chip');
-    if (isFullOverlay) {
-      if (existing) existing.remove();
-      return;
-    }
-    const status = renderState?.mediaHealthStatus || 'ok';
-    const msg = renderState?.mediaHealthMessage || '';
-    if (status === 'fallback_shader' && msg) {
-      const chip = existing || document.createElement('div');
-      chip.className = 'vc-plane4-health-chip';
-      chip.textContent = msg;
-      if (!existing) container.appendChild(chip);
-    } else if (existing) {
-      existing.remove();
-    }
+    if (existing) existing.remove();
   }
 
   V2.compositor = {

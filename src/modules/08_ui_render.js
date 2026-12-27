@@ -1652,6 +1652,7 @@
       state.selectedTeWordIndices = [];
       state.selectedEnWordIndices = [];
       state.activeClauseIndex = -1;
+      state.biblePageIndex = 0;
       setNavStep('read');
       renderAll();
       showToast(`Loaded in Preview: ${getFormattedCitation()} (Enter to Air)`);

@@ -95,6 +95,15 @@
         display: flex !important;
         flex-direction: column !important;
       }
+      /* Keep Live 16:9 Output Monitor PINNED AT TOP on half-screen / tablet windows (never buried 750px below!) */
+      body[data-workspace="media"] #stagePreviewCard,
+      body[data-workspace="lyrics"] #stagePreviewCard {
+        order: 1 !important;
+      }
+      body[data-workspace="media"] #rightPanelsCard,
+      body[data-workspace="lyrics"] #rightPanelsCard {
+        order: 2 !important;
+      }
     }
     body.dock-compact-mode[data-workspace="media"] #rightColumnSection,
     body.dock-compact-mode[data-workspace="lyrics"] #rightColumnSection {

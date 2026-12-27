@@ -15,7 +15,7 @@
 
     function formatVerseSuffix(chapter, verseStart, verseEnd) {
       if (verseEnd && Number(verseEnd) > Number(verseStart)) {
-        return `${chapter}:${verseStart}-${verseEnd}`;
+        return `${chapter}:${verseStart}–${verseEnd}`;
       }
       return `${chapter}:${verseStart}`;
     }

@@ -13,7 +13,8 @@
         customOverride: state.customOverride || '',
         selectedTeWordIndices: Array.isArray(state.selectedTeWordIndices) ? state.selectedTeWordIndices.slice() : [],
         selectedEnWordIndices: Array.isArray(state.selectedEnWordIndices) ? state.selectedEnWordIndices.slice() : [],
-        activeClauseIndex: typeof state.activeClauseIndex === 'number' ? state.activeClauseIndex : -1
+        activeClauseIndex: typeof state.activeClauseIndex === 'number' ? state.activeClauseIndex : -1,
+        biblePageIndex: Math.max(0, parseInt(state.biblePageIndex, 10) || 0)
       };
     }
 
@@ -41,6 +42,7 @@
         merged.selectedTeWordIndices = Array.isArray(state.selectedTeWordIndices) ? state.selectedTeWordIndices.slice() : [];
         merged.selectedEnWordIndices = Array.isArray(state.selectedEnWordIndices) ? state.selectedEnWordIndices.slice() : [];
         merged.activeClauseIndex = typeof state.activeClauseIndex === 'number' ? state.activeClauseIndex : -1;
+        merged.biblePageIndex = Math.max(0, parseInt(state.biblePageIndex, 10) || 0);
       }
       return merged;
     }

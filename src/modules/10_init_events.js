@@ -318,6 +318,7 @@
             state.verseEnd = parsed.verseEnd;
             state.wholeChapter = Boolean(parsed.wholeChapter);
             state.customOverride = '';
+            state.biblePageIndex = 0;
             renderAll();
           }
         });
@@ -333,6 +334,7 @@
               state.verseEnd = parsed.verseEnd;
               state.wholeChapter = Boolean(parsed.wholeChapter);
               state.customOverride = '';
+              state.biblePageIndex = 0;
             }
             if (e.shiftKey) {
               addCurrentToQueue();
@@ -589,6 +591,23 @@
         if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'g' || e.key === 'G')) {
           e.preventDefault();
           if (jcInput) { jcInput.focus(); jcInput.select(); }
+          return;
+        }
+        // Multi-Verse Bible Page Keyboard Stepping (PageUp/PageDown or Alt+Up/Down)
+        const pgMeta = window.VakyaCastV2?._lastBiblePagination;
+        if (pgMeta && pgMeta.total > 1) {
+          const isNextPg = e.key === 'PageDown' || (e.altKey && e.key === 'ArrowDown');
+          const isPrevPg = e.key === 'PageUp' || (e.altKey && e.key === 'ArrowUp');
+          if (isNextPg || isPrevPg) {
+            e.preventDefault();
+            const cur = Math.max(0, parseInt(state.biblePageIndex, 10) || 0);
+            state.biblePageIndex = isNextPg
+              ? Math.min(pgMeta.total - 1, cur + 1)
+              : Math.max(0, cur - 1);
+            renderStagePreview();
+            if (state.isLive) broadcastStateToOverlays();
+            showToast(`Bible Page ${state.biblePageIndex + 1} / ${pgMeta.total}`);
+          }
         }
       });
 
@@ -1582,18 +1601,24 @@
           playMessageTitleSequence(false);
           return;
         }
-        // Mutual Exclusion: Going LIVE with Media automatically takes Bible, Title & Lyrics OFF AIR (never clash!)
+        // Declarative RulesEngine Mutual Exclusion (allows Media Split alongside Bible LT or Lyrics LT Picture!)
         stopMessageTitleHard();
-        state.isLive = false;
-        state.lyricsIsLive = false;
-        clearAutoHideTimers();
+        const ml = state.mediaLayout || 'split_right_full';
+        const isFullM = state.mediaType === 'map' || ml === 'center_spotlight' || ml === 'full_screen_media';
+        if (window.VakyaCastV2?.store) {
+          window.VakyaCastV2.store.dispatch('ON_AIR_TRANSITION', { surface: isFullM ? 'media_full' : 'media_split' }, state);
+        } else {
+          state.isLive = false;
+          state.lyricsIsLive = false;
+          state.mediaIsLive = true;
+        }
+        if (!state.isLive) clearAutoHideTimers();
         state.mediaTitle = (document.getElementById('mediaTitleInput')?.value || '').trim();
         state.mediaSubtitle = (document.getElementById('mediaSubtitleInput')?.value || '').trim();
         const qEl = document.getElementById('mediaQuoteTextarea');
         if (qEl) state.mediaQuoteText = qEl.value.trim();
         const pEl = document.getElementById('mediaPointLabelInput');
         if (pEl) state.mediaPointLabel = pEl.value.trim() || 'POINT 1';
-        state.mediaIsLive = true;
         renderAll();
         if (state.obsAutoSwitchScene && obsWsConnected && (state.mediaLayout === 'split_right_full' || state.mediaLayout === 'split_left_full')) {
           const picScene = (state.obsPictureScene || 'Book Overlay').trim();
@@ -1609,13 +1634,21 @@
           return;
         }
         const wasLive = state.mediaIsLive;
-        state.mediaIsLive = false;
-        renderAll();
-        if (shouldReturnCamera && state.obsAutoSwitchScene && obsWsConnected && (wasLive || obsCurrentProgramScene === state.obsPictureScene)) {
-          const camScene = (state.obsCameraScene || 'Center Stage').trim();
-          if (camScene) obsSwitchToScene(camScene);
+        const commitHide = () => {
+          state.mediaIsLive = false;
+          renderAll();
+          if (shouldReturnCamera && state.obsAutoSwitchScene && obsWsConnected && (wasLive || obsCurrentProgramScene === state.obsPictureScene)) {
+            const camScene = (state.obsCameraScene || 'Center Stage').trim();
+            if (camScene) obsSwitchToScene(camScene);
+          }
+          if (wasLive) showToast('Picture Hidden → Returned to Camera');
+        };
+        const mNode = document.querySelector('#previewVirtual1080Stage .media-overlay-wrapper.media-visible');
+        if (wasLive && mNode && window.VakyaCastV2?.compositor?.fadeOutAndClear) {
+          window.VakyaCastV2.compositor.fadeOutAndClear(mNode, commitHide, 220, false);
+        } else {
+          commitHide();
         }
-        if (wasLive) showToast('Picture Hidden → Returned to Camera');
       }
 
       function togglePictureLive() {

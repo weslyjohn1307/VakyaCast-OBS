@@ -25,6 +25,7 @@
       state.selectedTeWordIndices = [];
       state.selectedEnWordIndices = [];
       state.activeClauseIndex = -1;
+      state.biblePageIndex = 0;
       renderAll();
     }
 
@@ -39,6 +40,7 @@
       state.verseEnd = null;
       state.customOverride = '';
       state.awaitingRangeSecondClick = false;
+      state.biblePageIndex = 0;
       if (state.instantLiveOnPick) {
         presentLive();
       } else {
@@ -58,6 +60,7 @@
       }
       state.customOverride = '';
       state.awaitingRangeSecondClick = false;
+      state.biblePageIndex = 0;
       if (state.isLive || state.instantLiveOnPick) {
         presentLive();
       } else {
@@ -67,6 +70,7 @@
 
     function handleVerseCellClick(v, isShiftHeld) {
       state.customOverride = '';
+      state.biblePageIndex = 0;
       const wasWholeChapter = state.wholeChapter;
       state.wholeChapter = false;
 
@@ -116,6 +120,7 @@
       state.verseStart = nextV;
       state.verseEnd = null;
       state.customOverride = '';
+      state.biblePageIndex = 0;
       if (wasSyncedLive) state.liveProgram = snapshotStagedProgram();
       renderAll();
     }
@@ -132,6 +137,7 @@
       const nextEnd = Math.min(Math.max(state.verseStart, currentEnd + delta), maxV);
       state.verseEnd = nextEnd > state.verseStart ? nextEnd : null;
       state.customOverride = '';
+      state.biblePageIndex = 0;
       if (wasSyncedLive) state.liveProgram = snapshotStagedProgram();
       renderAll();
     }
@@ -173,11 +179,18 @@
     }
 
     function presentLive() {
-      // Mutual Exclusion: Going LIVE with Bible automatically takes Media, Title & Lyrics OFF AIR (never clash!)
-      stopMessageTitleHard();
-      state.mediaIsLive = false;
-      state.lyricsIsLive = false;
-      state.isLive = true;
+      // Declarative RulesEngine Mutual Exclusion (allows Bible LT + Media Split simultaneously; auto-hides conflicting surfaces!)
+      const pm = state.presentationMode || 'lower_third';
+      const targetSurface = pm === 'lower_third' ? 'bible_lt' : 'bible_fs';
+      if (window.VakyaCastV2?.store) {
+        window.VakyaCastV2.store.dispatch('ON_AIR_TRANSITION', { surface: targetSurface }, state);
+        if (!state.mediaIsLive) stopMessageTitleHard();
+      } else {
+        stopMessageTitleHard();
+        state.mediaIsLive = false;
+        state.lyricsIsLive = false;
+        state.isLive = true;
+      }
       state.liveProgram = snapshotStagedProgram();
       const top = state.history[0];
       if (!top || top.bookId !== state.bookId || top.chapter !== state.chapter || Boolean(top.wholeChapter) !== Boolean(state.wholeChapter) || top.verseStart !== state.verseStart || top.verseEnd !== state.verseEnd) {
@@ -202,18 +215,30 @@
       showToast(`ON AIR: ${(state.customOverride || getFormattedCitation())}`);
     }
 
+    let _lastHidePressTs = 0;
     function hideLowerThird() {
       const wasLiveBible = Boolean(state.isLive);
       const wasSceneOverlay = wasLiveBible && state.presentationMode === 'scene_overlay';
-      state.isLive = false;
-      state.liveProgram = null;
-      clearAutoHideTimers();
-      renderAll();
-      if (wasSceneOverlay && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
-        const camScene = (state.obsCameraScene || 'Center Stage').trim();
-        if (camScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(camScene);
+      const now = Date.now();
+      const isInstantPanic = (now - _lastHidePressTs) < 450;
+      _lastHidePressTs = now;
+      const commitHide = () => {
+        state.isLive = false;
+        state.liveProgram = null;
+        clearAutoHideTimers();
+        renderAll();
+        if (wasSceneOverlay && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
+          const camScene = (state.obsCameraScene || 'Center Stage').trim();
+          if (camScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(camScene);
+        }
+        if (wasLiveBible) showToast('Bible Hidden (OFF AIR)');
+      };
+      const ltNode = document.querySelector('#previewVirtual1080Stage .lt-wrapper.lt-visible');
+      if (wasLiveBible && ltNode && window.VakyaCastV2?.compositor?.fadeOutAndClear && !isInstantPanic) {
+        window.VakyaCastV2.compositor.fadeOutAndClear(ltNode, commitHide, 220, false);
+      } else {
+        commitHide();
       }
-      if (wasLiveBible) showToast('Bible Hidden (OFF AIR)');
     }
 
     function toggleLiveState() {
@@ -246,5 +271,6 @@
       state.verseEnd = item.verseEnd;
       state.wholeChapter = Boolean(item.wholeChapter || !item.verseStart);
       state.customOverride = '';
+      state.biblePageIndex = 0;
       presentLive();
     }

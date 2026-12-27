@@ -526,9 +526,29 @@
           state.fsDimmer = pk.fsDimmer;
           state.fsBgBlend = pk.fsBgBlend || 'normal';
           if (pk.fsBackdropSource === 'media' && pk.fsCustomBgUrl) {
+            // Preflight: keep live WebGL Shader + Manger Parallax active immediately (zero 404 console error),
+            // and auto-upgrade to local loop video ONLY if the file actually exists in ./backgrounds/!
+            state.fsBackdropSource = 'shader';
             state.fsCustomBgUrl = pk.fsCustomBgUrl;
             state.fsCustomBgKind = pk.fsCustomBgKind || 'video';
-            if (typeof refreshBridgeBackgroundsList === 'function') refreshBridgeBackgroundsList();
+            const targetUrl = pk.fsCustomBgUrl;
+            fetchBridgeWithFallback('/backgrounds-list', { mode: 'cors', cache: 'no-store' })
+              .then(hit => (hit && hit.res ? hit.res.json() : []))
+              .then((items) => {
+                const exists = Array.isArray(items) && items.some(it => it && it.url === targetUrl);
+                if (exists && state.fsCustomBgUrl === targetUrl) {
+                  state.fsBackdropSource = 'media';
+                  syncUiControlsFromState();
+                  renderAll();
+                } else if (window.VakyaCastV2?.store && state.fsCustomBgUrl === targetUrl) {
+                  window.VakyaCastV2.store.dispatch('MEDIA_HEALTH', {
+                    status: 'fallback_shader',
+                    message: `${pk.label} loop video not in ./backgrounds — Live WebGL + Vector Nativity active`
+                  }, state);
+                  if (window.VakyaCastV2?.inspector) window.VakyaCastV2.inspector.updateGlobalInspectorStatus(state);
+                }
+              })
+              .catch(() => {});
           }
         }
         state.seasonalMotif = pk.seasonalMotif;

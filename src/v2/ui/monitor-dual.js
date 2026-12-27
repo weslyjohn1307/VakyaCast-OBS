@@ -37,30 +37,50 @@
       }
     }
 
+    let gridWrap = document.getElementById('vcMonitorsGrid');
+    const mainVp = document.getElementById('stagePreviewViewport');
+    if (!gridWrap && mainVp && mainVp.parentElement) {
+      gridWrap = document.createElement('div');
+      gridWrap.id = 'vcMonitorsGrid';
+      gridWrap.className = 'vc-monitors-grid';
+
+      const prevCell = document.createElement('div');
+      prevCell.id = 'vcDualPreviewWrap';
+      prevCell.className = 'vc-dual-cell';
+      prevCell.innerHTML = `
+        <div id="vcDualPreviewLabel" class="hidden vc-dual-label vc-dual-label-pvw">
+          <span class="vc-dual-dot-pvw"></span>
+          <span>PREVIEW (STAGED)</span>
+        </div>
+      `;
+      mainVp.insertAdjacentElement('beforebegin', gridWrap);
+      prevCell.appendChild(mainVp);
+      gridWrap.appendChild(prevCell);
+    }
+
     let pgmWrap = document.getElementById('vcDualProgramWrap');
-    if (!pgmWrap) {
+    if (!pgmWrap && gridWrap) {
       pgmWrap = document.createElement('div');
       pgmWrap.id = 'vcDualProgramWrap';
-      pgmWrap.className = 'hidden vc-dual-program-wrap';
+      pgmWrap.className = 'hidden vc-dual-cell vc-dual-program-wrap';
       pgmWrap.innerHTML = `
         <div class="vc-dual-label vc-dual-label-pgm">
           <span class="vc-dual-dot-pgm"></span>
-          <span>PROGRAM • ON AIR</span>
+          <span>PROGRAM (ON AIR)</span>
         </div>
         <div id="vcDualProgramViewport" class="relative w-full aspect-video rounded-lg overflow-hidden border border-rose-500/45 bg-black">
           <div id="vcDualProgramVirtualStage" class="pointer-events-none" style="position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:top left;"></div>
         </div>
       `;
-      const mainVp = document.getElementById('stagePreviewViewport');
-      if (mainVp && mainVp.parentElement) {
-        mainVp.insertAdjacentElement('afterend', pgmWrap);
-      }
+      gridWrap.appendChild(pgmWrap);
     }
     return pgmWrap;
   }
 
   function syncDualMonitorLayout(s) {
     const pgmWrap = ensureDualMonitorUi();
+    const gridWrap = document.getElementById('vcMonitorsGrid');
+    const pvwLabel = document.getElementById('vcDualPreviewLabel');
     const toggleBtn = document.getElementById('btnToggleDualMonitor');
     const previewVp = document.getElementById('stagePreviewViewport');
     const dualOn = Boolean(s?.dualMonitorMode);
@@ -72,6 +92,8 @@
         : 'px-2 py-0.5 rounded text-[10px] font-semibold border border-white/10 bg-white/[0.05] text-zinc-300 hover:text-white transition';
     }
 
+    if (gridWrap) gridWrap.classList.toggle('vc-monitors-dual-active', dualOn);
+    if (pvwLabel) pvwLabel.classList.toggle('hidden', !dualOn);
     if (!pgmWrap) return;
     pgmWrap.classList.toggle('hidden', !dualOn);
     if (previewVp) {
@@ -86,11 +108,19 @@
       } else {
         V2.virtualStage.applyScale(pgmVp, pgmStage, 'contain');
       }
+      // Also rescale preview stage immediately after switching 1-col -> 2-col width!
+      requestAnimationFrame(() => {
+        if (typeof global.syncPreviewVirtualStageScale === 'function') global.syncPreviewVirtualStageScale();
+        if (V2.virtualStage) V2.virtualStage.syncAll();
+      });
     } else if (!dualOn && unregProgram) {
       unregProgram();
       unregProgram = null;
       if (V2.videoDeck) V2.videoDeck.disposeAllVideosIn(pgmStage);
       if (pgmStage) pgmStage.innerHTML = '';
+      requestAnimationFrame(() => {
+        if (typeof global.syncPreviewVirtualStageScale === 'function') global.syncPreviewVirtualStageScale();
+      });
     }
   }
 

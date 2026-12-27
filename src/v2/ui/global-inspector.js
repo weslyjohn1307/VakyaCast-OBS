@@ -64,7 +64,7 @@
       }
       pagerBar.classList.remove('hidden');
       const lbl = pagerBar.querySelector('#vcBiblePagerLabel');
-      if (lbl) lbl.textContent = `Verses ${pgMeta.range} • Page ${pgMeta.idx + 1} of ${pgMeta.total}`;
+      if (lbl) lbl.textContent = `Verses ${pgMeta.range} — Page ${pgMeta.idx + 1} of ${pgMeta.total}`;
     } else if (pagerBar) {
       pagerBar.classList.add('hidden');
     }
