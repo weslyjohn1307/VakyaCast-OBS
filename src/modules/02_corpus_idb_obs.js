@@ -228,14 +228,23 @@
     }
     async function fetchBridgeWithFallback(path, opts = {}) {
       const candidates = getBridgeCandidates();
+      const timeoutMs = typeof opts.timeoutMs === 'number' ? opts.timeoutMs : 2500;
+      const fetchOpts = Object.assign({}, opts);
+      delete fetchOpts.timeoutMs;
       for (const base of candidates) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => { try { controller.abort(); } catch (_) {} }, timeoutMs) : null;
         try {
-          const res = await fetch(base + path, opts);
+          const reqOpts = controller ? Object.assign({}, fetchOpts, { signal: controller.signal }) : fetchOpts;
+          const res = await fetch(base + path, reqOpts);
+          if (timer) clearTimeout(timer);
           if (res && res.ok) {
             _resolvedBridgeBase = base;
             return { res, base };
           }
-        } catch (err) {}
+        } catch (err) {
+          if (timer) clearTimeout(timer);
+        }
       }
       return null;
     }

@@ -3997,12 +3997,24 @@ body.vc-stage-confidence-mode {
 
   async function uploadBackgroundFile(file) {
     if (!file) return { ok: false, error: 'No file selected' };
-    const bridgeBase = (typeof window !== 'undefined' && window.location.port === '8765')
-      ? window.location.origin
-      : 'http://127.0.0.1:8765';
-    const endpoint = `${bridgeBase}/upload-background?name=${encodeURIComponent(file.name)}`;
+    const bridgeBase = (typeof global.getBridgeBaseUrl === 'function')
+      ? global.getBridgeBaseUrl()
+      : ((typeof window !== 'undefined' && window.location.port === '8765')
+        ? window.location.origin
+        : 'http://127.0.0.1:8765');
+    const endpoint = `/upload-background?name=${encodeURIComponent(file.name)}`;
     try {
-      const resp = await fetch(endpoint, {
+      if (typeof global.fetchBridgeWithFallback === 'function') {
+        const hit = await global.fetchBridgeWithFallback(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file,
+          timeoutMs: 60000
+        });
+        if (!hit || !hit.res) return { ok: false, error: 'Bridge unreachable (start Port 8765 Bridge to share uploads with OBS)' };
+        return await hit.res.json();
+      }
+      const resp = await fetch(bridgeBase + endpoint, {
         method: 'POST',
         headers: { 'Content-Type': file.type || 'application/octet-stream' },
         body: file
@@ -5691,14 +5703,23 @@ body.vc-stage-confidence-mode {
     }
     async function fetchBridgeWithFallback(path, opts = {}) {
       const candidates = getBridgeCandidates();
+      const timeoutMs = typeof opts.timeoutMs === 'number' ? opts.timeoutMs : 2500;
+      const fetchOpts = Object.assign({}, opts);
+      delete fetchOpts.timeoutMs;
       for (const base of candidates) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => { try { controller.abort(); } catch (_) {} }, timeoutMs) : null;
         try {
-          const res = await fetch(base + path, opts);
+          const reqOpts = controller ? Object.assign({}, fetchOpts, { signal: controller.signal }) : fetchOpts;
+          const res = await fetch(base + path, reqOpts);
+          if (timer) clearTimeout(timer);
           if (res && res.ok) {
             _resolvedBridgeBase = base;
             return { res, base };
           }
-        } catch (err) {}
+        } catch (err) {
+          if (timer) clearTimeout(timer);
+        }
       }
       return null;
     }
@@ -7848,7 +7869,9 @@ body.vc-stage-confidence-mode {
       if (!u) return '';
       if (/^(blob:|data:|https?:\/\/|file:\/\/)/i.test(u)) return u;
       if (u.startsWith('/backgrounds/')) {
-        const base = window.location.port === '8765' ? window.location.origin : 'http://127.0.0.1:8765';
+        const base = typeof getBridgeBaseUrl === 'function'
+          ? getBridgeBaseUrl()
+          : (window.location.port === '8765' ? window.location.origin : 'http://127.0.0.1:8765');
         return base + u;
       }
       return u;
@@ -9396,18 +9419,50 @@ body.vc-stage-confidence-mode {
         } catch (e) {}
       }
 
-      // Cross-Browser Bridge Sync via unified 127.0.0.1 / localhost resolver
-      fetchBridgeWithFallback('/sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        mode: 'cors'
-      }).then(hit => {
+      // Cross-Browser Bridge Sync: coalesced single in-flight POST /sync so slider drags NEVER flood the Bridge!
+      queueBridgeSyncPayload(payload);
+    }
+
+    let _bridgeSyncInFlight = false;
+    let _bridgeSyncPendingJson = null;
+    function queueBridgeSyncPayload(payload) {
+      try {
+        _bridgeSyncPendingJson = JSON.stringify(payload);
+      } catch (_) { return; }
+      if (_bridgeSyncInFlight) return;
+      flushBridgeSyncQueue();
+    }
+    async function flushBridgeSyncQueue() {
+      if (_bridgeSyncInFlight || _bridgeSyncPendingJson === null) return;
+      _bridgeSyncInFlight = true;
+      const bodyStr = _bridgeSyncPendingJson;
+      _bridgeSyncPendingJson = null;
+      try {
+        const hit = await fetchBridgeWithFallback('/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: bodyStr,
+          mode: 'cors',
+          cache: 'no-store',
+          timeoutMs: 2500
+        });
+        const badge = document.getElementById('syncChannelBadge');
         if (hit && hit.res && hit.res.ok) {
-          const badge = document.getElementById('syncChannelBadge');
           if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
+        } else if (badge && badge.textContent.includes('Bridge Active')) {
+          badge.textContent = 'Bridge Offline (Local Only)';
         }
-      }).catch(() => {});
+      } catch (_) {
+        const badge = document.getElementById('syncChannelBadge');
+        if (badge && badge.textContent.includes('Bridge Active')) {
+          badge.textContent = 'Bridge Offline (Local Only)';
+        }
+      } finally {
+        _bridgeSyncInFlight = false;
+        if (_bridgeSyncPendingJson !== null) {
+          setTimeout(flushBridgeSyncQueue, 16);
+        }
+      }
     }
 
     // ============================================================================
@@ -11805,35 +11860,39 @@ body.vc-stage-confidence-mode {
         }
       });
 
-      // Poll local Cross-Browser Bridge (Port 8765) with smart exponential backoff (zero CEF error spam when Bridge is off!)
+      // Poll local Cross-Browser Bridge (Port 8765): fast 250ms for receivers (?mode=overlay|stage),
+      // calm 2000ms heartbeat for Studio/Dock senders, with exponential backoff when offline!
+      const isBridgeReceiver = (mode === 'overlay' || mode === 'stage');
       let lastBridgeTimestamp = 0;
-      let bridgePollDelayMs = 250;
+      let bridgePollDelayMs = isBridgeReceiver ? 0 : 1200;
       let bridgePollTimer = null;
       const scheduleBridgePoll = () => {
         if (bridgePollTimer) clearTimeout(bridgePollTimer);
         bridgePollTimer = setTimeout(async () => {
-          const hit = await fetchBridgeWithFallback('/state', { method: 'GET', mode: 'cors', cache: 'no-store' });
+          const hit = await fetchBridgeWithFallback('/state', { method: 'GET', mode: 'cors', cache: 'no-store', timeoutMs: 2000 });
+          const badge = document.getElementById('syncChannelBadge');
           if (hit && hit.res) {
-            bridgePollDelayMs = 250;
+            bridgePollDelayMs = isBridgeReceiver ? 250 : 2000;
+            if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
             try {
               const data = await hit.res.json();
               if (data && data.timestamp && data.timestamp > lastBridgeTimestamp) {
                 lastBridgeTimestamp = data.timestamp;
-                const badge = document.getElementById('syncChannelBadge');
-                if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
-                if (mode === 'overlay') {
+                if (isBridgeReceiver) {
                   applySyncedPayload(data);
                 }
               }
             } catch (e) {}
           } else {
-            bridgePollDelayMs = bridgePollDelayMs < 1500 ? 1500 : 4000;
+            if (badge && badge.textContent.includes('Bridge Active')) {
+              badge.textContent = 'Bridge Offline (Local Only)';
+            }
+            bridgePollDelayMs = bridgePollDelayMs < 1500 ? 1500 : 3500;
           }
           scheduleBridgePoll();
         }, bridgePollDelayMs);
       };
-      if (window.location.port === '8765' || mode === 'overlay') {
-        bridgePollDelayMs = mode === 'overlay' ? 0 : 250;
+      if (window.location.port === '8765' || isBridgeReceiver || mode === 'dock') {
         scheduleBridgePoll();
       }
 
@@ -12954,21 +13013,15 @@ body.vc-stage-confidence-mode {
       async function refreshBridgeBackgroundsList() {
         const listEl = document.getElementById('fsBgMediaList');
         if (!listEl) return;
-        const candidates = window.location.port === '8765'
-          ? [window.location.origin]
-          : ['http://127.0.0.1:8765', 'http://localhost:8765'];
-        let apiBase = candidates[0];
+        let apiBase = typeof getBridgeBaseUrl === 'function' ? getBridgeBaseUrl() : 'http://127.0.0.1:8765';
         let items = null;
-        for (const base of candidates) {
-          try {
-            const res = await fetch(base + '/backgrounds-list', { cache: 'no-store' });
-            if (res.ok) {
-              apiBase = base;
-              items = await res.json();
-              break;
-            }
-          } catch (_) {}
-        }
+        try {
+          const hit = await fetchBridgeWithFallback('/backgrounds-list', { mode: 'cors', cache: 'no-store', timeoutMs: 2500 });
+          if (hit && hit.res) {
+            apiBase = hit.base;
+            items = await hit.res.json();
+          }
+        } catch (_) {}
         if (!Array.isArray(items)) {
           listEl.innerHTML = '<span class="text-zinc-500">Bridge offline — use Upload Image / MP4 / WebM (saved offline), or start HTTP Bridge to auto-load ./backgrounds/.</span>';
           return;

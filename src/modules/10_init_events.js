@@ -274,35 +274,39 @@
         }
       });
 
-      // Poll local Cross-Browser Bridge (Port 8765) with smart exponential backoff (zero CEF error spam when Bridge is off!)
+      // Poll local Cross-Browser Bridge (Port 8765): fast 250ms for receivers (?mode=overlay|stage),
+      // calm 2000ms heartbeat for Studio/Dock senders, with exponential backoff when offline!
+      const isBridgeReceiver = (mode === 'overlay' || mode === 'stage');
       let lastBridgeTimestamp = 0;
-      let bridgePollDelayMs = 250;
+      let bridgePollDelayMs = isBridgeReceiver ? 0 : 1200;
       let bridgePollTimer = null;
       const scheduleBridgePoll = () => {
         if (bridgePollTimer) clearTimeout(bridgePollTimer);
         bridgePollTimer = setTimeout(async () => {
-          const hit = await fetchBridgeWithFallback('/state', { method: 'GET', mode: 'cors', cache: 'no-store' });
+          const hit = await fetchBridgeWithFallback('/state', { method: 'GET', mode: 'cors', cache: 'no-store', timeoutMs: 2000 });
+          const badge = document.getElementById('syncChannelBadge');
           if (hit && hit.res) {
-            bridgePollDelayMs = 250;
+            bridgePollDelayMs = isBridgeReceiver ? 250 : 2000;
+            if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
             try {
               const data = await hit.res.json();
               if (data && data.timestamp && data.timestamp > lastBridgeTimestamp) {
                 lastBridgeTimestamp = data.timestamp;
-                const badge = document.getElementById('syncChannelBadge');
-                if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
-                if (mode === 'overlay') {
+                if (isBridgeReceiver) {
                   applySyncedPayload(data);
                 }
               }
             } catch (e) {}
           } else {
-            bridgePollDelayMs = bridgePollDelayMs < 1500 ? 1500 : 4000;
+            if (badge && badge.textContent.includes('Bridge Active')) {
+              badge.textContent = 'Bridge Offline (Local Only)';
+            }
+            bridgePollDelayMs = bridgePollDelayMs < 1500 ? 1500 : 3500;
           }
           scheduleBridgePoll();
         }, bridgePollDelayMs);
       };
-      if (window.location.port === '8765' || mode === 'overlay') {
-        bridgePollDelayMs = mode === 'overlay' ? 0 : 250;
+      if (window.location.port === '8765' || isBridgeReceiver || mode === 'dock') {
         scheduleBridgePoll();
       }
 
@@ -1423,21 +1427,15 @@
       async function refreshBridgeBackgroundsList() {
         const listEl = document.getElementById('fsBgMediaList');
         if (!listEl) return;
-        const candidates = window.location.port === '8765'
-          ? [window.location.origin]
-          : ['http://127.0.0.1:8765', 'http://localhost:8765'];
-        let apiBase = candidates[0];
+        let apiBase = typeof getBridgeBaseUrl === 'function' ? getBridgeBaseUrl() : 'http://127.0.0.1:8765';
         let items = null;
-        for (const base of candidates) {
-          try {
-            const res = await fetch(base + '/backgrounds-list', { cache: 'no-store' });
-            if (res.ok) {
-              apiBase = base;
-              items = await res.json();
-              break;
-            }
-          } catch (_) {}
-        }
+        try {
+          const hit = await fetchBridgeWithFallback('/backgrounds-list', { mode: 'cors', cache: 'no-store', timeoutMs: 2500 });
+          if (hit && hit.res) {
+            apiBase = hit.base;
+            items = await hit.res.json();
+          }
+        } catch (_) {}
         if (!Array.isArray(items)) {
           listEl.innerHTML = '<span class="text-zinc-500">Bridge offline — use Upload Image / MP4 / WebM (saved offline), or start HTTP Bridge to auto-load ./backgrounds/.</span>';
           return;

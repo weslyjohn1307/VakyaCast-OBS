@@ -10,6 +10,37 @@ $bgDir = Join-Path $baseDir 'backgrounds'
 if (!(Test-Path $bgDir)) { try { New-Item -ItemType Directory -Path $bgDir -Force | Out-Null } catch {} }
 $prefsFile = Join-Path $baseDir 'vakyacast_prefs.json'
 
+# Disable Windows Console QuickEdit Mode so clicking inside the console NEVER freezes the Bridge!
+try {
+    $consoleFix = @'
+using System;
+using System.Runtime.InteropServices;
+public static class VakyaCastConsole {
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr GetStdHandle(int nStdHandle);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetConsoleMode(IntPtr hConsoleHandle, out uint lpMode);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
+    public static void DisableQuickEdit() {
+        try {
+            IntPtr h = GetStdHandle(-10); // STD_INPUT_HANDLE
+            uint mode;
+            if (GetConsoleMode(h, out mode)) {
+                mode &= ~0x0040u; // clear ENABLE_QUICK_EDIT_MODE
+                mode |= 0x0080u;  // set ENABLE_EXTENDED_FLAGS
+                SetConsoleMode(h, mode);
+            }
+        } catch {}
+    }
+}
+'@
+    if (-not ('VakyaCastConsole' -as [type])) {
+        Add-Type -TypeDefinition $consoleFix -Language CSharp
+    }
+    [VakyaCastConsole]::DisableQuickEdit()
+} catch {}
+
 $csharp = @'
 using System;
 using System.IO;
@@ -51,10 +82,17 @@ public class VakyaCastAsyncBridge {
 
     public bool TryStart() {
         try {
+            int minW, minIO;
+            ThreadPool.GetMinThreads(out minW, out minIO);
+            if (minW < 32 || minIO < 32) {
+                ThreadPool.SetMinThreads(Math.Max(minW, 32), Math.Max(minIO, 32));
+            }
+            _listener.IgnoreWriteExceptions = true;
             _listener.Start();
             _running = true;
             return true;
-        } catch {
+        } catch (Exception ex) {
+            Console.Error.WriteLine("[Bridge] Start failed: " + ex.Message);
             return false;
         }
     }
@@ -123,35 +161,65 @@ public class VakyaCastAsyncBridge {
         byte[] buf = _utf8.GetBytes(json);
         res.StatusCode = status;
         res.ContentType = "application/json; charset=utf-8";
+        res.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0";
+        res.Headers["Pragma"] = "no-cache";
+        res.Headers["Expires"] = "0";
         res.ContentLength64 = buf.Length;
         res.OutputStream.Write(buf, 0, buf.Length);
+    }
+
+    private static string ReadBodyCapped(Stream input, int maxBytes) {
+        using (var ms = new MemoryStream()) {
+            byte[] buf = new byte[16384];
+            int total = 0;
+            int read;
+            while ((read = input.Read(buf, 0, buf.Length)) > 0) {
+                total += read;
+                if (total > maxBytes) throw new InvalidOperationException("Body exceeds limit");
+                ms.Write(buf, 0, read);
+            }
+            return Encoding.UTF8.GetString(ms.ToArray());
+        }
+    }
+
+    private void SavePrefsAtomic(string json) {
+        try {
+            string tmp = _prefsFile + ".tmp";
+            File.WriteAllText(tmp, json, _utf8);
+            if (File.Exists(_prefsFile)) {
+                try { File.Replace(tmp, _prefsFile, null); }
+                catch { File.Copy(tmp, _prefsFile, true); File.Delete(tmp); }
+            } else {
+                File.Move(tmp, _prefsFile);
+            }
+        } catch { }
     }
 
     private void HandleRequest(HttpListenerContext ctx) {
         var req = ctx.Request;
         var res = ctx.Response;
         try {
-            res.Headers.Add("Access-Control-Allow-Origin", "*");
-            res.Headers.Add("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-            res.Headers.Add("Access-Control-Allow-Headers", "Content-Type, Range, X-File-Name");
+            res.Headers["Access-Control-Allow-Origin"] = "*";
+            res.Headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS";
+            res.Headers["Access-Control-Allow-Headers"] = "Content-Type, Range, X-File-Name, Cache-Control, Pragma";
+            res.Headers["Access-Control-Allow-Private-Network"] = "true";
 
             if (req.HttpMethod == "OPTIONS") {
-                res.StatusCode = 200;
+                res.StatusCode = 204;
+                res.ContentLength64 = 0;
                 return;
             }
 
             string path = req.Url.AbsolutePath;
 
             if (path == "/health") {
-                WriteJson(res, "{\"ok\":true,\"version\":2,\"async\":true,\"bgDir\":\"" + JsonEscape(_bgDir) + "\"}");
+                WriteJson(res, "{\"ok\":true,\"version\":2,\"async\":true,\"pna\":true,\"bgDir\":\"" + JsonEscape(_bgDir) + "\"}");
                 return;
             }
 
             if (path == "/sync" && req.HttpMethod == "POST") {
-                using (var sr = new StreamReader(req.InputStream, Encoding.UTF8)) {
-                    string body = sr.ReadToEnd();
-                    lock (_stateLock) { _state = body; }
-                }
+                string body = ReadBodyCapped(req.InputStream, 20 * 1024 * 1024);
+                lock (_stateLock) { _state = body; }
                 WriteJson(res, "{\"ok\":true}");
                 return;
             }
@@ -164,12 +232,10 @@ public class VakyaCastAsyncBridge {
             }
 
             if (path == "/prefs" && req.HttpMethod == "POST") {
-                using (var sr = new StreamReader(req.InputStream, Encoding.UTF8)) {
-                    string body = sr.ReadToEnd();
-                    lock (_prefsLock) {
-                        _prefs = body;
-                        try { File.WriteAllText(_prefsFile, _prefs, _utf8); } catch { }
-                    }
+                string body = ReadBodyCapped(req.InputStream, 10 * 1024 * 1024);
+                lock (_prefsLock) {
+                    _prefs = body;
+                    SavePrefsAtomic(_prefs);
                 }
                 WriteJson(res, "{\"ok\":true}");
                 return;
@@ -182,7 +248,7 @@ public class VakyaCastAsyncBridge {
                 return;
             }
 
-            if (path == "/backgrounds-list") {
+            if (path == "/backgrounds-list" || path == "/backgrounds" || path == "/backgrounds/") {
                 var sb = new StringBuilder();
                 sb.Append("[");
                 if (Directory.Exists(_bgDir)) {

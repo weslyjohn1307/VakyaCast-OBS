@@ -448,7 +448,9 @@
       if (!u) return '';
       if (/^(blob:|data:|https?:\/\/|file:\/\/)/i.test(u)) return u;
       if (u.startsWith('/backgrounds/')) {
-        const base = window.location.port === '8765' ? window.location.origin : 'http://127.0.0.1:8765';
+        const base = typeof getBridgeBaseUrl === 'function'
+          ? getBridgeBaseUrl()
+          : (window.location.port === '8765' ? window.location.origin : 'http://127.0.0.1:8765');
         return base + u;
       }
       return u;

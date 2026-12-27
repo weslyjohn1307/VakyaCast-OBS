@@ -135,12 +135,24 @@
 
   async function uploadBackgroundFile(file) {
     if (!file) return { ok: false, error: 'No file selected' };
-    const bridgeBase = (typeof window !== 'undefined' && window.location.port === '8765')
-      ? window.location.origin
-      : 'http://127.0.0.1:8765';
-    const endpoint = `${bridgeBase}/upload-background?name=${encodeURIComponent(file.name)}`;
+    const bridgeBase = (typeof global.getBridgeBaseUrl === 'function')
+      ? global.getBridgeBaseUrl()
+      : ((typeof window !== 'undefined' && window.location.port === '8765')
+        ? window.location.origin
+        : 'http://127.0.0.1:8765');
+    const endpoint = `/upload-background?name=${encodeURIComponent(file.name)}`;
     try {
-      const resp = await fetch(endpoint, {
+      if (typeof global.fetchBridgeWithFallback === 'function') {
+        const hit = await global.fetchBridgeWithFallback(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file,
+          timeoutMs: 60000
+        });
+        if (!hit || !hit.res) return { ok: false, error: 'Bridge unreachable (start Port 8765 Bridge to share uploads with OBS)' };
+        return await hit.res.json();
+      }
+      const resp = await fetch(bridgeBase + endpoint, {
         method: 'POST',
         headers: { 'Content-Type': file.type || 'application/octet-stream' },
         body: file

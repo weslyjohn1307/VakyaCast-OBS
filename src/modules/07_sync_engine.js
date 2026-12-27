@@ -210,16 +210,48 @@
         } catch (e) {}
       }
 
-      // Cross-Browser Bridge Sync via unified 127.0.0.1 / localhost resolver
-      fetchBridgeWithFallback('/sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        mode: 'cors'
-      }).then(hit => {
+      // Cross-Browser Bridge Sync: coalesced single in-flight POST /sync so slider drags NEVER flood the Bridge!
+      queueBridgeSyncPayload(payload);
+    }
+
+    let _bridgeSyncInFlight = false;
+    let _bridgeSyncPendingJson = null;
+    function queueBridgeSyncPayload(payload) {
+      try {
+        _bridgeSyncPendingJson = JSON.stringify(payload);
+      } catch (_) { return; }
+      if (_bridgeSyncInFlight) return;
+      flushBridgeSyncQueue();
+    }
+    async function flushBridgeSyncQueue() {
+      if (_bridgeSyncInFlight || _bridgeSyncPendingJson === null) return;
+      _bridgeSyncInFlight = true;
+      const bodyStr = _bridgeSyncPendingJson;
+      _bridgeSyncPendingJson = null;
+      try {
+        const hit = await fetchBridgeWithFallback('/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: bodyStr,
+          mode: 'cors',
+          cache: 'no-store',
+          timeoutMs: 2500
+        });
+        const badge = document.getElementById('syncChannelBadge');
         if (hit && hit.res && hit.res.ok) {
-          const badge = document.getElementById('syncChannelBadge');
           if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
+        } else if (badge && badge.textContent.includes('Bridge Active')) {
+          badge.textContent = 'Bridge Offline (Local Only)';
         }
-      }).catch(() => {});
+      } catch (_) {
+        const badge = document.getElementById('syncChannelBadge');
+        if (badge && badge.textContent.includes('Bridge Active')) {
+          badge.textContent = 'Bridge Offline (Local Only)';
+        }
+      } finally {
+        _bridgeSyncInFlight = false;
+        if (_bridgeSyncPendingJson !== null) {
+          setTimeout(flushBridgeSyncQueue, 16);
+        }
+      }
     }
