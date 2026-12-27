@@ -1231,15 +1231,17 @@
         : 0;
       state.titleCloseAt = holdMsForDeadline ? (Date.now() + 1150 + holdMsForDeadline) : 0;
       setTitleProgressBar(0, true);
+      if (!isPreviewOnly) broadcastStateToOverlays();
+      renderAll._skipBroadcastOnce = true;
       renderAll();
 
-      // Advance to Holding phase after Opening (~1.15s)
+      // Advance to Holding phase after Opening (~1.15s) — only refresh stage/controls, never rebuild 66 books/feed!
       mtOpenTimerId = setTimeout(() => {
         if (state.titlePhase !== 'opening') return;
         state.titlePhase = 'holding';
         if (typeof syncUiControlsFromState === 'function') syncUiControlsFromState();
-        renderAll();
         if (!isPreviewOnly) broadcastStateToOverlays();
+        renderStagePreview();
         if (holdMsForDeadline > 0) {
           startTitleHoldCountdownBar(holdMsForDeadline);
           mtHoldTimerId = setTimeout(() => {

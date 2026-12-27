@@ -1617,11 +1617,14 @@
         if (qEl) state.mediaQuoteText = qEl.value.trim();
         const pEl = document.getElementById('mediaPointLabelInput');
         if (pEl) state.mediaPointLabel = pEl.value.trim() || 'POINT 1';
-        renderAll();
+        // Broadcast & OBS Scene Switch FIRST (0ms head start before full Studio DOM rebuild!)
+        broadcastStateToOverlays();
         if (state.obsAutoSwitchScene && obsWsConnected && (state.mediaLayout === 'split_right_full' || state.mediaLayout === 'split_left_full')) {
           const picScene = (state.obsPictureScene || 'Book Overlay').trim();
           if (picScene) obsSwitchToScene(picScene);
         }
+        renderAll._skipBroadcastOnce = true;
+        renderAll();
         const airLabel = state.mediaType === 'quote' ? 'Quote Card' : state.mediaType === 'point' ? 'Sermon Point' : (state.mediaTitle || 'Visual Slide');
         showToast(`Media ON AIR: ${airLabel}`);
       }
@@ -1632,18 +1635,32 @@
           return;
         }
         const wasLive = state.mediaIsLive;
-        const commitHide = () => {
-          state.mediaIsLive = false;
-          renderAll();
+        const switchBackPic = () => {
           if (shouldReturnCamera && state.obsAutoSwitchScene && obsWsConnected && (wasLive || obsCurrentProgramScene === state.obsPictureScene)) {
             const camScene = (state.obsCameraScene || 'Center Stage').trim();
             if (camScene) obsSwitchToScene(camScene);
           }
-          if (wasLive) showToast('Picture Hidden → Returned to Camera');
+        };
+        let alreadySent = false;
+        const commitHide = () => {
+          if (!alreadySent) {
+            state.mediaIsLive = false;
+            alreadySent = true;
+            broadcastStateToOverlays();
+            switchBackPic();
+          }
+          renderAll._skipBroadcastOnce = true;
+          renderAll();
+          if (wasLive && !state.mediaIsLive) showToast('Picture Hidden → Returned to Camera');
         };
         const mNode = document.querySelector('#previewVirtual1080Stage .media-overlay-wrapper.media-visible');
         if (wasLive && mNode && window.VakyaCastV2?.compositor?.fadeOutAndClear) {
-          window.VakyaCastV2.compositor.fadeOutAndClear(mNode, commitHide, 220, false);
+          // Broadcast Hide & return camera immediately while Studio preview fades out
+          state.mediaIsLive = false;
+          alreadySent = true;
+          broadcastStateToOverlays();
+          switchBackPic();
+          window.VakyaCastV2.compositor.fadeOutAndClear(mNode, commitHide, 180, false);
         } else {
           commitHide();
         }

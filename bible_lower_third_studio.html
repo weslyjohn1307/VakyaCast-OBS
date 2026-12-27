@@ -4621,7 +4621,9 @@ body.vc-stage-confidence-mode {
     // op 7 response for GetSceneItemList
     if (msg.op === 7 && msg.d?.requestType === 'GetSceneItemList' && msg.d?.responseData?.sceneItems) {
       const items = msg.d.responseData.sceneItems;
-      const hit = items.find((it) => MATCH_RE.test(it.sourceName || '') || (it.inputKind === 'browser_source' && /bible|vakya/i.test(it.sourceName || '')));
+      const matches = items.filter((it) => MATCH_RE.test(it.sourceName || '') || (it.inputKind === 'browser_source' && /bible|vakya/i.test(it.sourceName || '')));
+      // Prefer an ENABLED match so a disabled duplicate source (e.g. 0x0 Lower Thirds) never triggers a false hidden warning
+      const hit = matches.find((it) => Boolean(it.sceneItemEnabled)) || matches[0];
       if (hit) {
         targetState.obsOverlaySceneVisible = Boolean(hit.sceneItemEnabled);
         targetState.obsOverlaySourceName = hit.sourceName || '';
@@ -5880,6 +5882,8 @@ body.vc-stage-confidence-mode {
 
     function obsSwitchToScene(sceneName) {
       if (!sceneName || !obsWsConnected) return false;
+      // Avoid redundant scene switches that re-trigger OBS Fade transitions
+      if (obsCurrentProgramScene && obsCurrentProgramScene === sceneName) return true;
       return sendObsWsRequest('SetCurrentProgramScene', { sceneName });
     }
 
@@ -10718,15 +10722,17 @@ body.vc-stage-confidence-mode {
         : 0;
       state.titleCloseAt = holdMsForDeadline ? (Date.now() + 1150 + holdMsForDeadline) : 0;
       setTitleProgressBar(0, true);
+      if (!isPreviewOnly) broadcastStateToOverlays();
+      renderAll._skipBroadcastOnce = true;
       renderAll();
 
-      // Advance to Holding phase after Opening (~1.15s)
+      // Advance to Holding phase after Opening (~1.15s) — only refresh stage/controls, never rebuild 66 books/feed!
       mtOpenTimerId = setTimeout(() => {
         if (state.titlePhase !== 'opening') return;
         state.titlePhase = 'holding';
         if (typeof syncUiControlsFromState === 'function') syncUiControlsFromState();
-        renderAll();
         if (!isPreviewOnly) broadcastStateToOverlays();
+        renderStagePreview();
         if (holdMsForDeadline > 0) {
           startTitleHoldCountdownBar(holdMsForDeadline);
           mtHoldTimerId = setTimeout(() => {
@@ -11567,8 +11573,12 @@ body.vc-stage-confidence-mode {
         state.isLive = true;
       }
       state.liveProgram = snapshotStagedProgram();
-      // BROADCAST TO OBS FIRST (0ms head start before rebuilding 66 books / chapter feed / preview DOM!)
+      // BROADCAST & OBS SCENE SWITCH FIRST (0ms head start before rebuilding 66 books / chapter feed / preview DOM!)
       broadcastStateToOverlays();
+      if (state.presentationMode === 'scene_overlay' && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
+        const bibleScene = (state.obsBibleScene || state.obsPictureScene || 'Book Overlay').trim();
+        if (bibleScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(bibleScene);
+      }
       const top = state.history[0];
       if (!top || top.bookId !== state.bookId || top.chapter !== state.chapter || Boolean(top.wholeChapter) !== Boolean(state.wholeChapter) || top.verseStart !== state.verseStart || top.verseEnd !== state.verseEnd) {
         state.history.unshift({
@@ -11585,11 +11595,6 @@ body.vc-stage-confidence-mode {
       startAutoHideIfConfigured();
       renderAll._skipBroadcastOnce = true;
       renderAll();
-      // OBS WebSocket Auto-Scene Switch for Bible Scene Overlay mode (Center Stage → Book Overlay)
-      if (state.presentationMode === 'scene_overlay' && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
-        const bibleScene = (state.obsBibleScene || state.obsPictureScene || 'Book Overlay').trim();
-        if (bibleScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(bibleScene);
-      }
       showToast(`ON AIR: ${(state.customOverride || getFormattedCitation())}`);
     }
 
@@ -11600,26 +11605,34 @@ body.vc-stage-confidence-mode {
       const now = Date.now();
       const isInstantPanic = (now - _lastHidePressTs) < 450;
       _lastHidePressTs = now;
-      const commitHide = () => {
-        state.isLive = false;
-        state.liveProgram = null;
-        clearAutoHideTimers();
-        // Broadcast Hide to OBS immediately (0ms delay!)
-        broadcastStateToOverlays();
-        renderAll._skipBroadcastOnce = true;
-        renderAll();
+      const switchBackIfScene = () => {
         if (wasSceneOverlay && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
           const camScene = (state.obsCameraScene || 'Center Stage').trim();
           if (camScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(camScene);
         }
-        if (wasLiveBible) showToast('Bible Hidden (OFF AIR)');
+      };
+      let alreadyBroadcasted = false;
+      const commitHide = () => {
+        if (!alreadyBroadcasted) {
+          state.isLive = false;
+          state.liveProgram = null;
+          clearAutoHideTimers();
+          alreadyBroadcasted = true;
+          broadcastStateToOverlays();
+          switchBackIfScene();
+        }
+        renderAll._skipBroadcastOnce = true;
+        renderAll();
+        if (wasLiveBible && !state.isLive) showToast('Bible Hidden (OFF AIR)');
       };
       const ltNode = document.querySelector('#previewVirtual1080Stage .lt-wrapper.lt-visible');
       if (wasLiveBible && ltNode && window.VakyaCastV2?.compositor?.fadeOutAndClear && !isInstantPanic) {
-        // Tell OBS to start hiding immediately while Studio preview fades out smoothly
+        // Tell OBS to hide & switch back immediately while Studio preview fades out smoothly
         state.isLive = false;
         state.liveProgram = null;
+        alreadyBroadcasted = true;
         broadcastStateToOverlays();
+        switchBackIfScene();
         window.VakyaCastV2.compositor.fadeOutAndClear(ltNode, commitHide, 180, false);
       } else {
         commitHide();
@@ -13279,11 +13292,14 @@ body.vc-stage-confidence-mode {
         if (qEl) state.mediaQuoteText = qEl.value.trim();
         const pEl = document.getElementById('mediaPointLabelInput');
         if (pEl) state.mediaPointLabel = pEl.value.trim() || 'POINT 1';
-        renderAll();
+        // Broadcast & OBS Scene Switch FIRST (0ms head start before full Studio DOM rebuild!)
+        broadcastStateToOverlays();
         if (state.obsAutoSwitchScene && obsWsConnected && (state.mediaLayout === 'split_right_full' || state.mediaLayout === 'split_left_full')) {
           const picScene = (state.obsPictureScene || 'Book Overlay').trim();
           if (picScene) obsSwitchToScene(picScene);
         }
+        renderAll._skipBroadcastOnce = true;
+        renderAll();
         const airLabel = state.mediaType === 'quote' ? 'Quote Card' : state.mediaType === 'point' ? 'Sermon Point' : (state.mediaTitle || 'Visual Slide');
         showToast(`Media ON AIR: ${airLabel}`);
       }
@@ -13294,18 +13310,32 @@ body.vc-stage-confidence-mode {
           return;
         }
         const wasLive = state.mediaIsLive;
-        const commitHide = () => {
-          state.mediaIsLive = false;
-          renderAll();
+        const switchBackPic = () => {
           if (shouldReturnCamera && state.obsAutoSwitchScene && obsWsConnected && (wasLive || obsCurrentProgramScene === state.obsPictureScene)) {
             const camScene = (state.obsCameraScene || 'Center Stage').trim();
             if (camScene) obsSwitchToScene(camScene);
           }
-          if (wasLive) showToast('Picture Hidden → Returned to Camera');
+        };
+        let alreadySent = false;
+        const commitHide = () => {
+          if (!alreadySent) {
+            state.mediaIsLive = false;
+            alreadySent = true;
+            broadcastStateToOverlays();
+            switchBackPic();
+          }
+          renderAll._skipBroadcastOnce = true;
+          renderAll();
+          if (wasLive && !state.mediaIsLive) showToast('Picture Hidden → Returned to Camera');
         };
         const mNode = document.querySelector('#previewVirtual1080Stage .media-overlay-wrapper.media-visible');
         if (wasLive && mNode && window.VakyaCastV2?.compositor?.fadeOutAndClear) {
-          window.VakyaCastV2.compositor.fadeOutAndClear(mNode, commitHide, 220, false);
+          // Broadcast Hide & return camera immediately while Studio preview fades out
+          state.mediaIsLive = false;
+          alreadySent = true;
+          broadcastStateToOverlays();
+          switchBackPic();
+          window.VakyaCastV2.compositor.fadeOutAndClear(mNode, commitHide, 180, false);
         } else {
           commitHide();
         }
@@ -14842,32 +14872,50 @@ body.vc-stage-confidence-mode {
           const firstTe = lyricsCatalog.find(s => s.book === 'teluguSongs') || lyricsCatalog[0];
           applyActiveLyricsSlide(firstTe, 0, false);
         }
-        syncLyricsUiPills();
-        renderAll();
+        // Broadcast & OBS Scene Switch FIRST (0ms head start before full Studio DOM rebuild!)
+        broadcastStateToOverlays();
         if (state.lyricsMode === 'scene_overlay' && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
           const ovScene = (state.obsBibleScene || state.obsPictureScene || 'Book Overlay').trim();
           if (ovScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(ovScene);
         }
+        syncLyricsUiPills();
+        renderAll._skipBroadcastOnce = true;
+        renderAll();
         showToast(`Lyrics ON AIR: ${state.lyricsTitle || 'Worship Slide'}`);
       }
 
       function hideLyricsOffAir(shouldReturnCamera = true) {
         const wasLive = state.lyricsIsLive;
         const wasSceneOv = wasLive && state.lyricsMode === 'scene_overlay';
-        const commitHide = () => {
-          state.lyricsIsLive = false;
-          state.lyricsClearText = false;
-          syncLyricsUiPills();
-          renderAll();
+        const switchBackLyr = () => {
           if (shouldReturnCamera && wasSceneOv && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
             const camScene = (state.obsCameraScene || 'Center Stage').trim();
             if (camScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(camScene);
           }
-          if (wasLive) showToast('Lyrics Hidden (OFF AIR)');
+        };
+        let alreadySent = false;
+        const commitHide = () => {
+          if (!alreadySent) {
+            state.lyricsIsLive = false;
+            state.lyricsClearText = false;
+            alreadySent = true;
+            broadcastStateToOverlays();
+            switchBackLyr();
+          }
+          syncLyricsUiPills();
+          renderAll._skipBroadcastOnce = true;
+          renderAll();
+          if (wasLive && !state.lyricsIsLive) showToast('Lyrics Hidden (OFF AIR)');
         };
         const lNode = document.querySelector('#previewVirtual1080Stage .fs-wrapper.fs-visible[data-fs-mode="lyrics"], #previewVirtual1080Stage .lt-wrapper.lt-visible');
         if (wasLive && lNode && window.VakyaCastV2?.compositor?.fadeOutAndClear) {
-          window.VakyaCastV2.compositor.fadeOutAndClear(lNode, commitHide, 220, false);
+          // Broadcast Hide & return camera immediately while Studio preview fades out
+          state.lyricsIsLive = false;
+          state.lyricsClearText = false;
+          alreadySent = true;
+          broadcastStateToOverlays();
+          switchBackLyr();
+          window.VakyaCastV2.compositor.fadeOutAndClear(lNode, commitHide, 180, false);
         } else {
           commitHide();
         }
@@ -15758,13 +15806,24 @@ body.vc-stage-confidence-mode {
             || (state.isLive && state.presentationMode === 'scene_overlay')
             || (state.lyricsIsLive && state.lyricsMode === 'scene_overlay')
           );
-          hidePictureOffAir(false);
-          hideLyricsOffAir(false);
-          hideLowerThird();
+          // Single atomic panic close: 1x broadcast, 1x OBS return-to-camera switch, 1x renderAll (no triple rebuild!)
+          const wasAnyLive = Boolean(state.isLive || state.lyricsIsLive || state.mediaIsLive || state.titlePhase !== 'idle');
+          stopMessageTitleHard();
+          clearAutoHideTimers();
+          state.isLive = false;
+          state.liveProgram = null;
+          state.lyricsIsLive = false;
+          state.lyricsClearText = false;
+          state.mediaIsLive = false;
+          broadcastStateToOverlays();
           if (wasAnySceneOv && obsWsConnected && (state.obsAutoSwitchScene || state.obsBibleAutoSwitch)) {
             const camScene = (state.obsCameraScene || 'Center Stage').trim();
             if (camScene) obsSwitchToScene(camScene);
           }
+          syncLyricsUiPills();
+          renderAll._skipBroadcastOnce = true;
+          renderAll();
+          if (wasAnyLive) showToast('All Overlays Hidden (OFF AIR)');
           return;
         }
 

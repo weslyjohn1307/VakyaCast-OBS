@@ -297,32 +297,50 @@
           const firstTe = lyricsCatalog.find(s => s.book === 'teluguSongs') || lyricsCatalog[0];
           applyActiveLyricsSlide(firstTe, 0, false);
         }
-        syncLyricsUiPills();
-        renderAll();
+        // Broadcast & OBS Scene Switch FIRST (0ms head start before full Studio DOM rebuild!)
+        broadcastStateToOverlays();
         if (state.lyricsMode === 'scene_overlay' && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
           const ovScene = (state.obsBibleScene || state.obsPictureScene || 'Book Overlay').trim();
           if (ovScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(ovScene);
         }
+        syncLyricsUiPills();
+        renderAll._skipBroadcastOnce = true;
+        renderAll();
         showToast(`Lyrics ON AIR: ${state.lyricsTitle || 'Worship Slide'}`);
       }
 
       function hideLyricsOffAir(shouldReturnCamera = true) {
         const wasLive = state.lyricsIsLive;
         const wasSceneOv = wasLive && state.lyricsMode === 'scene_overlay';
-        const commitHide = () => {
-          state.lyricsIsLive = false;
-          state.lyricsClearText = false;
-          syncLyricsUiPills();
-          renderAll();
+        const switchBackLyr = () => {
           if (shouldReturnCamera && wasSceneOv && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
             const camScene = (state.obsCameraScene || 'Center Stage').trim();
             if (camScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(camScene);
           }
-          if (wasLive) showToast('Lyrics Hidden (OFF AIR)');
+        };
+        let alreadySent = false;
+        const commitHide = () => {
+          if (!alreadySent) {
+            state.lyricsIsLive = false;
+            state.lyricsClearText = false;
+            alreadySent = true;
+            broadcastStateToOverlays();
+            switchBackLyr();
+          }
+          syncLyricsUiPills();
+          renderAll._skipBroadcastOnce = true;
+          renderAll();
+          if (wasLive && !state.lyricsIsLive) showToast('Lyrics Hidden (OFF AIR)');
         };
         const lNode = document.querySelector('#previewVirtual1080Stage .fs-wrapper.fs-visible[data-fs-mode="lyrics"], #previewVirtual1080Stage .lt-wrapper.lt-visible');
         if (wasLive && lNode && window.VakyaCastV2?.compositor?.fadeOutAndClear) {
-          window.VakyaCastV2.compositor.fadeOutAndClear(lNode, commitHide, 220, false);
+          // Broadcast Hide & return camera immediately while Studio preview fades out
+          state.lyricsIsLive = false;
+          state.lyricsClearText = false;
+          alreadySent = true;
+          broadcastStateToOverlays();
+          switchBackLyr();
+          window.VakyaCastV2.compositor.fadeOutAndClear(lNode, commitHide, 180, false);
         } else {
           commitHide();
         }
@@ -1213,13 +1231,24 @@
             || (state.isLive && state.presentationMode === 'scene_overlay')
             || (state.lyricsIsLive && state.lyricsMode === 'scene_overlay')
           );
-          hidePictureOffAir(false);
-          hideLyricsOffAir(false);
-          hideLowerThird();
+          // Single atomic panic close: 1x broadcast, 1x OBS return-to-camera switch, 1x renderAll (no triple rebuild!)
+          const wasAnyLive = Boolean(state.isLive || state.lyricsIsLive || state.mediaIsLive || state.titlePhase !== 'idle');
+          stopMessageTitleHard();
+          clearAutoHideTimers();
+          state.isLive = false;
+          state.liveProgram = null;
+          state.lyricsIsLive = false;
+          state.lyricsClearText = false;
+          state.mediaIsLive = false;
+          broadcastStateToOverlays();
           if (wasAnySceneOv && obsWsConnected && (state.obsAutoSwitchScene || state.obsBibleAutoSwitch)) {
             const camScene = (state.obsCameraScene || 'Center Stage').trim();
             if (camScene) obsSwitchToScene(camScene);
           }
+          syncLyricsUiPills();
+          renderAll._skipBroadcastOnce = true;
+          renderAll();
+          if (wasAnyLive) showToast('All Overlays Hidden (OFF AIR)');
           return;
         }
 

@@ -20,7 +20,9 @@
     // op 7 response for GetSceneItemList
     if (msg.op === 7 && msg.d?.requestType === 'GetSceneItemList' && msg.d?.responseData?.sceneItems) {
       const items = msg.d.responseData.sceneItems;
-      const hit = items.find((it) => MATCH_RE.test(it.sourceName || '') || (it.inputKind === 'browser_source' && /bible|vakya/i.test(it.sourceName || '')));
+      const matches = items.filter((it) => MATCH_RE.test(it.sourceName || '') || (it.inputKind === 'browser_source' && /bible|vakya/i.test(it.sourceName || '')));
+      // Prefer an ENABLED match so a disabled duplicate source (e.g. 0x0 Lower Thirds) never triggers a false hidden warning
+      const hit = matches.find((it) => Boolean(it.sceneItemEnabled)) || matches[0];
       if (hit) {
         targetState.obsOverlaySceneVisible = Boolean(hit.sceneItemEnabled);
         targetState.obsOverlaySourceName = hit.sourceName || '';

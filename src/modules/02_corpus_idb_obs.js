@@ -400,6 +400,8 @@
 
     function obsSwitchToScene(sceneName) {
       if (!sceneName || !obsWsConnected) return false;
+      // Avoid redundant scene switches that re-trigger OBS Fade transitions
+      if (obsCurrentProgramScene && obsCurrentProgramScene === sceneName) return true;
       return sendObsWsRequest('SetCurrentProgramScene', { sceneName });
     }
 

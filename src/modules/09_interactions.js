@@ -192,8 +192,12 @@
         state.isLive = true;
       }
       state.liveProgram = snapshotStagedProgram();
-      // BROADCAST TO OBS FIRST (0ms head start before rebuilding 66 books / chapter feed / preview DOM!)
+      // BROADCAST & OBS SCENE SWITCH FIRST (0ms head start before rebuilding 66 books / chapter feed / preview DOM!)
       broadcastStateToOverlays();
+      if (state.presentationMode === 'scene_overlay' && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
+        const bibleScene = (state.obsBibleScene || state.obsPictureScene || 'Book Overlay').trim();
+        if (bibleScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(bibleScene);
+      }
       const top = state.history[0];
       if (!top || top.bookId !== state.bookId || top.chapter !== state.chapter || Boolean(top.wholeChapter) !== Boolean(state.wholeChapter) || top.verseStart !== state.verseStart || top.verseEnd !== state.verseEnd) {
         state.history.unshift({
@@ -210,11 +214,6 @@
       startAutoHideIfConfigured();
       renderAll._skipBroadcastOnce = true;
       renderAll();
-      // OBS WebSocket Auto-Scene Switch for Bible Scene Overlay mode (Center Stage → Book Overlay)
-      if (state.presentationMode === 'scene_overlay' && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
-        const bibleScene = (state.obsBibleScene || state.obsPictureScene || 'Book Overlay').trim();
-        if (bibleScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(bibleScene);
-      }
       showToast(`ON AIR: ${(state.customOverride || getFormattedCitation())}`);
     }
 
@@ -225,26 +224,34 @@
       const now = Date.now();
       const isInstantPanic = (now - _lastHidePressTs) < 450;
       _lastHidePressTs = now;
-      const commitHide = () => {
-        state.isLive = false;
-        state.liveProgram = null;
-        clearAutoHideTimers();
-        // Broadcast Hide to OBS immediately (0ms delay!)
-        broadcastStateToOverlays();
-        renderAll._skipBroadcastOnce = true;
-        renderAll();
+      const switchBackIfScene = () => {
         if (wasSceneOverlay && state.obsBibleAutoSwitch && typeof obsWsConnected !== 'undefined' && obsWsConnected) {
           const camScene = (state.obsCameraScene || 'Center Stage').trim();
           if (camScene && typeof obsSwitchToScene === 'function') obsSwitchToScene(camScene);
         }
-        if (wasLiveBible) showToast('Bible Hidden (OFF AIR)');
+      };
+      let alreadyBroadcasted = false;
+      const commitHide = () => {
+        if (!alreadyBroadcasted) {
+          state.isLive = false;
+          state.liveProgram = null;
+          clearAutoHideTimers();
+          alreadyBroadcasted = true;
+          broadcastStateToOverlays();
+          switchBackIfScene();
+        }
+        renderAll._skipBroadcastOnce = true;
+        renderAll();
+        if (wasLiveBible && !state.isLive) showToast('Bible Hidden (OFF AIR)');
       };
       const ltNode = document.querySelector('#previewVirtual1080Stage .lt-wrapper.lt-visible');
       if (wasLiveBible && ltNode && window.VakyaCastV2?.compositor?.fadeOutAndClear && !isInstantPanic) {
-        // Tell OBS to start hiding immediately while Studio preview fades out smoothly
+        // Tell OBS to hide & switch back immediately while Studio preview fades out smoothly
         state.isLive = false;
         state.liveProgram = null;
+        alreadyBroadcasted = true;
         broadcastStateToOverlays();
+        switchBackIfScene();
         window.VakyaCastV2.compositor.fadeOutAndClear(ltNode, commitHide, 180, false);
       } else {
         commitHide();
