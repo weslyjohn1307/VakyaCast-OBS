@@ -62,6 +62,47 @@
   --vc-te-display-lh: 1.42;
   --vc-te-body-lh: 1.54;
   --vc-te-tracking: 0;
+
+  /* Modern Web Guidance: Native CSS linear() Physics-Based Spring Easing (with cubic-bezier fallback) */
+  --vc-ease-sanctuary: cubic-bezier(0.22, 1, 0.36, 1);
+  --vc-ease-spring: linear(0, 0.014 0.8%, 0.056 1.8%, 0.22 4.2%, 0.65 10.5%, 0.96 18.5%, 1.045 25%, 1.032 32%, 1.004 45%, 0.998 62%, 1);
+}
+
+/* Telugu Zero-Clip Kinetic Word Span Armor (NEVER overflow:hidden, NEVER negative tracking) */
+.vc-k-word {
+  display: inline-block;
+  padding-top: var(--vc-te-safe-pad-block);
+  padding-bottom: var(--vc-te-safe-pad-block);
+  margin-top: calc(var(--vc-te-safe-pad-block) * -1);
+  margin-bottom: calc(var(--vc-te-safe-pad-block) * -1);
+  letter-spacing: var(--vc-te-tracking);
+}
+
+/* Optional WCAG 2.3.1 Safe Half-Note BPM Sanctuary Breath (<= 1.2Hz) */
+@keyframes vcBpmBreath {
+  0%, 100% { filter: drop-shadow(0 2px 14px rgba(255, 255, 255, 0.08)); }
+  50% { filter: drop-shadow(0 2px 24px rgba(255, 255, 255, 0.24)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vc-lyric-bpm-breath .fs-inner-stage {
+    animation: vcBpmBreath var(--vc-bpm-period, 1.6s) ease-in-out infinite;
+  }
+}
+
+/* Modern Web Guidance: Smooth Discrete Popover Entry/Exit (@starting-style + allow-discrete) */
+#globalThemePopover,
+#toolsMenuPopover {
+  transition: opacity 0.18s var(--vc-ease-sanctuary), translate 0.18s var(--vc-ease-sanctuary), display 0.18s;
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  #globalThemePopover:not(.hidden),
+  #toolsMenuPopover:not(.hidden) {
+    opacity: 0;
+    translate: 0 -6px;
+  }
 }
 
 /* Proportional Tabular Numerals (replaces all legacy monospace in Operator UI) */
@@ -138,12 +179,19 @@ textarea:focus-visible,
   border: 0;
 }
 
-/* Apple HIG Reduced Motion Respect */
+/* Modern Web Guidance: Per-rule Reduced Motion (keeps color feedback smooth; calms spatial movement) */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 120ms !important;
-    scroll-behavior: auto !important;
+  .vc-lyric-bpm-breath .fs-inner-stage {
+    animation: none;
+  }
+  #globalThemePopover,
+  #toolsMenuPopover {
+    translate: none;
+    transition-duration: 0.12s;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

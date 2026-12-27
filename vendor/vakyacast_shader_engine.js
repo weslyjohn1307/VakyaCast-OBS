@@ -197,12 +197,24 @@
   };
 
   const ENGINES = {
-    fluted_glass: { id: 0, label: 'Fluted Glass', defaultFluted: 82, defaultPanes: 7 },
-    eclipse_aura: { id: 1, label: 'Eclipse Aura', defaultFluted: 0, defaultPanes: 12 },
-    folded_silk: { id: 2, label: '3D Folded Silk', defaultFluted: 0, defaultPanes: 14 },
-    gilded_beams: { id: 3, label: 'Gilded Beams', defaultFluted: 16, defaultPanes: 14 },
-    starlight_cathedral: { id: 4, label: 'Starlight', defaultFluted: 0, defaultPanes: 12 },
-    sanctuary_arch: { id: 5, label: 'Stage Arch', defaultFluted: 0, defaultPanes: 12 }
+    fluted_glass:        { id: 0,  label: 'Fluted Glass',      defaultFluted: 82, defaultPanes: 7 },
+    eclipse_aura:        { id: 1,  label: 'Eclipse Aura',      defaultFluted: 0,  defaultPanes: 12 },
+    folded_silk:         { id: 2,  label: '3D Folded Silk',    defaultFluted: 0,  defaultPanes: 14 },
+    gilded_beams:        { id: 3,  label: 'Gilded Beams',      defaultFluted: 16, defaultPanes: 14 },
+    starlight_cathedral: { id: 4,  label: 'Starlight',         defaultFluted: 0,  defaultPanes: 12 },
+    sanctuary_arch:      { id: 5,  label: 'Stage Arch',        defaultFluted: 0,  defaultPanes: 12 },
+    living_water:        { id: 6,  label: 'Living Water',      defaultFluted: 0,  defaultPanes: 12 },
+    watercolor_wash:     { id: 7,  label: 'Watercolor',        defaultFluted: 0,  defaultPanes: 12 },
+    iridescent_silk:     { id: 8,  label: 'Liquid Prism',      defaultFluted: 0,  defaultPanes: 14 },
+    wind_and_fire:       { id: 9,  label: 'Wind & Fire',       defaultFluted: 0,  defaultPanes: 12 },
+    cathedral_aurora:    { id: 10, label: 'Aurora Veil',       defaultFluted: 0,  defaultPanes: 12 },
+    prism_light_leak:    { id: 11, label: 'Prism Bokeh',       defaultFluted: 0,  defaultPanes: 10 }
+  };
+
+  const GPU_TIERS = {
+    eco:      { label: 'Eco',      scale: 0.42, maxW: 768,  maxH: 432, prevW: 400, prevH: 225, fpsOut: 20, fpsPrev: 16 },
+    balanced: { label: 'Light',    scale: 0.50, maxW: 960,  maxH: 540, prevW: 480, prevH: 270, fpsOut: 30, fpsPrev: 24 },
+    cinema:   { label: 'Cinema',   scale: 0.78, maxW: 1280, maxH: 720, prevW: 640, prevH: 360, fpsOut: 45, fpsPrev: 30 }
   };
 
   const ENGINE_ALIASES = {
@@ -285,6 +297,7 @@ uniform float u_bloom;
 uniform float u_chroma;
 uniform float u_grain;
 uniform float u_light;
+uniform float u_bpmPulse;
 uniform vec3  u_c0;
 uniform vec3  u_c1;
 uniform vec3  u_c2;
@@ -362,6 +375,47 @@ float cathedralLightSource(vec2 uv, vec2 origin, float t) {
   float occ2 = vnoise(vec2(ang * 8.5 - t * 0.10, 2.7 + t * 0.04));
   float occluder = smoothstep(0.32, 0.78, occ1 * 0.68 + occ2 * 0.42);
   return sourceDisc * occluder;
+}
+
+// Voronoi Cellular F2-F1 Caustic Web (Living Water refraction)
+float voronoiCaustic(vec2 p, float t) {
+  vec2 n = floor(p);
+  vec2 f = fract(p);
+  float d1 = 8.0;
+  float d2 = 8.0;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 g = vec2(float(i), float(j));
+      vec2 o = hash22(n + g);
+      o = 0.5 + 0.44 * sin(t * 0.85 + 6.2831 * o);
+      vec2 r = g + o - f;
+      float d = dot(r, r);
+      if (d < d1) {
+        d2 = d1;
+        d1 = d;
+      } else if (d < d2) {
+        d2 = d;
+      }
+    }
+  }
+  return sqrt(d2) - sqrt(d1);
+}
+
+// Soft 50mm f/1.4 Filled Camera Bokeh Discs (Never hollow rings!)
+float bokehLayer(vec2 uv, float aspect, float t, float density) {
+  vec2 p = vec2(uv.x * aspect, uv.y) * density;
+  p.y -= t * 0.14 * density;
+  p.x += sin(uv.y * 2.5 + t * 0.25) * 0.25;
+  vec2 cell = floor(p);
+  vec2 f = fract(p) - 0.5;
+  vec2 rnd = hash22(cell + density * 13.7);
+  float active = step(0.68, rnd.x);
+  vec2 off = (rnd - 0.5) * 0.48;
+  float dist = length(f - off);
+  float rad = 0.16 + rnd.y * 0.20;
+  float disc = smoothstep(rad, rad * 0.35, dist) * active;
+  float breath = 0.65 + 0.35 * sin(t * (1.1 + rnd.x * 1.4) + rnd.y * 6.28);
+  return disc * breath * (0.45 + 0.55 * rnd.y);
 }
 
 // Perceptual linear-light palette ramp
@@ -480,7 +534,7 @@ vec2 evalScene(vec2 uv, float aspect, float t, float energy) {
     body = clamp(((lowVeil + highVeil) * (0.55 + 0.55 * veilWarp.x) + horizon + exp(-starD * 3.2) * 0.28) * eBoost, 0.0, 1.04);
     spec = (starCore + starAnamorphic) * (0.58 + energy * 0.45);
 
-  } else {
+  } else if (u_engine < 5.5) {
     // 5: SANCTUARY STAGE ARCH & HAZE (Cornelius "HARMONY")
     // Architectural glowing cathedral arch + organic atmospheric haze + reflective floor horizon
     vec2 archP = vec2(pa.x, pa.y + 0.18);
@@ -499,6 +553,88 @@ vec2 evalScene(vec2 uv, float aspect, float t, float energy) {
 
     body = clamp((archHalo + horizonGlow + archLine * 0.48) * breathe * eBoost, 0.0, 1.05);
     spec = (archLine * 0.62 + innerArch + horizonLine) * breathe * (0.52 + energy * 0.52);
+
+  } else if (u_engine < 6.5) {
+    // 6: LIVING WATER CAUSTICS (Voronoi F2-F1 dual refracting cathedral water webs)
+    vec2 wp1 = pa * (2.6 * u_scale) + vec2(t * 0.09, -t * 0.06);
+    vec2 wp2 = pa * (3.9 * u_scale) + vec2(-t * 0.07, t * 0.08);
+    float c1 = 1.0 - smoothstep(0.02, 0.34, voronoiCaustic(wp1, t));
+    float c2 = 1.0 - smoothstep(0.02, 0.28, voronoiCaustic(wp2, t * 1.15 + 2.1));
+    float swell = fbm3(pa * 1.4 + vec2(t * 0.05, -t * 0.04));
+    float depthMask = smoothstep(0.95, 0.12, uv.y) * 0.62 + 0.38;
+    float centerCalm = 1.0 - 0.24 * exp(-length(pa * vec2(0.9, 1.3)) * 1.6);
+
+    body = clamp((swell * 0.46 + (c1 * 0.52 + c2 * 0.36) * depthMask) * centerCalm * eBoost, 0.0, 1.04);
+    spec = clamp(pow(c1 * c2, 1.35) * 0.95 + c1 * 0.22, 0.0, 0.68) * centerCalm * (0.45 + energy * 0.55);
+
+  } else if (u_engine < 7.5) {
+    // 7: WATERCOLOR PIGMENT WASH (Cornelius "Watercolor Beauty" — wet-on-wet capillary edge blooms)
+    vec3 w = iqDomainWarp(pa * (1.25 * u_scale), t * 0.62);
+    float wash1 = smoothstep(0.18, 0.82, w.x);
+    float wash2 = smoothstep(0.24, 0.78, w.y * 0.72 + w.z * 0.32);
+    // Capillary pigment edge pooling where watercolor washes dry against each other
+    float edgePool = exp(-abs(w.x - 0.52) * 14.0) * 0.44 + exp(-abs(w.y - 0.48) * 16.0) * 0.28;
+    float paperGran = (vnoise(uv * u_res.xy * 0.14) - 0.5) * 0.08;
+    float centerSoft = 1.0 - 0.18 * exp(-length(pa * vec2(0.85, 1.25)) * 1.5);
+
+    body = clamp((wash1 * 0.56 + wash2 * 0.34 + edgePool * 0.42 + paperGran) * centerSoft * eBoost, 0.0, 1.02);
+    spec = clamp(edgePool * 0.42 * wash2, 0.0, 0.44) * (0.35 + energy * 0.45);
+
+  } else if (u_engine < 8.5) {
+    // 8: IRIDESCENT LIQUID PRISM (@paper-design Liquid Metal + Fresnel Metallic Ribbon Folds)
+    vec2 lp = pa * (1.75 * u_scale);
+    float wave = sin(lp.x * 2.8 + t * 0.52 + fbm3(lp * 1.6 + t * 0.14) * 4.4);
+    float wave2 = cos(lp.y * 2.4 - t * 0.38 + fbm3(lp * 1.9 - t * 0.12) * 3.8);
+    float ridge = pow(0.5 + 0.5 * sin((wave + wave2) * 2.2), 2.4);
+    float trough = smoothstep(-0.65, 0.78, wave * 0.55 + wave2 * 0.45);
+    float fresnel = pow(clamp(abs(wave - wave2) * 0.5, 0.0, 1.0), 2.6);
+    float centerGuard = 1.0 - 0.22 * exp(-length(pa * vec2(0.95, 1.35)) * 1.6);
+
+    body = clamp((trough * 0.62 + ridge * 0.48) * centerGuard * eBoost, 0.0, 1.06);
+    spec = clamp((fresnel * 0.48 + pow(ridge, 3.0) * 0.42) * centerGuard * (0.48 + energy * 0.56), 0.0, 0.72);
+
+  } else if (u_engine < 9.5) {
+    // 9: WIND & FIRE EMBERS (Cornelius "Wind & Fire" — rising curl-plumes & glowing sanctuary sparks)
+    vec2 upUv = vec2(uv.x * 2.1 * u_scale, uv.y * 1.8 - t * 0.22);
+    vec3 smoke = iqDomainWarp(upUv, t * 0.75);
+    float hearth = pow(clamp(1.0 - uv.y * 1.08, 0.0, 1.0), 2.15) * exp(-pow((uv.x - 0.5) * 1.28, 2.0));
+    float tongues = hearth * (0.52 + 0.78 * smoke.x);
+
+    // Rising glowing ember sparks strictly denser at edges/lower third so center lyrics stay crisp
+    vec2 ep = vec2(uv.x * aspect, uv.y) * 15.0;
+    ep.y -= t * 2.1;
+    ep.x += sin(uv.y * 5.0 + t * 1.3) * 0.45;
+    vec2 ec = floor(ep);
+    vec2 ef = fract(ep) - 0.5;
+    vec2 er = hash22(ec + 31.4);
+    float ember = smoothstep(0.11, 0.0, length(ef - (er - 0.5) * 0.65)) * step(0.62, er.x) * pow(1.0 - uv.y * 0.82, 1.2);
+
+    body = clamp((tongues * 0.94 + smoke.y * hearth * 0.32) * eBoost, 0.0, 1.05);
+    spec = clamp((ember * 1.15 + pow(tongues, 2.4) * 0.45) * (0.55 + energy * 0.55), 0.0, 0.85);
+
+  } else if (u_engine < 10.5) {
+    // 10: CATHEDRAL AURORA VEIL (Vertical curtain-fold ribbons floating over deep obsidian sky)
+    float curtainX = uv.x * (3.6 * u_scale) + sin(uv.y * 2.4 - t * 0.28) * 0.55;
+    float fold = sin(curtainX * 2.2 + t * 0.34) * 0.5 + 0.5;
+    float subFold = fbm3(vec2(curtainX * 1.4, uv.y * 0.9 - t * 0.14));
+    float ribbonBand = exp(-pow((uv.y - 0.64 + (subFold - 0.5) * 0.22) * 3.1, 2.0));
+    float lowEcho = exp(-pow((uv.y - 0.22 - (fold - 0.5) * 0.14) * 4.4, 2.0)) * 0.42;
+    float rayCurtain = (0.45 + 0.55 * fold) * (0.55 + 0.65 * subFold);
+
+    body = clamp(((ribbonBand + lowEcho) * rayCurtain) * eBoost * 1.08, 0.0, 1.06);
+    spec = clamp(pow(ribbonBand * fold, 2.2) * (0.38 + energy * 0.48), 0.0, 0.64);
+
+  } else {
+    // 11: PRISM LIGHT LEAK & 50MM BOKEH (Cornelius "Light Rhythm" — diagonal anamorphic flares + creamy bokeh)
+    float diag1 = exp(-abs((pa.x * 0.72 + pa.y * 0.68) - sin(t * 0.22) * 0.28) * 5.2);
+    float diag2 = exp(-abs((pa.x * 0.62 - pa.y * 0.78) + cos(t * 0.17) * 0.34) * 6.8) * 0.65;
+    float haze = fbm3(pa * 1.5 + vec2(t * 0.07, -t * 0.05));
+    float bokeh1 = bokehLayer(uv, aspect, t * 0.65, 5.5) * 0.62;
+    float bokeh2 = bokehLayer(uv, aspect, t * 0.45 + 3.0, 9.0) * 0.38;
+    float centerSafe = 1.0 - 0.22 * exp(-length(pa * vec2(0.9, 1.3)) * 1.6);
+
+    body = clamp(((diag1 + diag2) * (0.58 + 0.52 * haze) + (bokeh1 + bokeh2) * 0.45) * centerSafe * eBoost, 0.0, 1.06);
+    spec = clamp((bokeh1 * 0.68 + bokeh2 * 0.45 + pow(diag1, 2.5) * 0.34) * (0.45 + energy * 0.55), 0.0, 0.78);
   }
 
   return vec2(body, spec);
@@ -601,8 +737,8 @@ void main() {
     col = mix(col, col * 0.94, (1.0 - paneSeam) * 0.35);
   }
 
-  // === OPTICAL PASS 3: BLOOM & MICRO STARDUST ===
-  float bloomGain = 0.65 + u_bloom * 0.85;
+  // === OPTICAL PASS 3: BLOOM, BPM BREATH & MICRO STARDUST ===
+  float bloomGain = (0.65 + u_bloom * 0.85) * (1.0 + u_bpmPulse * 0.14);
   if (u_light < 0.5) {
     col *= bloomGain;
     if (u_dust > 0.01) {
@@ -676,13 +812,22 @@ void main() {
     const rawBloom = renderState.fsBloomAmount !== undefined ? parseInt(renderState.fsBloomAmount, 10) : 60;
     const rawChroma = renderState.fsChromatic !== undefined ? parseInt(renderState.fsChromatic, 10) : 20;
     const rawGrain = renderState.fsGrainAmount !== undefined ? parseInt(renderState.fsGrainAmount, 10) : 28;
+    const gpuTierKey = GPU_TIERS[renderState.fsGpuTier] ? renderState.fsGpuTier : 'balanced';
+    const motionPaused = Boolean(renderState.fsMotionPaused);
+    const bpmSync = Boolean(renderState.fsBpmSync);
+    const bpm = Math.max(55, Math.min(144, parseInt(renderState.fsBpm, 10) || 74));
 
     return {
       paletteKey,
       palette,
       engineKey,
       engineId: engineDef.id,
-      speed: (speedVal / 36) * (0.72 + energy * 0.45),
+      gpuTierKey,
+      gpuTier: GPU_TIERS[gpuTierKey],
+      motionPaused,
+      bpmSync,
+      bpm,
+      speed: motionPaused ? 0 : (speedVal / 36) * (0.72 + energy * 0.45),
       scale: scaleVal,
       energy,
       fluted: Math.max(0, Math.min(100, isNaN(rawFluted) ? 0 : rawFluted)) / 100,
@@ -789,6 +934,7 @@ void main() {
         chroma: gl.getUniformLocation(prog, 'u_chroma'),
         grain: gl.getUniformLocation(prog, 'u_grain'),
         light: gl.getUniformLocation(prog, 'u_light'),
+        bpmPulse: gl.getUniformLocation(prog, 'u_bpmPulse'),
         c0: gl.getUniformLocation(prog, 'u_c0'),
         c1: gl.getUniformLocation(prog, 'u_c1'),
         c2: gl.getUniformLocation(prog, 'u_c2'),
@@ -935,9 +1081,12 @@ void main() {
 
       const isHw = ctrl.gpuInfo ? ctrl.gpuInfo.isHardwareGpu : false;
       const inPreviewHost = Boolean(canvas.closest('#previewLowerThirdMount'));
-      // Lightweight Live-Safe GPU budget (~10x lighter than 1080p@60fps) so OBS QuickSync/compositing never throttles!
-      const targetFps = inPreviewHost ? 24 : 30;
-      const minFrameMs = inPreviewHost ? 40 : 32;
+      // Never allow Cinema 1280x720 or high-FPS previews to saturate CPU software renderers (SwiftShader/older church laptops)
+      const effectiveTier = (!isHw && tgt.gpuTierKey === 'cinema') ? GPU_TIERS.balanced : (tgt.gpuTier || GPU_TIERS.balanced);
+      const targetFps = !isHw
+        ? (inPreviewHost ? 8 : 18)
+        : (inPreviewHost ? effectiveTier.fpsPrev : effectiveTier.fpsOut);
+      const minFrameMs = Math.max(16, Math.floor(1000 / Math.max(8, targetFps)) - 2);
 
       const drawFrame = (ts, forceNow) => {
         if (!canvas.isConnected || ctrl.contextLost) {
@@ -950,19 +1099,20 @@ void main() {
           return;
         }
         if (!forceNow && ctrl.lastRenderTs && (ts - ctrl.lastRenderTs) < minFrameMs) {
-          if (ctrl.running && ctrl.tgt.speed > 0) {
+          if (ctrl.running && ctrl.tgt.speed > 0 && !ctrl.tgt.motionPaused) {
             ctrl.rafId = requestAnimationFrame(drawFrame);
           }
           return;
         }
 
         const inPreview = Boolean(canvas.closest('#previewLowerThirdMount'));
-        const maxW = inPreview ? 480 : 960;
-        const maxH = inPreview ? 270 : 540;
-        const cw = canvas.clientWidth || (inPreview ? 480 : 960);
-        const ch = canvas.clientHeight || (inPreview ? 270 : 540);
-        const w = Math.max(240, Math.min(maxW, Math.round(cw * 0.50)));
-        const h = Math.max(96, Math.min(maxH, Math.round(ch * 0.50)));
+        const curTier = (!isHw && ctrl.tgt.gpuTierKey === 'cinema') ? GPU_TIERS.balanced : (ctrl.tgt.gpuTier || GPU_TIERS.balanced);
+        const maxW = inPreview ? curTier.prevW : curTier.maxW;
+        const maxH = inPreview ? curTier.prevH : curTier.maxH;
+        const cw = canvas.clientWidth || maxW;
+        const ch = canvas.clientHeight || maxH;
+        const w = Math.max(240, Math.min(maxW, Math.round(cw * curTier.scale)));
+        const h = Math.max(96, Math.min(maxH, Math.round(ch * curTier.scale)));
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
           canvas.height = h;
@@ -1010,6 +1160,10 @@ void main() {
         gl.uniform1f(u.chroma, c.chroma);
         gl.uniform1f(u.grain, c.grain);
         gl.uniform1f(u.light, c.isLight);
+        // WCAG 2.3.1 safe half-note sanctuary BPM breath (strictly <= 1.2Hz!)
+        const halfNoteHz = Math.min(1.2, (g.bpm || 74) / 120);
+        const bpmPulseVal = (g.bpmSync && !g.motionPaused) ? (0.5 + 0.5 * Math.sin((ts / 1000) * halfNoteHz * Math.PI * 2)) : 0.0;
+        if (u.bpmPulse) gl.uniform1f(u.bpmPulse, bpmPulseVal);
         gl.uniform3fv(u.c0, c.c0);
         gl.uniform3fv(u.c1, c.c1);
         gl.uniform3fv(u.c2, c.c2);
@@ -1037,13 +1191,13 @@ void main() {
         }
       };
 
-      if (isActive && tgt.speed > 0) {
+      if (isActive && tgt.speed > 0 && !tgt.motionPaused) {
         if (!ctrl.running) {
           ctrl.running = true;
           ctrl.lastTs = 0;
           ctrl.rafId = requestAnimationFrame(drawFrame);
         } else {
-          drawFrame(performance.now(), false);
+          drawFrame(performance.now(), true);
         }
       } else {
         ctrl.running = false;
@@ -1059,6 +1213,7 @@ void main() {
     ENGINES,
     ENGINE_ALIASES,
     ENERGY_LEVELS,
+    GPU_TIERS,
     resolvePaletteKey,
     resolvePalette,
     resolveEngineKey,

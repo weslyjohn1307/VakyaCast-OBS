@@ -110,21 +110,27 @@
         return { text: ln, secondary: '', badges: [] };
       });
 
-      const renderParsedLinesHtml = (lhVal, padCss, allowBalanceSplit = true) => parsedLines.map((pl) => {
-        const displaySegments = (allowBalanceSplit && afApi && pl.text)
-          ? afApi.balancePhraseLine(pl.text, isTeluguSong)
-          : [pl.text];
-        const badgesHtml = (pl.badges || []).map((b) =>
-          `<span class="${b.type === 'repeat' ? 'vc-lyric-repeat-badge' : 'vc-lyric-return-badge'}">${escapeHtml(b.label)}</span>`
-        ).join(' ');
-        const segHtml = displaySegments.map((seg, si) =>
-          `<div class="vc-lyric-line" style="line-height: ${lhVal}; padding: ${padCss};">${escapeHtml(seg)}${si === displaySegments.length - 1 && badgesHtml ? ' ' + badgesHtml : ''}</div>`
-        ).join('');
-        const secHtml = (showBilingual && pl.secondary)
-          ? `<div class="vc-lyric-secondary-line">${escapeHtml(pl.secondary)}</div>`
-          : '';
-        return segHtml + secHtml;
-      }).join('');
+      const renderParsedLinesHtml = (lhVal, padCss, allowBalanceSplit = true) => {
+        const kinApi = window.VakyaCastV2?.lyricsKinetic;
+        const kinPreset = kinApi ? kinApi.resolveKineticPreset(renderState.lyricsKineticStyle) : 'sanctuary_breath';
+        const useWordSpans = Boolean(kinApi && kinApi.KINETIC_PRESETS[kinPreset]?.needsWords);
+        return parsedLines.map((pl) => {
+          const displaySegments = (allowBalanceSplit && afApi && pl.text)
+            ? afApi.balancePhraseLine(pl.text, isTeluguSong)
+            : [pl.text];
+          const badgesHtml = (pl.badges || []).map((b) =>
+            `<span class="${b.type === 'repeat' ? 'vc-lyric-repeat-badge' : 'vc-lyric-return-badge'}">${escapeHtml(b.label)}</span>`
+          ).join(' ');
+          const segHtml = displaySegments.map((seg, si) => {
+            const innerTxt = useWordSpans ? kinApi.wrapKineticWordsHtml(seg, escapeHtml) : escapeHtml(seg);
+            return `<div class="vc-lyric-line" style="line-height: ${lhVal}; padding: ${padCss};">${innerTxt}${si === displaySegments.length - 1 && badgesHtml ? ' ' + badgesHtml : ''}</div>`;
+          }).join('');
+          const secHtml = (showBilingual && pl.secondary)
+            ? `<div class="vc-lyric-secondary-line">${escapeHtml(pl.secondary)}</div>`
+            : '';
+          return segHtml + secHtml;
+        }).join('');
+      };
 
       let nextCueRaw = renderState.lyricsStripChords ? stripChordProTags(renderState.lyricsNextLine || '') : (renderState.lyricsNextLine || '');
       if (renderState.lyricsHideRepeatCues) nextCueRaw = stripRepeatCueMarkers(nextCueRaw);
@@ -154,9 +160,11 @@
       const safeMarginX = Math.max(2, Math.min(10, parseInt(renderState.typoSafeMargin, 10) || 5));
       const safeMarginY = Math.max(3, Math.round(safeMarginX * 0.85 * 10) / 10);
 
-      // Complete cache key — toggling Title, Next Cue, Align, Chords, Repeats, Density or Section Badge ALWAYS repaints!
+      // Complete cache key — toggling Title, Next Cue, Align, Chords, Repeats, Density, Kinetic or Section Badge ALWAYS repaints!
       const contentKey = [
         'LYR2', renderState.lyricsSongId, renderState.lyricsSlideIdx, subIdx, lMode,
+        renderState.lyricsKineticStyle || 'sanctuary_breath',
+        renderState.fsBpmSync ? renderState.fsBpm : 0,
         renderState.lyricsLtStyle || 'cinema_band', renderState.lyricsLtMaxLines || 2,
         renderState.lyricsShowHeader ? 'H1' : 'H0',
         renderState.lyricsShowNextCue ? 'N1' : 'N0',

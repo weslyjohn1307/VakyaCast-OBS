@@ -129,6 +129,8 @@ export function renderChordProHtml(rawLine, escapeFn) {
   return out;
 }
 
+export * from './kinetic.js';
+
 export const lyricsCuesApi = {
   getSectionLabel,
   parseLineWithCues,

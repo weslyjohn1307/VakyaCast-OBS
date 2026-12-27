@@ -1373,6 +1373,11 @@
       if (payload.fsGrainAmount !== undefined) state.fsGrainAmount = payload.fsGrainAmount;
       state.fsShaderSpeed = payload.fsShaderSpeed !== undefined ? payload.fsShaderSpeed : state.fsShaderSpeed;
       state.fsShaderScale = payload.fsShaderScale !== undefined ? payload.fsShaderScale : state.fsShaderScale;
+      if (payload.fsGpuTier) state.fsGpuTier = payload.fsGpuTier;
+      if (payload.fsMotionPaused !== undefined) state.fsMotionPaused = Boolean(payload.fsMotionPaused);
+      if (payload.fsBpmSync !== undefined) state.fsBpmSync = Boolean(payload.fsBpmSync);
+      if (payload.fsBpm !== undefined) state.fsBpm = payload.fsBpm;
+      if (payload.lyricsKineticStyle) state.lyricsKineticStyle = payload.lyricsKineticStyle;
       state.fsTexture = payload.fsTexture || state.fsTexture || 'fine_grain';
       if (payload.seasonalMotif !== undefined) state.seasonalMotif = payload.seasonalMotif;
       if (payload.seasonalCornerAccent !== undefined) state.seasonalCornerAccent = Boolean(payload.seasonalCornerAccent);

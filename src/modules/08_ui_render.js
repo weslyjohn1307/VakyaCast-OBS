@@ -1011,6 +1011,16 @@
 
     function playFullScreenGsapMotion(fsRoot, animStyle) {
       if (!fsRoot || typeof gsap === 'undefined' || !fsRoot.classList.contains('fs-visible')) return;
+      if (fsRoot.getAttribute('data-fs-mode') === 'lyrics' && window.VakyaCastV2?.lyricsKinetic) {
+        window.VakyaCastV2.lyricsKinetic.playKineticLyricsEntrance(fsRoot, {
+          preset: state.lyricsKineticStyle || 'sanctuary_breath',
+          section: state.lyricsSection || '',
+          bpmSync: Boolean(state.fsBpmSync),
+          bpm: state.fsBpm || 74,
+          motionPaused: Boolean(state.fsMotionPaused)
+        });
+        return;
+      }
       const refEl = fsRoot.querySelector('.fs-stage-ref');
       const divEl = fsRoot.querySelector('.fs-stage-divider');
       const verseEl = fsRoot.querySelector('.fs-stage-verse');

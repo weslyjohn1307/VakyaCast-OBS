@@ -122,6 +122,12 @@
                 <button type="button" data-shader-engine="gilded_beams" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Gilded Beams</button>
                 <button type="button" data-shader-engine="starlight_cathedral" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Starlight</button>
                 <button type="button" data-shader-engine="sanctuary_arch" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Stage Arch</button>
+                <button type="button" data-shader-engine="living_water" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Living Water</button>
+                <button type="button" data-shader-engine="watercolor_wash" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Watercolor</button>
+                <button type="button" data-shader-engine="iridescent_silk" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Liquid Prism</button>
+                <button type="button" data-shader-engine="wind_and_fire" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Wind &amp; Fire</button>
+                <button type="button" data-shader-engine="cathedral_aurora" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Aurora Veil</button>
+                <button type="button" data-shader-engine="prism_light_leak" class="global-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Prism Bokeh</button>
               </div>
             </div>
             <div class="flex flex-col gap-1 pt-1 border-t border-white/[0.06]">
@@ -1079,6 +1085,12 @@
                   <button type="button" data-shader-engine="gilded_beams" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Gilded Beams</button>
                   <button type="button" data-shader-engine="starlight_cathedral" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Starlight</button>
                   <button type="button" data-shader-engine="sanctuary_arch" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Stage Arch</button>
+                  <button type="button" data-shader-engine="living_water" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Living Water</button>
+                  <button type="button" data-shader-engine="watercolor_wash" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Watercolor</button>
+                  <button type="button" data-shader-engine="iridescent_silk" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Liquid Prism</button>
+                  <button type="button" data-shader-engine="wind_and_fire" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Wind &amp; Fire</button>
+                  <button type="button" data-shader-engine="cathedral_aurora" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Aurora Veil</button>
+                  <button type="button" data-shader-engine="prism_light_leak" class="fs-engine-btn py-1 px-1.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Prism Bokeh</button>
                 </div>
                 <!-- 10 Deep Perceptual Palettes (Pitch-Black Anchored) -->
                 <div class="grid grid-cols-5 gap-1">
@@ -1101,6 +1113,20 @@
                     <button type="button" data-fs-energy="lift" class="fs-energy-btn py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Lift</button>
                     <button type="button" data-fs-energy="peak" class="fs-energy-btn py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Peak</button>
                   </div>
+                </div>
+                <!-- GPU Tier, WCAG 2.2.2 Pause Motion & Tap-Tempo BPM Sanctuary Breath -->
+                <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <select id="selectFsGpuTier" title="GPU Render Quality Tier (OBS Encoder Headroom)" class="bg-[#09090b] border border-white/10 rounded-md px-1.5 py-1 text-[10px] text-zinc-200 outline-none">
+                    <option value="eco">GPU: Eco (iGPU)</option>
+                    <option value="balanced" selected>GPU: Light (30fps)</option>
+                    <option value="cinema">GPU: Cinema (RTX)</option>
+                  </select>
+                  <button id="btnToggleMotionPause" type="button" class="px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/10 text-[10px] font-medium transition" title="Pause or Resume live shader animation (WCAG 2.2.2)">Pause Motion</button>
+                  <label class="inline-flex items-center gap-1 text-[10px] text-zinc-300 cursor-pointer select-none ml-auto" title="Sync subtle half-note sanctuary glow to worship tempo (<=1.2Hz)">
+                    <input id="chkFsBpmSync" type="checkbox" class="rounded bg-zinc-900 border-zinc-700 accent-white" />
+                    <span>BPM</span>
+                  </label>
+                  <button id="btnTapBpm" type="button" class="px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/10 text-[10px] vc-tabular font-semibold transition" title="Tap 4 times in rhythm to set worship tempo">74 Tap</button>
                 </div>
                 <!-- Collapsible Optical Finish Controls (Fluted Glass, Panes, Stardust, Bloom, Prism, Grain) -->
                 <div class="rounded-lg bg-[#09090b] border border-white/[0.07]">
@@ -1669,6 +1695,12 @@
                       <button type="button" data-lyr-engine="gilded_beams" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Gilded Beams</button>
                       <button type="button" data-lyr-engine="starlight_cathedral" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Starlight</button>
                       <button type="button" data-lyr-engine="sanctuary_arch" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Stage Arch</button>
+                      <button type="button" data-lyr-engine="living_water" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Living Water</button>
+                      <button type="button" data-lyr-engine="watercolor_wash" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Watercolor</button>
+                      <button type="button" data-lyr-engine="iridescent_silk" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Liquid Prism</button>
+                      <button type="button" data-lyr-engine="wind_and_fire" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Wind &amp; Fire</button>
+                      <button type="button" data-lyr-engine="cathedral_aurora" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Aurora Veil</button>
+                      <button type="button" data-lyr-engine="prism_light_leak" class="lyr-engine-btn py-1 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 hover:text-white truncate transition">Prism Bokeh</button>
                     </div>
                     <div class="grid grid-cols-5 gap-1">
                       <button type="button" data-lyr-shader="holy_cobalt" class="lyr-shader-btn py-1 rounded border border-white bg-[#051233] text-[9px] font-medium text-sky-100 truncate">Cobalt</button>
@@ -1689,6 +1721,20 @@
                         <button type="button" data-lyr-energy="lift" class="lyr-energy-btn py-0.5 rounded text-[10px] font-semibold bg-white text-zinc-950 transition">Lift</button>
                         <button type="button" data-lyr-energy="peak" class="lyr-energy-btn py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-white transition">Peak</button>
                       </div>
+                    </div>
+                    <!-- Telugu Zero-Clip Kinetic Lyrics Choreography Selector -->
+                    <div class="flex items-center gap-1.5">
+                      <label for="selectLyricsKineticStyle" class="text-[10px] text-zinc-400 shrink-0">Kinetic:</label>
+                      <select id="selectLyricsKineticStyle" class="flex-1 bg-[#121216] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-zinc-100 outline-none">
+                        <option value="sanctuary_breath">Sanctuary Breath (Grow &amp; Settle)</option>
+                        <option value="word_cadence">Word Cadence (Word-by-Word)</option>
+                        <option value="cornelius_slit">Cornelius Slit (Track Matte)</option>
+                        <option value="focus_rack">Cinema Focus Rack</option>
+                        <option value="perspective_lift">3D Stage Tilt Lift</option>
+                        <option value="anthem_highlight">Anthem Ignite (Dim to Blaze)</option>
+                        <option value="chorus_bloom">Chorus Bloom (Section-Aware)</option>
+                        <option value="off">Instant Cut (No Motion)</option>
+                      </select>
                     </div>
                   </div>
 

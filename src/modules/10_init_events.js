@@ -28,6 +28,17 @@
       setTxt('fsShaderSpeedLabel', (state.fsShaderSpeed ?? 32) === 0 ? 'Paused' : `${state.fsShaderSpeed ?? 32}%`);
       setVal('rangeFsShaderScale', state.fsShaderScale || 100);
       setTxt('fsShaderScaleLabel', `${((state.fsShaderScale || 100) / 100).toFixed(1)}x`);
+      setVal('selectFsGpuTier', state.fsGpuTier || 'balanced');
+      setChk('chkFsBpmSync', Boolean(state.fsBpmSync));
+      setTxt('btnTapBpm', `${state.fsBpm || 74} Tap`);
+      setVal('selectLyricsKineticStyle', state.lyricsKineticStyle || 'sanctuary_breath');
+      const pauseBtn = document.getElementById('btnToggleMotionPause');
+      if (pauseBtn) {
+        pauseBtn.textContent = state.fsMotionPaused ? 'Resume Motion' : 'Pause Motion';
+        pauseBtn.className = state.fsMotionPaused
+          ? 'px-2 py-1 rounded-md bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[10px] font-semibold transition'
+          : 'px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/10 text-[10px] font-medium transition';
+      }
       setVal('rangeFsDimmer', state.fsDimmer ?? 24);
       setTxt('fsDimmerLabel', `${state.fsDimmer ?? 24}%`);
       setVal('rangeFsBgBlur', state.fsBgBlur || 0);
@@ -1378,6 +1389,44 @@
       });
       document.getElementById('selectFsBgBlend')?.addEventListener('change', (e) => {
         state.fsBgBlend = e.target.value || 'normal';
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+      document.getElementById('selectFsGpuTier')?.addEventListener('change', (e) => {
+        state.fsGpuTier = e.target.value || 'balanced';
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+      document.getElementById('btnToggleMotionPause')?.addEventListener('click', () => {
+        state.fsMotionPaused = !state.fsMotionPaused;
+        syncUiControlsFromState();
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+      document.getElementById('chkFsBpmSync')?.addEventListener('change', (e) => {
+        state.fsBpmSync = Boolean(e.target.checked);
+        renderStagePreview();
+        broadcastStateToOverlays();
+        scheduleSavePreferences();
+      });
+      const tapTempoMeter = window.VakyaCastV2?.lyricsKinetic?.createTapTempoMeter?.();
+      document.getElementById('btnTapBpm')?.addEventListener('click', () => {
+        if (!tapTempoMeter) return;
+        const measured = tapTempoMeter(Date.now());
+        if (measured && measured.bpm) {
+          state.fsBpm = measured.bpm;
+          state.fsBpmSync = true;
+          syncUiControlsFromState();
+          renderStagePreview();
+          broadcastStateToOverlays();
+          scheduleSavePreferences();
+        }
+      });
+      document.getElementById('selectLyricsKineticStyle')?.addEventListener('change', (e) => {
+        state.lyricsKineticStyle = e.target.value || 'sanctuary_breath';
         renderStagePreview();
         broadcastStateToOverlays();
         scheduleSavePreferences();

@@ -27,7 +27,7 @@ import {
 } from './core/index.js';
 
 import { biblePagerApi } from './features/bible/index.js';
-import { lyricsCuesApi } from './features/lyrics/index.js';
+import { lyricsCuesApi, lyricsKineticApi } from './features/lyrics/index.js';
 import {
   MOTIF_OPTICAL_SCALE,
   normalizeMotifSvg,
@@ -67,6 +67,7 @@ Object.assign(V2, {
   domGuards: { escapeHtml, disposeVideoElement, disposeAllVideosIn, scrollItemIntoContainer },
   biblePager: biblePagerApi,
   lyricsCues: lyricsCuesApi,
+  lyricsKinetic: lyricsKineticApi,
   motifs: { MOTIF_OPTICAL_SCALE, normalizeMotifSvg, getMangerParallaxOverlaySvg },
   videoDeck,
   obsTally,

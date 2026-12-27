@@ -53,3 +53,39 @@ export function scrollItemIntoContainer(container, item, padPx = 12) {
     container.scrollTop += (iRect.bottom - (cRect.bottom - padPx));
   }
 }
+
+/**
+ * Modern Web Guidance: Feature-detect discrete display transitions (guards Firefox bug 1882408).
+ */
+let _supportsDisplayTransition;
+export function canTransitionDisplay() {
+  if (_supportsDisplayTransition !== undefined) return _supportsDisplayTransition;
+  if (typeof window === 'undefined' || !window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+    return false;
+  }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = 'none';
+  _supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+  probe.remove();
+  return _supportsDisplayTransition;
+}
+
+/**
+ * Modern Web Guidance: Element-Scoped View Transition (Chrome/Edge 147+) with clean fallback.
+ */
+export function runScopedTransition(scopeEl, updateDOM) {
+  if (typeof updateDOM !== 'function') return;
+  if (!scopeEl || typeof Element === 'undefined' || !('startViewTransition' in Element.prototype)) {
+    updateDOM();
+    return;
+  }
+  try {
+    const tr = scopeEl.startViewTransition(() => updateDOM());
+    if (tr?.ready) tr.ready.catch(() => {});
+  } catch (_) {
+    updateDOM();
+  }
+}

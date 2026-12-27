@@ -479,6 +479,11 @@
       fsGrainAmount: 28,                // 0..100 (%) anti-banding cinema film grain
       fsShaderSpeed: 32,                // 0 (paused) .. 100
       fsShaderScale: 100,               // 60 .. 180 (0.6x .. 1.8x flow scale)
+      fsGpuTier: 'balanced',            // 'eco' | 'balanced' | 'cinema' (OBS GPU headroom control)
+      fsMotionPaused: false,            // WCAG 2.2.2 explicit Pause Motion freeze (0% GPU burn)
+      fsBpmSync: false,                 // Optional Tap-Tempo BPM subtle sanctuary breath (<= 1.2Hz)
+      fsBpm: 74,                        // 55..144 BPM
+      lyricsKineticStyle: 'sanctuary_breath', // 'sanctuary_breath' | 'word_cadence' | 'cornelius_slit' | 'focus_rack' | 'perspective_lift' | 'anthem_highlight' | 'chorus_bloom' | 'off'
       fsTexture: 'fine_grain',          // 'none' | 'fine_grain' | 'world_map' | 'soft_linen' | 'xmas_starfield' | 'xmas_snow_dust' | 'xmas_manger_silhouette'
       seasonalMotif: 'none',            // 'none' | 'bethlehem_star' | 'xmas_gold_star' | 'xmas_candle' | 'xmas_gift' | 'xmas_tree'
       seasonalCornerAccent: false,      // Optional right-side decorative motif anchor on Bible LT verse banner

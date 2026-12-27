@@ -17,7 +17,7 @@ const stages = [
   { name: 'Tier 0: Deterministic Single-File Build (--check)', cmd: process.execPath, args: ['scripts/Build-VakyaCast.mjs', '--check'] },
   { name: 'Tier 1A: Architecture, Governance & Firewall Audit', cmd: process.execPath, args: ['scripts/Audit-Architecture.mjs'] },
   { name: 'Tier 1B: Pure v2 Module Unit Suite', cmd: process.execPath, args: ['scripts/Verify-VakyaCast-V2-Units.mjs'] },
-  { name: 'Tier 1C: Sunday-Invariant & FSM Unit Tests', cmd: process.execPath, args: ['--test', 'tests/unit/sunday-invariants.test.mjs'] },
+  { name: 'Tier 1C: Sunday-Invariant, Shader & Kinetic Unit Tests', cmd: process.execPath, args: ['--test', 'tests/unit/sunday-invariants.test.mjs', 'tests/unit/kinetic-and-shaders.test.mjs'] },
   { name: 'Tier 2: Design System, Telugu Zero-Clip & Anti-Slop Audit', cmd: process.execPath, args: ['scripts/Audit-Design.mjs'] }
 ];
 
