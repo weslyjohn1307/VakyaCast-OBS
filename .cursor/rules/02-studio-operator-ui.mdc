@@ -1,0 +1,38 @@
+---
+description: Studio & OBS Dock Operator UI Rules (Apple HIG + Material 3 + 5 Screen States + UX Laws)
+globs:
+  - "src/surfaces/studio/**"
+  - "src/surfaces/dock/**"
+  - "src/core/tokens.css"
+  - "src/template/**"
+  - "src/v2/ui/**"
+  - "src/modules/08_ui_render.js"
+  - "src/modules/09_interactions.js"
+  - "src/modules/10_init_events.js"
+  - "src/modules/11_media_extensions.js"
+  - "src/modules/12_lyrics_studio_ui.js"
+---
+# Operator Studio & OBS Dock UI Rules
+
+Follow `docs/blueprint/DESIGN.md` strictly:
+
+1. **Apple HIG Geometry & Ergonomics:**
+   - Concentric radii: `innerRadius = outerRadius - padding` (e.g., `12px` card with `4px` pad → `8px` inner control).
+   - Proximity: `outerGroupGap (16–20px) >= 2× innerItemGap (6–8px)`.
+   - Targets: Primary live CTAs (`PRESENT`, `HIDE`, `Prev/Next`) `>= 44×44px`; dense Dock controls `>= 28×28px` (never `< 24×24px`).
+   - Honor `@media (prefers-reduced-motion: reduce)`.
+2. **Material 3 Tonal Elevation & Semantic Roles:**
+   - Use neutral dark surface tokens (`#09090b` → `#0f0f12` → `#141418` → `#1c1c22` → `#26262f`) + `1px` `rgba(255,255,255,0.075)` hairlines — zero muddy nested drop shadows.
+   - **Red (`#dc2626`)** = `ON AIR` tally ONLY (never decorative).
+   - **White (`#fafafa` bg / `#09090b` ink)** = single active/primary CTA (Von Restorff rule).
+   - Proportional `Anek Latin` + `font-variant-numeric: tabular-nums` ONLY — **ZERO `font-mono` / monospace** in UI.
+3. **5-State Screen Contract (`03b` Frontend Audit):**
+   - Every panel (`Bible`, `Lyrics`, `Media`, `Title`, `History`, `Queue`, `OBS/Bridge`) handles **Loading (>400ms), Empty, Error (plain-language cause + recovery), Success, and Offline**.
+4. **Contextual Intelligence & Progressive Disclosure:**
+   - Hide controls irrelevant to the active mode (e.g., hide Split Width on floating layouts, hide LT Position in Full-Screen).
+   - Max `5–7` primary visible controls per toolbar row (Hick's Law); tuck rare utilities in `Tools ▾` and collapsible drawers.
+   - Never call global `element.scrollIntoView()` inside Studio/Dock lists — scroll `container.scrollTop` locally so `window.scrollY === 0`.
+5. **Preview-First & Keyboard Discipline:**
+   - Passive clicks stage into Preview only; keep `/` (Reference) and `Ctrl+F` (Concordance) strictly separated.
+   - Workspace-scoped hotkeys obey `document.body.dataset.workspace`.
+   - Normalize raw secular encyclopedic roles (`vicar`, `Anglican divine`) into warm church-native labels (`Missionary`, `Preacher`, `Hymn Writer`).

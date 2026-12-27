@@ -1,0 +1,39 @@
+---
+description: Bible Engine (BSI Telugu OV + 1769 KJV), Worship Lyrics & Telugu OpenType Zero-Clip Rules
+globs:
+  - "src/features/bible/**"
+  - "src/features/lyrics/**"
+  - "src/features/title/**"
+  - "src/core/typography.js"
+  - "src/v2/engines/bible/**"
+  - "src/v2/engines/lyrics/**"
+  - "src/v2/engines/typography/**"
+  - "src/modules/01_bible_data.js"
+  - "src/modules/03_format_parser.js"
+  - "src/modules/06_lyrics_engine.js"
+---
+# Scripture Authenticity & Telugu OpenType Zero-Clip Rules
+
+1. **Authentic Translations Only (ADR-006):**
+   - Telugu: **పరిశుద్ధ గ్రంథము (O.V. Bible — Bible Society of India)** only.
+   - English: **1769 King James Version (KJV)** only.
+   - Never substitute modern paraphrases or fabricated verse text.
+   - Book #22 filename mapping: `Song of Songs.json` (Telugu) vs `Song of Solomon.json` (English KJV).
+   - Verse range citations use a true en-dash (`15:4–15`), never a raw hyphen.
+2. **Telugu Zero-Clip Discipline (ADR-007 — Non-Negotiable):**
+   - **NEVER** apply `overflow: hidden` directly around Telugu text lines (`.fs-mask`, `.truncate`, tight clip boxes).
+   - **NEVER** put permanent `will-change: transform, opacity` on Telugu text nodes (causes Chromium GPU texture clipping of top diacritics).
+   - Every animated Telugu heading/verse/lyric/title node MUST carry `padding-top: 0.24em; padding-bottom: 0.24em;`.
+   - Display Telugu: `line-height >= 1.40`, `letter-spacing: 0` (NEVER negative tracking). Body Telugu: `line-height: 1.48–1.60`.
+   - Horizontal clip-path wipes MUST include `-0.35em` vertical bleed (`inset(-0.35em 100% -0.35em 0)` → `inset(-0.35em -0.1em -0.35em -0.1em)`) + `clearProps: 'clipPath'`.
+3. **Grapheme & Akhand Safety:**
+   - **NEVER** split Telugu strings with `str.split('')` — it shatters conjuncts (`క్ష`, `క్ష్వ`, `స్త్ర`, `ద్రాక్షావల్లిలో`).
+   - Always split by whitespace words (`split(/\s+/)`) or `new Intl.Segmenter('te', { granularity: 'grapheme' })`.
+4. **Optical Bilingual Pairing:**
+   - Telugu Sans (`Anek Telugu`, `Noto Sans Telugu`, `Ramabhadra`) pairs with `Anek Latin`.
+   - Telugu Serif (`Suranna`, `Noto Serif Telugu`, `Sree Krushnadevaraya`) pairs with `Source Serif 4`.
+   - Nominal Telugu size = `1.17×–1.27×` English size for optical parity on Church TV.
+5. **Lyrics Presentation Discipline:**
+   - Keep `.vc-lyric-line` centered (`justify-content: center;`) unless explicit `.text-left` alignment is active.
+   - Never leave a 1-word orphan tail when balancing long Telugu lines (`balancePhraseLine`).
+   - Balanced 5-line `4L` chunking splits `3 + 2` (never `4 + 1`).

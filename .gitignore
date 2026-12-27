@@ -5,6 +5,15 @@ desktop.ini
 *.bak
 *.tmp
 *.log
+.vakyacast_build_check.tmp.js
+
+# Agent Persistent Disk Memory & Scratchpads (NEVER commit to Git)
+.agent-memory/
+*.VQA.md
+test-results/
+playwright-report/
+__pycache__/
+*.pyc
 
 # Downloaded / Generated Offline 66-Book Bible Corpora (~31 MB)
 # Regenerate locally anytime via: scripts/Download-Full-Bibles-Offline.bat

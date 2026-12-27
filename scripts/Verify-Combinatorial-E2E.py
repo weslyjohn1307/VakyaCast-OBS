@@ -2,7 +2,7 @@
 """
 VakyaCast v2 Combinatorial Matrix & Structural Invariant Verification Suite
 Verifies:
-  1. Single-file compiled HTML parity with src/bible_lower_third_studio.html
+  1. Single-file compiled HTML build determinism (`Build-VakyaCast.mjs --check`)
   2. Zero unwired facade functions in src/v2/ (every RulesEngine, Compositor,
      LyricsCues, AutoFit2D, BiblePager, VirtualStage & DualMonitor API has live callers)
   3. Zero banned AI-slop patterns in v2 rendering (rounded-full eyebrow pills,
@@ -34,10 +34,10 @@ def check(name: str, ok: bool, detail: str = ""):
         failures.append(f"{name}: {detail}")
 
 
-# 1. Mirror Parity
-h_main = hashlib.sha256(HTML_MAIN.read_bytes()).hexdigest()[:16]
-h_mirror = hashlib.sha256(HTML_MIRROR.read_bytes()).hexdigest()[:16]
-check("Compiled HTML mirror parity", h_main == h_mirror, f"main={h_main} mirror={h_mirror}")
+# 1. Deterministic Single-File Build Check (LF-normalized; src mirror retired per ADR-001)
+build_proc = subprocess.run(["node", str(ROOT / "scripts" / "Build-VakyaCast.mjs"), "--check"], capture_output=True, text=True)
+check("Deterministic single-file build (--check)", build_proc.returncode == 0, build_proc.stdout.strip() or build_proc.stderr.strip())
+check("Retired duplicate src/bible_lower_third_studio.html", not HTML_MIRROR.exists(), "single compiled output at root")
 
 # 2. Live Runtime Call-Site Audit (Zero Dead Facades + Audience Screen Firewall!)
 all_modules_src = "\n".join(p.read_text(encoding="utf-8") for p in sorted(MODULES_DIR.glob("*.js")))

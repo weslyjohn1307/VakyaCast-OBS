@@ -1,0 +1,33 @@
+---
+description: Broadcast Overlay (?mode=overlay), Rear Stage (?mode=stage), WebGL Shaders, VideoDeck & GPU Budget Rules
+globs:
+  - "src/surfaces/overlay/**"
+  - "src/surfaces/stage/**"
+  - "src/features/backdrop/**"
+  - "src/v2/stage/**"
+  - "src/v2/engines/backdrop/**"
+  - "src/modules/04_overlay_themes.js"
+  - "src/modules/05_backdrop_lab.js"
+  - "vendor/vakyacast_shader_engine.js"
+---
+# Broadcast Overlay, Stage Firewall & GPU Budget Rules
+
+1. **Audience Screen Firewall (ADR-002):**
+   - `?mode=overlay` (Congregation TV) MUST NEVER display `C1`/`V1`/`V2` stanza pills, `[2/4]` counter pills, `"Next:"`, `"▪ End"`, live clock, or operator hints.
+   - Deduplicated arrangement strip (`C1 V1 V2...`), next-slide cue band, and clock belong EXCLUSIVELY to `?mode=stage`.
+2. **Zero-Flash Cold Boot (ADR-004):**
+   - `?mode=overlay` and `?mode=stage` initialize `isLive = false` and `visibility: hidden` + `opacity: 0` + `pointer-events: none`.
+   - Read-only receivers NEVER call `broadcastStateToOverlays()`.
+3. **Persistent DOM & Zero Zombie Nodes:**
+   - Never wipe `.fs-wrapper` `innerHTML` on live verse swaps; patch text nodes in place so backdrops never blink.
+   - Strip `.mt-overlay-wrapper[data-mt-root="1"]` whenever entering a non-title Full-Screen or Scene-Overlay state.
+4. **GPU & Video Decoder Discipline (ADR-005):**
+   - Outgoing `<video>` elements MUST execute `pause()`, `removeAttribute('src')`, and `load()` on off-air or swap completion to release Chromium hardware decoders.
+   - Pause WebGL `requestAnimationFrame` immediately when `document.hidden`, when off-air, or when covered by an opaque `<video>` (`fsBgBlend === 'normal'`).
+   - Keep WebGL pixel scale lightweight (`dpr` capped, OBS encoder-safe FPS) and avoid expensive multi-pass CSS blurs over live video.
+5. **Broadcast Craft & Readability:**
+   - Respect 1920×1080 SMPTE Title-Safe margins (`4.5%` H / `4%` V) and `>= 10:1` WCAG AAA text contrast via optical vignette or dimmer.
+   - Simultaneous **Bible Lower-Third + Media Split** MUST call `applyPlane3SafeRect()` accounting for `effScale` to preserve a `>= 24px` gap.
+   - Use `isLightThemeKey(theme)` everywhere (never hardcode `=== 'clean_light'`).
+   - Inline SVG motifs MUST use direct `fill="..."` (never `<style>.cls-1{}</style>`), and `xmas_tree` MUST keep `viewBox="0 0 278 512"`.
+   - Zero AI slop on air: no eyebrows, no left `w-1` toothpick bars, no floating yellow dashes, no emojis (`📖`), no CSS shimmer sweeps.

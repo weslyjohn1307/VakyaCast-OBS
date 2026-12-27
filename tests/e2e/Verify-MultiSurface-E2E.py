@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""
+VakyaCast LT — Real 4-Surface Multi-Tab Browser E2E & Decoder/GPU Leak Soak (Tier 4)
+
+Drives real Chromium tabs simultaneously against the live Async Bridge (:8765):
+  1. Studio (1440x900)           -> http://127.0.0.1:8765/bible_lower_third_studio.html
+  2. Congregation TV (1920x1080) -> ...?mode=overlay
+  3. Rear Stage (1920x1080)      -> ...?mode=stage
+  4. Compact OBS Dock (460x800)  -> ...?mode=dock
+
+Verifies REAL rendered DOM & state (never regex alone):
+  - I-1 Zero-Flash Overlay Cold Boot
+  - I-6 Preview-First Safety (passive click does NOT hijack ?mode=overlay)
+  - I-2 0ms Bible Present -> Overlay & Stage live propagation
+  - I-4 Strict 3-Screen Audience Firewall (ZERO C1/V1, [2/4], 'Next:', '▪ End' on ?mode=overlay; present on ?mode=stage)
+  - I-2 Atomic Escape Panic Clear (overlay returns to hidden Idle)
+  - I-5 6-Cycle Present/Hide Video Decoder Leak Soak (0 active playing <video> decoders off-air)
+  - M3 Responsive Layout (zero horizontal overflow on Studio 1440x900 & OBS Dock 460x800)
+  - Zero console errors, zero uncaught page errors, zero HTTP 404s
+"""
+import json
+import sys
+import time
+import urllib.request
+from playwright.sync_api import sync_playwright
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+BASE = "http://127.0.0.1:8765"
+STUDIO_URL = f"{BASE}/bible_lower_third_studio.html"
+OVERLAY_URL = f"{STUDIO_URL}?mode=overlay"
+STAGE_URL = f"{STUDIO_URL}?mode=stage"
+DOCK_URL = f"{STUDIO_URL}?mode=dock"
+
+failures = []
+
+
+def check(name: str, ok: bool, detail: str = ""):
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" :: {detail}" if detail else ""), flush=True)
+    if not ok:
+        failures.append(f"{name}: {detail}")
+
+
+def post_sync(payload: dict):
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        f"{BASE}/sync",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=3) as r:
+        return r.status
+
+
+def reset_bridge_idle():
+    post_sync({
+        "isLive": False,
+        "lyricsIsLive": False,
+        "mediaIsLive": False,
+        "titlePhase": "idle",
+        "timestamp": int(time.time() * 1000) + 1000,
+    })
+
+
+def overlay_visible_plates(overlay_page):
+    return overlay_page.evaluate("""() => {
+      const root = document.getElementById('pureOverlayRoot');
+      if (!root) return { visibleCount: 0, text: '' };
+      const candidates = root.querySelectorAll('.lt-wrapper, .fs-wrapper, .media-overlay-wrapper, .mt-overlay-wrapper');
+      let visibleCount = 0;
+      const texts = [];
+      for (const el of candidates) {
+        const cs = getComputedStyle(el);
+        const hiddenCls = el.classList.contains('lt-hidden') || el.classList.contains('fs-hidden') || el.classList.contains('media-hidden');
+        if (!hiddenCls && cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity || '1') > 0.05) {
+          visibleCount++;
+          texts.push((el.innerText || '').trim());
+        }
+      }
+      return { visibleCount, text: texts.join(' | ') };
+    }""")
+
+
+def main():
+    reset_bridge_idle()
+
+    console_errors = []
+    page_errors = []
+    http_404s = []
+
+    def attach_monitors(page, label: str):
+        def on_console(m):
+            if m.type != "error":
+                return
+            # Ignore expected optional OBS WebSocket 4455 connection refused when OBS Studio is closed
+            if "ws://127.0.0.1:4455" in m.text or "ws://localhost:4455" in m.text:
+                return
+            console_errors.append(f"[{label}] {m.text}")
+        page.on("console", on_console)
+        page.on("pageerror", lambda err: page_errors.append(f"[{label}] {err}"))
+        page.on("response", lambda res: http_404s.append(f"[{label}] {res.status} {res.url}") if res.status == 404 else None)
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        try:
+            ctx_studio = browser.new_context(viewport={"width": 1440, "height": 900})
+            ctx_overlay = browser.new_context(viewport={"width": 1920, "height": 1080})
+            ctx_stage = browser.new_context(viewport={"width": 1920, "height": 1080})
+            ctx_dock = browser.new_context(viewport={"width": 460, "height": 800})
+
+            studio = ctx_studio.new_page()
+            overlay = ctx_overlay.new_page()
+            stage = ctx_stage.new_page()
+            dock = ctx_dock.new_page()
+
+            for pg, lbl in [(studio, "studio"), (overlay, "overlay"), (stage, "stage"), (dock, "dock")]:
+                attach_monitors(pg, lbl)
+
+            # Boot Overlay & Stage first to verify zero-flash cold boot
+            overlay.goto(OVERLAY_URL, wait_until="domcontentloaded")
+            stage.goto(STAGE_URL, wait_until="domcontentloaded")
+            studio.goto(STUDIO_URL, wait_until="domcontentloaded")
+            dock.goto(DOCK_URL, wait_until="domcontentloaded")
+
+            studio.wait_for_selector("#btnPresentNow", timeout=15000)
+            overlay.wait_for_selector("#pureOverlayRoot", timeout=15000)
+            stage.wait_for_selector(".vc-stage-confidence-root", timeout=15000)
+            dock.wait_for_selector("#btnPresentNow", timeout=15000)
+            time.sleep(0.6)
+
+            # 1. I-1 Zero-Flash Overlay Cold Boot
+            cold = overlay_visible_plates(overlay)
+            check("I-1 Zero-Flash Overlay Cold Boot", cold["visibleCount"] == 0, f"visible_plates={cold['visibleCount']}")
+
+            # 2. I-6 Preview-First Safety: passive quick-ref lookup stages preview without hijacking overlay
+            studio.fill("#quickCommandInput", "john 3:16")
+            time.sleep(0.35)
+            after_stage = overlay_visible_plates(overlay)
+            check("I-6 Preview-First Safety (passive input does NOT go live)", after_stage["visibleCount"] == 0, f"visible_plates={after_stage['visibleCount']}")
+
+            # 3. I-2 Bible Present -> Live propagation to Overlay & Stage
+            studio.click("#btnPresentNow")
+            bible_synced = False
+            bible_info = {}
+            for _ in range(25):
+                time.sleep(0.15)
+                bible_info = overlay_visible_plates(overlay)
+                if bible_info["visibleCount"] >= 1 and len(bible_info["text"]) > 2:
+                    bible_synced = True
+                    break
+            check("I-2 Bible Present propagates to ?mode=overlay", bible_synced, f"plates={bible_info.get('visibleCount')} text={bible_info.get('text', '')[:60]}")
+
+            # 4. I-4 Audience Screen Firewall on Bible Overlay
+            bible_leaks = overlay.evaluate("""() => ({
+              broadcastTagCount: document.querySelectorAll('#pureOverlayRoot .vc-broadcast-tag').length,
+              stageStripCount: document.querySelectorAll('#pureOverlayRoot .vc-lyric-progress-strip').length
+            })""")
+            check("I-4 Audience Firewall (Bible): zero [2/4] broadcast tag on ?mode=overlay",
+                  bible_leaks["broadcastTagCount"] == 0 and bible_leaks["stageStripCount"] == 0,
+                  json.dumps(bible_leaks))
+
+            # 5. Worship Lyrics 3-Screen Firewall (Overlay clean vs Stage confidence rich)
+            studio.click("#btnWorkspaceLyrics")
+            studio.wait_for_selector("#lyricsSongList button", timeout=10000)
+            studio.locator("#lyricsSongList button").first.click()
+            time.sleep(0.25)
+            studio.click("#btnLyricsShowAir")
+
+            lyrics_ok = False
+            ov_lyrics_audit = {}
+            st_lyrics_audit = {}
+            for _ in range(25):
+                time.sleep(0.15)
+                ov_lyrics_audit = overlay.evaluate("""() => {
+                  const root = document.getElementById('pureOverlayRoot');
+                  const txt = (root?.innerText || '').trim();
+                  return {
+                    hasText: txt.length > 4,
+                    hasStrip: document.querySelectorAll('#pureOverlayRoot .vc-lyric-progress-strip').length,
+                    hasEndCue: txt.includes('▪ End'),
+                    hasNextLabel: /(^|\\n|\\s)Next:\\s/.test(txt),
+                    sample: txt.slice(0, 80)
+                  };
+                }""")
+                st_lyrics_audit = stage.evaluate("""() => {
+                  const root = document.querySelector('.vc-stage-confidence-root');
+                  const mainTxt = (root?.querySelector('.vc-stage-main')?.innerText || '').trim();
+                  const clockTxt = (root?.querySelector('.vc-stage-clock')?.innerText || '').trim();
+                  return {
+                    hasMain: mainTxt.length > 4 && !mainTxt.includes('Ready for Program'),
+                    hasClock: clockTxt.length >= 4,
+                    sample: mainTxt.slice(0, 60)
+                  };
+                }""")
+                if ov_lyrics_audit["hasText"] and st_lyrics_audit["hasMain"]:
+                    lyrics_ok = True
+                    break
+
+            check("I-2 Lyrics Present propagates to BOTH ?mode=overlay & ?mode=stage",
+                  lyrics_ok,
+                  f"ov='{ov_lyrics_audit.get('sample', '')}' | stage='{st_lyrics_audit.get('sample', '')}'")
+            check("I-4 Audience Firewall (Lyrics): zero C1/V1 strip, '▪ End', or 'Next:' on ?mode=overlay",
+                  ov_lyrics_audit.get("hasStrip") == 0 and not ov_lyrics_audit.get("hasEndCue") and not ov_lyrics_audit.get("hasNextLabel"),
+                  json.dumps(ov_lyrics_audit, ensure_ascii=False))
+            check("Rear Stage (?mode=stage): shows live lyrics + clock",
+                  bool(st_lyrics_audit.get("hasMain") and st_lyrics_audit.get("hasClock")),
+                  json.dumps(st_lyrics_audit, ensure_ascii=False))
+
+            # 6. I-2 Atomic Escape Panic Clear
+            studio.keyboard.press("Escape")
+            cleared = False
+            for _ in range(25):
+                time.sleep(0.15)
+                after_esc = overlay_visible_plates(overlay)
+                if after_esc["visibleCount"] == 0:
+                    cleared = True
+                    break
+            check("I-2 Atomic Escape clears ?mode=overlay to Idle", cleared, f"remaining_plates={after_esc['visibleCount']}")
+
+            # 7. I-5 Rapid 6-Cycle Present/Hide Decoder Leak Soak
+            studio.click("#btnWorkspaceBible")
+            time.sleep(0.15)
+            for _ in range(6):
+                studio.click("#btnPresentNow")
+                time.sleep(0.18)
+                studio.keyboard.press("Escape")
+                time.sleep(0.18)
+            time.sleep(0.55)
+            decoder_audit = overlay.evaluate("""() => {
+              const vids = Array.from(document.querySelectorAll('video'));
+              const activePlaying = vids.filter(v => !v.paused && Boolean(v.getAttribute('src') || v.currentSrc)).length;
+              return { totalVideos: vids.length, activePlaying };
+            }""")
+            check("I-5 Decoder Leak Soak (6x Present/Escape): 0 active playing <video> decoders off-air",
+                  decoder_audit["activePlaying"] == 0,
+                  json.dumps(decoder_audit))
+
+            # 8. M3 Responsive Zero-Overflow (Studio 1440x900 + Compact OBS Dock 460x800)
+            ovf_studio = studio.evaluate("() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })")
+            ovf_dock = dock.evaluate("() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })")
+            check("M3 Expanded Studio (1440x900): zero horizontal overflow", ovf_studio["sw"] <= ovf_studio["cw"] + 2, json.dumps(ovf_studio))
+            check("M3 Compact OBS Dock (460x800): zero horizontal overflow", ovf_dock["sw"] <= ovf_dock["cw"] + 2, json.dumps(ovf_dock))
+
+            # 9. Clean Runtime Telemetry
+            check("Zero browser console errors across all 4 surfaces", len(console_errors) == 0, "; ".join(console_errors[:5]))
+            check("Zero uncaught page exceptions across all 4 surfaces", len(page_errors) == 0, "; ".join(page_errors[:5]))
+            check("Zero HTTP 404 asset failures across all 4 surfaces", len(http_404s) == 0, "; ".join(http_404s[:5]))
+        finally:
+            browser.close()
+            reset_bridge_idle()
+
+    print("=" * 68)
+    if failures:
+        print(f"[MULTI-SURFACE E2E FAIL] {len(failures)} check(s) failed.")
+        sys.exit(1)
+    print("[MULTI-SURFACE E2E OK] ALL 4-SURFACE LIVE BROWSER CHECKS PASSED (0 failures)")
+
+
+if __name__ == "__main__":
+    main()

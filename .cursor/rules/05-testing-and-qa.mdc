@@ -1,0 +1,28 @@
+---
+description: Self-Auditing QA Pyramid, Real Multi-Tab Browser E2E, 3-Strike Debug Voice & 4-Persona VQA Rules
+globs:
+  - "scripts/Run-SelfAudit.mjs"
+  - "scripts/Audit-*.mjs"
+  - "scripts/Verify-*.{mjs,py}"
+  - "tests/**"
+---
+# Verification, Testing & Self-Auditing QA Rules
+
+1. **5-Tier Verification Pyramid (`node scripts/Run-SelfAudit.mjs`):**
+   - **Tier 0:** `node scripts/Build-VakyaCast.mjs --check` (LF-normalized syntax + hash determinism).
+   - **Tier 1:** `node scripts/Audit-Architecture.mjs` + `node --test tests/unit/*.test.mjs` (slice boundaries, dead exports, file-size limits, FSM invariants, Telugu/UI lint).
+   - **Tier 2:** `node scripts/Audit-Design.mjs` (Anti-Slop bans, light-theme guard, token hygiene).
+   - **Tier 3:** `node --test tests/contract/bridge.test.mjs` (live Port 8765 concurrency, PNA, `no-store`, Range 206, timestamp races).
+   - **Tier 4:** `python tests/e2e/Verify-MultiSurface-E2E.py` (real Playwright 3-tab `Studio` + `?mode=overlay` + `?mode=stage` + `460×800` Dock + Decoder/GPU leak soak).
+2. **Never Trust Preview Alone:**
+   - Broadcast changes MUST be verified in actual rendered `?mode=overlay` AND `?mode=stage` tabs receiving live sync from `Studio` — never by regex or Studio preview alone.
+3. **3-Strike Circuit Breaker (Debug Voice):**
+   - If the same bug fails verification twice, STOP patching symptoms. Inspect real runtime DOM/console/network, log root FSM/contract cause in `.agent-memory/findings.md`, and fix structurally.
+4. **4-Persona VQA Gate (UI/Visual Changes):**
+   - Inspect rendered `1920×1080` Overlay, `1920×1080` Stage, `1440×900` Studio, `460×800` Dock, and `1:1` Telugu crops as:
+     1. First-Time Volunteer Operator
+     2. Congregation Back Row (40ft readability)
+     3. ProPresenter Broadcast Director
+     4. Telugu Typographer
+5. **Post-Incident Rule Codification:**
+   - Every live/rehearsal bug produces: 1 regression test in `tests/` + 1 short incident record in `docs/incidents/` + 1 scoped rule update if structural.

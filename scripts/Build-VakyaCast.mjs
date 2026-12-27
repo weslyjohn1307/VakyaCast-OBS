@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * VakyaCast v2 Zero-Dependency Single-File Compiler
+ * VakyaCast Single-File Broadcast Compiler
  * Compiles src/template/* + src/v2/* + src/modules/* -> bible_lower_third_studio.html
- * (and mirrors identically to src/bible_lower_third_studio.html for compatibility).
+ * Normalizes line endings to LF so `Build-VakyaCast.mjs --check` is deterministic on Windows & POSIX.
  *
  * Usage:
  *   node scripts/Build-VakyaCast.mjs
@@ -57,10 +57,14 @@ const MANIFEST = {
   ]
 };
 
+function normalizeLf(str) {
+  return str.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+}
+
 function readIfExists(relPath) {
   const full = path.join(ROOT, relPath);
   if (!fs.existsSync(full)) return null;
-  return fs.readFileSync(full, 'utf8');
+  return normalizeLf(fs.readFileSync(full, 'utf8'));
 }
 
 function buildHtml() {
@@ -128,10 +132,9 @@ function main() {
   const lines = html.split('\n').length;
 
   const outMain = path.join(ROOT, 'bible_lower_third_studio.html');
-  const outMirror = path.join(ROOT, 'src', 'bible_lower_third_studio.html');
 
   if (checkOnly) {
-    const existing = fs.existsSync(outMain) ? fs.readFileSync(outMain, 'utf8') : '';
+    const existing = fs.existsSync(outMain) ? normalizeLf(fs.readFileSync(outMain, 'utf8')) : '';
     const existingHash = crypto.createHash('sha256').update(existing, 'utf8').digest('hex').slice(0, 16);
     if (hash !== existingHash) {
       console.error(`[CHECK MISMATCH] Built hash ${hash} != existing ${existingHash}`);
@@ -142,7 +145,6 @@ function main() {
   }
 
   fs.writeFileSync(outMain, html, 'utf8');
-  fs.writeFileSync(outMirror, html, 'utf8');
   console.log(`[BUILD OK] ${lines} lines | ${styleCount} CSS + ${scriptCount} JS modules | ${(Buffer.byteLength(html, 'utf8') / 1024).toFixed(1)} KB | sha256:${hash} | ${Date.now() - t0}ms`);
 }
 

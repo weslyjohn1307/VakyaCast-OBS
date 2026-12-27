@@ -1,0 +1,15 @@
+# Canonical line-ending policy for VakyaCast LT (prevents Windows CRLF --check drift)
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.mp4 binary
+*.webm binary
+*.woff2 binary
+*.ttf binary
+*.otf binary

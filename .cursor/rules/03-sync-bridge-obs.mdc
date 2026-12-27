@@ -1,0 +1,29 @@
+---
+description: Cross-Browser Bridge Server (Port 8765), Real-Time Sync Protocol & OBS WebSocket 5.x Rules
+globs:
+  - "scripts/Bridge-Server.ps1"
+  - "scripts/Start-Browser-To-OBS-Bridge.bat"
+  - "scripts/Configure-OBS-Integration.ps1"
+  - "src/features/obs-sync/**"
+  - "src/v2/sync/**"
+  - "src/modules/02_corpus_idb_obs.js"
+  - "src/modules/07_sync_engine.js"
+---
+# Bridge Server, Sync Protocol & OBS WebSocket Rules
+
+1. **Hardened Async Bridge (`scripts/Bridge-Server.ps1` — ADR-003):**
+   - Must disable Windows Console QuickEdit Mode (`VakyaCastConsole::DisableQuickEdit()`) so clicking the console never freezes live sync.
+   - Must keep concurrent `.NET HttpListener` + `ThreadPool.SetMinThreads >= 32` so HTTP `206` video Range streams NEVER block `/sync`, `/state`, or `/prefs`.
+   - Every JSON response MUST emit `Cache-Control: no-store, no-cache, must-revalidate, max-age=0` + Private Network Access (`Access-Control-Allow-Private-Network: true`) headers on `OPTIONS` and responses.
+   - Persist `vakyacast_prefs.json` via atomic write-temp + `File.Replace` (never direct truncate).
+   - Never hardcode `http://localhost:8765` in client code — always use `getBridgeBaseUrl()` / `fetchBridgeWithFallback()` (`same-origin -> 127.0.0.1:8765 -> localhost:8765`).
+2. **Monotonic Sync & 0ms Present/Hide Ordering (ADR-003, ADR-004):**
+   - Sender stamps `timestamp = Math.max(Date.now(), lastLocalMutationTs + 1)` and coalesces in-flight `/sync` POSTs with short abort timeouts.
+   - Receivers (`?mode=overlay`, `?mode=stage`) MUST reject packets where `packet.timestamp <= lastAppliedSyncTs`.
+   - Present, Hide, and Escape MUST broadcast sync + trigger OBS switch at `t = 0ms` BEFORE local visual fade/teardown.
+3. **OBS WebSocket 5.x & Scene Switching:**
+   - Guard against duplicate scene-switch calls when OBS is already on target scene.
+   - `Escape` MUST be atomic: clears Bible + Lyrics + Media + Title and fires at most **1** `Center Stage` switch.
+   - OBS Tally defaults **enabled-first** on connect.
+   - Close code `4009` MUST surface `OBS WS: Auth Required` immediately instead of silently reconnect-looping.
+   - OBS Browser Source config MUST keep `restart_when_active: false`, `shutdown: false`, width `1920`, height `1080`.
