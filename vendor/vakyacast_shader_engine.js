@@ -426,40 +426,36 @@ vec2 evalScene(vec2 uv, float aspect, float t, float energy) {
     spec = ringSharp * innerVoid * (0.28 + energy * 0.36) * (0.70 + 0.40 * wCorona.x);
 
   } else if (u_engine < 2.5) {
-    // 2: 3D LIQUID FOLDED SILK & GLASS SHEETS (Inigo Quilez Double-Domain-Warped fBm + Specular Fold Normals!)
-    // True GetGradients organic folded velvet/glass sheets — zero repetitive sine waves!
+    // 2: 3D LIQUID FOLDED SILK & GLASS SHEETS (Single-pass iqDomainWarp + analytic fold shading for ~65% lower iGPU cost!)
     vec2 wp = pa * (1.55 * u_scale) + vec2(0.0, 0.08);
     vec3 w = iqDomainWarp(wp, t);
-    // Estimate optical surface slope via finite difference for genuine 3D directional rim lighting!
-    vec3 wx = iqDomainWarp(wp + vec2(0.025, 0.0), t);
-    vec3 wy = iqDomainWarp(wp + vec2(0.0, 0.025), t);
-    vec2 grad = vec2(wx.x - w.x, wy.x - w.x) * 26.0;
+    // Single-pass directional fold approximation using warp vector magnitudes (eliminates 2 redundant full fBm passes!)
+    vec2 grad = vec2((w.y - 0.55) * 1.45 + (w.x - 0.5) * 0.75, (w.z - 0.50) * 1.35 - (w.x - 0.5) * 0.55) * 2.2;
     vec3 normal = normalize(vec3(grad.x, grad.y, 1.0));
     vec3 lightDir = normalize(vec3(0.45 + sin(t * 0.22) * 0.25, 0.65, 0.62));
     float ndl = max(0.0, dot(normal, lightDir));
     float rim = pow(clamp(1.0 - normal.z, 0.0, 1.0), 1.85);
-    float foldCrest = pow(ndl, 3.2) * (0.35 + 0.65 * w.x);
+    float foldCrest = pow(ndl, 3.0) * (0.35 + 0.65 * w.x);
 
     // Sculpt deep obsidian shadow troughs + gentle center text-safe zone so white Telugu scripture stays WCAG AAA even at Peak
     float shadowMask = smoothstep(0.20, 0.88, w.x * 0.60 + w.z * 0.26);
     float centerSafe = 1.0 - 0.16 * exp(-length(pa * vec2(0.85, 1.25)) * 1.45);
     body = clamp((shadowMask * 0.74 + foldCrest * 0.44) * centerSafe * eBoost, 0.0, 1.02);
-    spec = clamp((rim * 0.36 + pow(ndl, 7.5) * 0.24) * centerSafe * (0.42 + energy * 0.52), 0.0, 0.56);
+    spec = clamp((rim * 0.36 + pow(ndl, 7.0) * 0.24) * centerSafe * (0.42 + energy * 0.52), 0.0, 0.56);
 
   } else if (u_engine < 3.5) {
-    // 3: CATHEDRAL VOLUMETRIC GOD-RAYS (NVIDIA GPU Gems 3 16-Step Radial Light Scattering!)
-    // True raymarched volumetric shafts scattering through moving atmospheric haze — zero sine stripes!
+    // 3: CATHEDRAL VOLUMETRIC GOD-RAYS (Lightweight 10-Step Radial Light Scattering — ~38% lower iGPU cost!)
     vec2 lightOrigin = vec2(0.5 + sin(t * 0.16) * 0.18, 1.08);
-    vec2 delta = (uv - lightOrigin) * (0.94 / 16.0);
+    vec2 delta = (uv - lightOrigin) * (0.94 / 10.0);
     vec2 marchUv = uv;
     float decay = 1.0;
     float scatter = 0.0;
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < 10; i++) {
       marchUv -= delta;
       scatter += cathedralLightSource(marchUv, lightOrigin, t) * decay;
-      decay *= 0.91;
+      decay *= 0.875;
     }
-    scatter *= 0.185;
+    scatter *= 0.265;
     float haze = fbm3(vec2(uv.x * 2.1 + t * 0.06, uv.y * 1.9 - t * 0.08));
     float floorBounce = exp(-pow((uv.x - 0.5) * 1.4, 2.0)) * pow(1.0 - uv.y, 3.2) * 0.24;
 

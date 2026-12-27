@@ -358,8 +358,8 @@
     .fs-liquid-glass-pill {
       position: relative;
       text-shadow: none;
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      backdrop-filter: blur(10px) saturate(135%);
+      -webkit-backdrop-filter: blur(10px) saturate(135%);
       box-shadow:
         0 14px 40px rgba(0, 0, 0, 0.36),
         inset 0 1px 0 rgba(255, 255, 255, 0.32),
@@ -375,8 +375,8 @@
     }
     .fs-frosted-card {
       position: relative;
-      backdrop-filter: blur(24px) saturate(155%);
-      -webkit-backdrop-filter: blur(24px) saturate(155%);
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
       box-shadow:
         0 24px 64px rgba(0, 0, 0, 0.44),
         inset 0 1px 0 rgba(255, 255, 255, 0.22),
@@ -385,8 +385,8 @@
     .fs-anchored-bar {
       position: relative;
       text-shadow: none;
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(8px) saturate(130%);
+      -webkit-backdrop-filter: blur(8px) saturate(130%);
       box-shadow:
         0 4px 12px rgba(0, 0, 0, 0.55),
         0 18px 42px -8px rgba(0, 0, 0, 0.58),
@@ -395,8 +395,8 @@
     /* ProPresenter / Broadcast Dual-Shadow & Architectural Specular Plate System */
     .lt-broadcast-plate {
       position: relative;
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      backdrop-filter: blur(8px) saturate(125%);
+      -webkit-backdrop-filter: blur(8px) saturate(125%);
       box-shadow:
         0 4px 12px rgba(0, 0, 0, 0.58),
         0 24px 56px -12px rgba(0, 0, 0, 0.80),
@@ -413,8 +413,8 @@
     }
     .lt-docked-tab {
       position: relative;
-      backdrop-filter: blur(20px) saturate(150%);
-      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      backdrop-filter: blur(8px) saturate(125%);
+      -webkit-backdrop-filter: blur(8px) saturate(125%);
       box-shadow:
         0 -2px 14px rgba(0, 0, 0, 0.32),
         inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -476,7 +476,7 @@
     /* Multi-Stage Staggered Sub-Elements */
     .lt-stage-bar { transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease; }
     .lt-stage-book { transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.07s, opacity 0.45s ease 0.07s; padding-top: 0.14em; padding-bottom: 0.14em; }
-    .lt-stage-badge { transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s, opacity 0.45s ease 0.15s, filter 0.45s ease 0.15s; will-change: transform, opacity; }
+    .lt-stage-badge { transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s, opacity 0.45s ease 0.15s, filter 0.45s ease 0.15s; }
     .lt-stage-sub { transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s, opacity 0.45s ease 0.22s; }
     .lt-stage-verse { transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.18s, opacity 0.48s ease 0.18s, filter 0.45s ease 0.18s; }
     .lt-laser-line { transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.05s; transform-origin: left center; }

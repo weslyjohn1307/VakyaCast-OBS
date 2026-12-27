@@ -218,7 +218,7 @@
           return `
             ${stagedBadge}
             <div class="lt-wrapper ${visCls} ${isLyrLight ? 'fs-theme-light' : ''} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="padding: 0 ${safeMarginX}% 3.2% ${safeMarginX}%; container-type: inline-size; font-family: ${activeFontStack};">
-              <div class="fs-anchored-bar relative w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${theme.cardBg}; border: 1px solid ${lyrBorderCol}; box-shadow: ${theme.shadow}; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 1.1cqi; padding: 1.4cqi 3.0cqi;">
+              <div class="fs-anchored-bar relative w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${theme.cardBg}; border: 1px solid ${lyrBorderCol}; box-shadow: ${theme.shadow}; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 1.1cqi; padding: 1.4cqi 3.0cqi;">
                 ${lyrDynBg}
                 <div class="relative z-10 w-full flex flex-col items-center text-center">
                   ${headerHtml}

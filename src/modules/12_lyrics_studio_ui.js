@@ -1300,8 +1300,16 @@
       renderAll();
     }
 
+    let _lastAppliedSyncTimestamp = 0;
     function applySyncedPayload(payload) {
       if (!payload) return;
+      // Guard against delayed out-of-order HTTP /state polls overwriting newer BroadcastChannel/storage updates
+      if (typeof payload.timestamp === 'number' && payload.timestamp > 0) {
+        if (_lastAppliedSyncTimestamp > 0 && payload.timestamp < _lastAppliedSyncTimestamp && (_lastAppliedSyncTimestamp - payload.timestamp) < 60000) {
+          return;
+        }
+        _lastAppliedSyncTimestamp = payload.timestamp;
+      }
       state.bookId = payload.bookId || state.bookId;
       state.chapter = payload.chapter || state.chapter;
       state.wholeChapter = Boolean(payload.wholeChapter);
@@ -1388,6 +1396,13 @@
       if (payload.titleCloseAt !== undefined) state.titleCloseAt = payload.titleCloseAt;
       // Overlay self-close safety net (even if Control tab is throttled in background!)
       const isOvPage = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase() === 'overlay';
+      if (window._ovMtAutoCloseTimer && (!state.mediaIsLive || state.mediaType !== 'title' || !(state.titleCloseAt > 0))) {
+        clearTimeout(window._ovMtAutoCloseTimer);
+        window._ovMtAutoCloseTimer = null;
+      }
+      if (!state.mediaIsLive || state.mediaType !== 'title') {
+        state.titlePhase = 'idle';
+      }
       if (isOvPage && state.mediaType === 'title' && state.titleCloseAt > 0 && state.mediaIsLive) {
         const msLeft = state.titleCloseAt - Date.now();
         if (window._ovMtAutoCloseTimer) clearTimeout(window._ovMtAutoCloseTimer);

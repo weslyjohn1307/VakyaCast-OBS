@@ -376,8 +376,8 @@
     .fs-liquid-glass-pill {
       position: relative;
       text-shadow: none;
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      backdrop-filter: blur(10px) saturate(135%);
+      -webkit-backdrop-filter: blur(10px) saturate(135%);
       box-shadow:
         0 14px 40px rgba(0, 0, 0, 0.36),
         inset 0 1px 0 rgba(255, 255, 255, 0.32),
@@ -393,8 +393,8 @@
     }
     .fs-frosted-card {
       position: relative;
-      backdrop-filter: blur(24px) saturate(155%);
-      -webkit-backdrop-filter: blur(24px) saturate(155%);
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
       box-shadow:
         0 24px 64px rgba(0, 0, 0, 0.44),
         inset 0 1px 0 rgba(255, 255, 255, 0.22),
@@ -403,8 +403,8 @@
     .fs-anchored-bar {
       position: relative;
       text-shadow: none;
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(8px) saturate(130%);
+      -webkit-backdrop-filter: blur(8px) saturate(130%);
       box-shadow:
         0 4px 12px rgba(0, 0, 0, 0.55),
         0 18px 42px -8px rgba(0, 0, 0, 0.58),
@@ -413,8 +413,8 @@
     /* ProPresenter / Broadcast Dual-Shadow & Architectural Specular Plate System */
     .lt-broadcast-plate {
       position: relative;
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      backdrop-filter: blur(8px) saturate(125%);
+      -webkit-backdrop-filter: blur(8px) saturate(125%);
       box-shadow:
         0 4px 12px rgba(0, 0, 0, 0.58),
         0 24px 56px -12px rgba(0, 0, 0, 0.80),
@@ -431,8 +431,8 @@
     }
     .lt-docked-tab {
       position: relative;
-      backdrop-filter: blur(20px) saturate(150%);
-      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      backdrop-filter: blur(8px) saturate(125%);
+      -webkit-backdrop-filter: blur(8px) saturate(125%);
       box-shadow:
         0 -2px 14px rgba(0, 0, 0, 0.32),
         inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -494,7 +494,7 @@
     /* Multi-Stage Staggered Sub-Elements */
     .lt-stage-bar { transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease; }
     .lt-stage-book { transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.07s, opacity 0.45s ease 0.07s; padding-top: 0.14em; padding-bottom: 0.14em; }
-    .lt-stage-badge { transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s, opacity 0.45s ease 0.15s, filter 0.45s ease 0.15s; will-change: transform, opacity; }
+    .lt-stage-badge { transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s, opacity 0.45s ease 0.15s, filter 0.45s ease 0.15s; }
     .lt-stage-sub { transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s, opacity 0.45s ease 0.22s; }
     .lt-stage-verse { transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.18s, opacity 0.48s ease 0.18s, filter 0.45s ease 0.18s; }
     .lt-laser-line { transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.05s; transform-origin: left center; }
@@ -6808,9 +6808,9 @@ body.vc-stage-confidence-mode {
       }
       if (backdropMode === 'frosted_glass') {
         if (isLightThemeKey(themeKey)) {
-          return 'background: linear-gradient(180deg, rgba(247, 246, 242, 0.88) 0%, rgba(238, 236, 230, 0.92) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);';
+          return 'background: linear-gradient(180deg, rgba(247, 246, 242, 0.90) 0%, rgba(238, 236, 230, 0.94) 100%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);';
         }
-        return 'background: linear-gradient(180deg, rgba(8, 9, 12, 0.78) 0%, rgba(5, 6, 9, 0.88) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);';
+        return 'background: linear-gradient(180deg, rgba(8, 9, 12, 0.82) 0%, rgba(5, 6, 9, 0.90) 100%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);';
       }
       // Cinema-Grade Deep Matte Sanctuary Surfaces (Zero dated radial spotlight blobs)
       const solidMap = {
@@ -8710,7 +8710,7 @@ body.vc-stage-confidence-mode {
           return `
             ${stagedBadge}
             <div class="lt-wrapper ${visCls} ${isLyrLight ? 'fs-theme-light' : ''} lt-anim-${renderState.animStyle || 'broadcast_mask'} absolute inset-0 z-20 flex items-end justify-center pointer-events-none" style="padding: 0 ${safeMarginX}% 3.2% ${safeMarginX}%; container-type: inline-size; font-family: ${activeFontStack};">
-              <div class="fs-anchored-bar relative w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${theme.cardBg}; border: 1px solid ${lyrBorderCol}; box-shadow: ${theme.shadow}; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 1.1cqi; padding: 1.4cqi 3.0cqi;">
+              <div class="fs-anchored-bar relative w-full flex flex-col items-center text-center" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.28s ease; background: ${theme.cardBg}; border: 1px solid ${lyrBorderCol}; box-shadow: ${theme.shadow}; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 1.1cqi; padding: 1.4cqi 3.0cqi;">
                 ${lyrDynBg}
                 <div class="relative z-10 w-full flex flex-col items-center text-center">
                   ${headerHtml}
@@ -10903,8 +10903,12 @@ body.vc-stage-confidence-mode {
               const exMBg = existingMedia.querySelector('.fs-backdrop-layer');
               const nxMBg = nextMedia.querySelector('.fs-backdrop-layer');
               if (exMBg && nxMBg) {
-                if (exMBg.getAttribute('data-bg-key') !== nxMBg.getAttribute('data-bg-key')) exMBg.replaceWith(nxMBg);
+                if (exMBg.getAttribute('data-bg-key') !== nxMBg.getAttribute('data-bg-key')) {
+                  if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(exMBg);
+                  exMBg.replaceWith(nxMBg);
+                }
               } else if (exMBg && !nxMBg) {
+                if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(exMBg);
                 exMBg.remove();
               } else if (!exMBg && nxMBg) {
                 existingMedia.insertBefore(nxMBg, existingMedia.firstChild);
@@ -10922,6 +10926,7 @@ body.vc-stage-confidence-mode {
               existingMedia.replaceWith(nextMedia);
             }
           } else if (existingMedia && !nextMedia) {
+            if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(existingMedia);
             existingMedia.remove();
           } else if (!existingMedia && nextMedia) {
             container.insertBefore(nextMedia, existingFs);
@@ -10993,8 +10998,12 @@ body.vc-stage-confidence-mode {
           const exBg = existingMediaCard.querySelector('.fs-backdrop-layer');
           const nxBg = nextMediaCard.querySelector('.fs-backdrop-layer');
           if (exBg && nxBg) {
-            if (exBg.getAttribute('data-bg-key') !== nxBg.getAttribute('data-bg-key')) exBg.replaceWith(nxBg);
+            if (exBg.getAttribute('data-bg-key') !== nxBg.getAttribute('data-bg-key')) {
+              if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(exBg);
+              exBg.replaceWith(nxBg);
+            }
           } else if (exBg && !nxBg) {
+            if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(exBg);
             exBg.remove();
           } else if (!exBg && nxBg) {
             existingMediaCard.insertBefore(nxBg, existingMediaCard.firstChild);
@@ -11053,6 +11062,42 @@ body.vc-stage-confidence-mode {
         }
       }
 
+      // Persistent backdrop guard for Lower-Thirds (Bible LT & Lyrics LT) so verse/lyric steps NEVER tear down active <video> or WebGL2 shaders!
+      const preservedLtBg = (!isFullScreen && !isTitleActive)
+        ? container.querySelector('.lt-wrapper .fs-backdrop-layer[data-bg-key]')
+        : null;
+      if (preservedLtBg) {
+        const tplLt = document.createElement('template');
+        tplLt.innerHTML = html;
+        const nextLtBg = tplLt.content.querySelector('.lt-wrapper .fs-backdrop-layer[data-bg-key]');
+        if (nextLtBg && preservedLtBg.getAttribute('data-bg-key') === nextLtBg.getAttribute('data-bg-key')) {
+          const prevLtWrap = preservedLtBg.closest('.lt-wrapper');
+          const nextLtWrap = nextLtBg.closest('.lt-wrapper');
+          const prevLtParent = preservedLtBg.parentElement;
+          const nextLtParent = nextLtBg.parentElement;
+          if (prevLtWrap && nextLtWrap && prevLtParent && nextLtParent && prevLtParent.className === nextLtParent.className) {
+            // Detach live backdrop layer, replace container safely, and re-insert live backdrop in place (0ms decoder/shader restart!)
+            preservedLtBg.remove();
+            if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(container);
+            container.innerHTML = html;
+            const freshLtBg = container.querySelector('.lt-wrapper .fs-backdrop-layer[data-bg-key]');
+            if (freshLtBg && freshLtBg.getAttribute('data-bg-key') === preservedLtBg.getAttribute('data-bg-key')) {
+              freshLtBg.replaceWith(preservedLtBg);
+            } else if (window.VakyaCastV2?.videoDeck) {
+              window.VakyaCastV2.videoDeck.disposeAllVideosIn(preservedLtBg);
+            }
+            syncAllBackdropLayers(container, renderSrc);
+            if (window.VakyaCastV2?.compositor) {
+              window.VakyaCastV2.compositor.applyPlane3SafeRect(container, renderSrc);
+              window.VakyaCastV2.compositor.updatePlane4Hud(container, isFullOverlay, renderSrc);
+            }
+            return;
+          }
+        }
+      }
+
+      // Explicitly dispose any outgoing <video> decoders before full DOM replace (prevents socket & Intel UHD decoder leaks!)
+      if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(container);
       container.innerHTML = html;
       const mtRoot = container.querySelector('.mt-overlay-wrapper[data-mt-root="1"]');
       if (mtRoot) {
@@ -15800,8 +15845,16 @@ body.vc-stage-confidence-mode {
       renderAll();
     }
 
+    let _lastAppliedSyncTimestamp = 0;
     function applySyncedPayload(payload) {
       if (!payload) return;
+      // Guard against delayed out-of-order HTTP /state polls overwriting newer BroadcastChannel/storage updates
+      if (typeof payload.timestamp === 'number' && payload.timestamp > 0) {
+        if (_lastAppliedSyncTimestamp > 0 && payload.timestamp < _lastAppliedSyncTimestamp && (_lastAppliedSyncTimestamp - payload.timestamp) < 60000) {
+          return;
+        }
+        _lastAppliedSyncTimestamp = payload.timestamp;
+      }
       state.bookId = payload.bookId || state.bookId;
       state.chapter = payload.chapter || state.chapter;
       state.wholeChapter = Boolean(payload.wholeChapter);
@@ -15888,6 +15941,13 @@ body.vc-stage-confidence-mode {
       if (payload.titleCloseAt !== undefined) state.titleCloseAt = payload.titleCloseAt;
       // Overlay self-close safety net (even if Control tab is throttled in background!)
       const isOvPage = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase() === 'overlay';
+      if (window._ovMtAutoCloseTimer && (!state.mediaIsLive || state.mediaType !== 'title' || !(state.titleCloseAt > 0))) {
+        clearTimeout(window._ovMtAutoCloseTimer);
+        window._ovMtAutoCloseTimer = null;
+      }
+      if (!state.mediaIsLive || state.mediaType !== 'title') {
+        state.titlePhase = 'idle';
+      }
       if (isOvPage && state.mediaType === 'title' && state.titleCloseAt > 0 && state.mediaIsLive) {
         const msLeft = state.titleCloseAt - Date.now();
         if (window._ovMtAutoCloseTimer) clearTimeout(window._ovMtAutoCloseTimer);

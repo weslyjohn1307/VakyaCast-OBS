@@ -378,9 +378,9 @@
       }
       if (backdropMode === 'frosted_glass') {
         if (isLightThemeKey(themeKey)) {
-          return 'background: linear-gradient(180deg, rgba(247, 246, 242, 0.88) 0%, rgba(238, 236, 230, 0.92) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);';
+          return 'background: linear-gradient(180deg, rgba(247, 246, 242, 0.90) 0%, rgba(238, 236, 230, 0.94) 100%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);';
         }
-        return 'background: linear-gradient(180deg, rgba(8, 9, 12, 0.78) 0%, rgba(5, 6, 9, 0.88) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);';
+        return 'background: linear-gradient(180deg, rgba(8, 9, 12, 0.82) 0%, rgba(5, 6, 9, 0.90) 100%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);';
       }
       // Cinema-Grade Deep Matte Sanctuary Surfaces (Zero dated radial spotlight blobs)
       const solidMap = {
