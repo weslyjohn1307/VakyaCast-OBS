@@ -127,7 +127,7 @@
           const isSetupLine = useDualVoice && lineIdx === 0;
           const isHeroLine = useDualVoice && lineIdx === 1;
           const lineExtraStyle = isSetupLine
-            ? `font-size: 0.52em; font-weight: 400; opacity: 0.90; font-family: ${activeFontStack}; margin-bottom: 0.14em;`
+            ? `font-size: 0.64em; font-weight: 500; opacity: 0.94; font-family: ${activeFontStack}; margin-bottom: 0.14em;`
             : (isHeroLine
                 ? `font-size: 1.0em; font-weight: 700; font-family: ${heroFontStack};`
                 : '');

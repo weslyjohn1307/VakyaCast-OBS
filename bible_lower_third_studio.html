@@ -4416,15 +4416,14 @@ body.vc-stage-confidence-mode {
       lyricsMode: "full_screen",
       ...LIGHTING_ACTS.cobalt_calm,
       customSlides: [
-        { label: "I1", text: "నూతన సంవత్సర కృతజ్ఞతా ఆరాధన\nవందనంబొనర్తుమో ప్రభో", override: { lightingAct: "cobalt_calm", textEffect: "cathedral_bloom", editorialDual: true } },
-        { label: "C1", text: "వందనంబొనర్తుమో ప్రభో\nవందనంబొనర్తుమో ప్రభో ప్రభో", override: { lightingAct: "cobalt_calm", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "C1", text: "వందనంబొనర్తుమో ప్రభో ప్రభో\nవందనంబొనర్తుమో ప్రభో ప్రభో", override: { lightingAct: "cobalt_calm", textEffect: "cathedral_bloom", editorialDual: true } },
         { label: "C1", text: "వందనంబు తండ్రి తనయ శుద్ధాత్ముడా\nవందనంబు లందుకో ప్రభో", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
         { label: "V1", text: "ఇన్ని నాళ్ళు ధరను మమ్ము బ్రోచియు\nగన్న తండ్రి మించి ఎపుడు గాచియు", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
         { label: "V1", text: "ఎన్నలేని దీవెన లిడు నన్న యేసువా\nయన్ని రెట్లు స్తోత్రములివిగో", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
         { label: "V2", text: "ప్రాత వత్సరంపు బాప మంతయు\nబ్రీతిని మన్నించి మమ్ము గావుము", override: { lightingAct: "cobalt_calm", textEffect: "cathedral_bloom", editorialDual: true } },
         { label: "V2", text: "నూత నాబ్దమునను నీదు నీతి నొసగుమా\nదాత క్రీస్తు నాథ రక్షకా", override: { lightingAct: "dawn_gold", textEffect: "warm_gold_glow", editorialDual: true } },
         { label: "V3", text: "దేవ మాదు కాలుసేతు లెల్లను\nసేవకాలి తనువు దినములన్నియు", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
-        { label: "V3", text: "నీ వొసంగు వెండి పసిడి జ్ఞానమంత\nనీ సేవకై యంగీకరించుమా", override: { lightingAct: "dawn_gold", textEffect: "warm_gold_glow", editorialDual: true } },
+        { label: "V3", text: "నీ వొసంగు వెండి పసిడి జ్ఞానమంత నీ\nసేవకై యంగీకరించుమా", override: { lightingAct: "dawn_gold", textEffect: "warm_gold_glow", editorialDual: true } },
         { label: "V4", text: "కోతకొరకు దాసజనము నంపుము\nఈ తరి మా లోటుపాట్లు దీర్చుము", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
         { label: "V4", text: "పాతకంబు లెల్ల మాపి భీతి బాపుము\nఖ్యాతి నొందు నీతి సూర్యుడా", override: { lightingAct: "dawn_gold", textEffect: "warm_gold_glow", editorialDual: true } },
         { label: "V5", text: "మా సభలను పెద్దజేసి పెంచుము\nనీ సువార్త జెప్ప శక్తి నీయుము", override: { lightingAct: "cathedral_peak", textEffect: "cathedral_bloom", editorialDual: true } },
@@ -9199,7 +9198,7 @@ body.vc-stage-confidence-mode {
           const isSetupLine = useDualVoice && lineIdx === 0;
           const isHeroLine = useDualVoice && lineIdx === 1;
           const lineExtraStyle = isSetupLine
-            ? `font-size: 0.52em; font-weight: 400; opacity: 0.90; font-family: ${activeFontStack}; margin-bottom: 0.14em;`
+            ? `font-size: 0.64em; font-weight: 500; opacity: 0.94; font-family: ${activeFontStack}; margin-bottom: 0.14em;`
             : (isHeroLine
                 ? `font-size: 1.0em; font-weight: 700; font-family: ${heroFontStack};`
                 : '');
@@ -16678,10 +16677,10 @@ body.vc-stage-confidence-mode {
         if (song) {
           state.lyricsSongId = ''; // Force per-song cascade reload
           loadSongIntoLyricsEditor(song);
-          applyActiveLyricsSlide(song, 1, false); // Start cleanly on Cue 1 (Pallavi A); Cue 0 is Intro card
+          applyActiveLyricsSlide(song, 0, false); // Start cleanly on Cue 0 (Pallavi A — 100% verbatim)
           syncLyricsUiPills();
           scheduleSavePreferences();
-          showToast('★ Special Showcase Loaded: #139 వందనంబొనర్తుమో ప్రభో ప్రభో (13 Cues • 4-Act Arc)');
+          showToast('★ Special Showcase Loaded: #139 వందనంబొనర్తుమో ప్రభో ప్రభో (12 Verbatim Cues • 4-Act Arc)');
         }
       });
 

@@ -119,3 +119,13 @@ On dark studio interfaces, **tonal lightness elevation replaces muddy nested dro
 8. **NO nested dark-mode drop shadows** inside flat panels (use M3 tonal elevation + `1px` hairlines).
 9. **NO hollow-ring bokeh or harsh radial spotlight blobs** in WebGL shaders (use creamy filled 50mm f/1.4 bokeh + 3% SVG film grain + optical vignette).
 10. **NO zombie DOM nodes** across workspace switches (`.mt-overlay-wrapper` stripped when leaving Title).
+
+---
+
+## 9. Long-Distance TV & Projector Space Mandate (`M-10` & `M-11`)
+
+Congregation lyrics are projected onto sanctuary TVs and large projectors viewed from **60–100+ feet away**:
+- **Maximize Screen Space Without Crowding:** Full-screen lyrics MUST fill **`88–92%` of horizontal width** and **`70–82%` of vertical height** (`4%` safe margin) — never timidly small in the center, never cramped against edges or clipping Telugu `gunintalu`/`ottulu`.
+- **Balanced Dual-Voice Scale:** On editorial 2-line cues (e.g., `#139`), Line 1 stays bold and distance-readable (`>= 0.64em` Medium, `opacity >= 0.94`) paired with Line 2 Hero (`1.0em` Bold Display Serif) so both lines read effortlessly from the back row.
+- **Authentic Local PC Telugu Fonts (`M-09`):** Default everyday Telugu lyrics to `Ramabhadra` and editorial display to `Suranna` / `Sree Krushnadevaraya` / `Anek Telugu` / `Mallanna` (never `Noto Sans Telugu` or `Noto Serif Telugu`).
+- **Verbatim Hymn Integrity (`M-11`):** Never invent intro lines or alter/drop sung words in any hymn presentation; strip only printed hymnal shorthand (`||...||`, `(2)`, `[BRIDGE]`) on Congregation TV (`M-08`).

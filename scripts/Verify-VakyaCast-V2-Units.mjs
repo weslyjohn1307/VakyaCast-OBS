@@ -158,16 +158,16 @@ assert.equal(pg.activeVerses.length, 2);
 
 // 8. M-10: Per-Song & Per-Slide 3-Tier Cascade + #139 Vandanambu Special Showcase
 const te139 = SPECIAL_SHOWCASE_PRESETS.te_139;
-assert.ok(te139 && te139.customSlides.length === 13, '#139 showcase must define 13 curated poetic cues');
+assert.ok(te139 && te139.customSlides.length === 12, '#139 showcase must define 12 verbatim poetic cues');
 const globalBase = { lyricsFontFamily: 'ramabhadra', fsShaderPreset: 'holy_cobalt', lyricsTextEffect: 'distance_crisp', lyricsEditorialDual: false };
-const effCue6 = resolveEffectiveLyricsState(globalBase, te139, te139.customSlides[6].override);
-assert.equal(effCue6.lyricsFontFamily, 'anek');
-assert.equal(effCue6.lyricsHeroFontFamily, 'suranna');
-assert.equal(effCue6.fsShaderPreset, 'gilded_sanctuary', 'Cue 6 (New Year) must transition to Gilded Sanctuary Dawn Gold lighting act');
-assert.equal(effCue6.lyricsTextEffect, 'warm_gold_glow');
-assert.equal(effCue6.lyricsEditorialDual, true);
+const effCue5 = resolveEffectiveLyricsState(globalBase, te139, te139.customSlides[5].override);
+assert.equal(effCue5.lyricsFontFamily, 'anek');
+assert.equal(effCue5.lyricsHeroFontFamily, 'suranna');
+assert.equal(effCue5.fsShaderPreset, 'gilded_sanctuary', 'Cue 5 (New Year) must transition to Gilded Sanctuary Dawn Gold lighting act');
+assert.equal(effCue5.lyricsTextEffect, 'warm_gold_glow');
+assert.equal(effCue5.lyricsEditorialDual, true);
 assert.equal(globalBase.fsShaderPreset, 'holy_cobalt', 'Cascade must never mutate global default');
-const snapOv = extractSongOverrideSnapshot(effCue6);
+const snapOv = extractSongOverrideSnapshot(effCue5);
 assert.equal(snapOv.lyricsHeroFontFamily, 'suranna');
 
 console.log('[UNIT OK] ALL 8 VAKYACAST ES-MODULE CORE & FEATURE UNIT SUITES PASSED (0 errors)');

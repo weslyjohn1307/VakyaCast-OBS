@@ -80,3 +80,13 @@ test('Task 2 (Instant Boot): Studio defers 14.3MB full-Bible search bundles to i
   assert.match(initSrc, /function ensureFullBibleBundlesLoaded\(/, 'Must expose idempotent on-demand full-Bible bundle loader');
   assert.match(initSrc, /requestIdleCallback|scheduleIdleBibleBundles/, 'Full-Bible bundles must defer to idle time after Studio is interactive');
 });
+
+test('Task 3 (M-11 Hymn Integrity): #139 Special Showcase has 12 verbatim cues and ZERO invented intro words', async () => {
+  const { SPECIAL_SHOWCASE_PRESETS } = await import('../../src/features/lyrics/overrides.js');
+  const te139 = SPECIAL_SHOWCASE_PRESETS.te_139;
+  assert.equal(te139.customSlides.length, 12, '#139 must have exactly 12 verbatim cues (Pallavi A/B + V1..V5 A/B)');
+  const allText = te139.customSlides.map((s) => s.text).join('\n');
+  assert.ok(!allText.includes('నూతన సంవత్సర'), 'Must NEVER invent intro lyrics not in the hymn');
+  assert.ok(te139.customSlides[0].text.startsWith('వందనంబొనర్తుమో ప్రభో ప్రభో'), 'Cue 0 must open verbatim on Pallavi');
+  assert.ok(allText.includes('నీ వొసంగు వెండి పసిడి జ్ఞానమంత నీ'), 'V3 line 3 must preserve verbatim wording');
+});

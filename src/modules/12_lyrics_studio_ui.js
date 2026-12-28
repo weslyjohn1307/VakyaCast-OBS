@@ -1240,10 +1240,10 @@
         if (song) {
           state.lyricsSongId = ''; // Force per-song cascade reload
           loadSongIntoLyricsEditor(song);
-          applyActiveLyricsSlide(song, 1, false); // Start cleanly on Cue 1 (Pallavi A); Cue 0 is Intro card
+          applyActiveLyricsSlide(song, 0, false); // Start cleanly on Cue 0 (Pallavi A — 100% verbatim)
           syncLyricsUiPills();
           scheduleSavePreferences();
-          showToast('★ Special Showcase Loaded: #139 వందనంబొనర్తుమో ప్రభో ప్రభో (13 Cues • 4-Act Arc)');
+          showToast('★ Special Showcase Loaded: #139 వందనంబొనర్తుమో ప్రభో ప్రభో (12 Verbatim Cues • 4-Act Arc)');
         }
       });
 

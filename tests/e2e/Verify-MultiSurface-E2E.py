@@ -432,13 +432,13 @@ def main():
                 if vand_audit.get("hasVandanam") and vand_audit.get("heroPx", 0) > 0:
                     vand_ok = True
                     break
-            check("M-10 Special Showcase #139 Pallavi: Dual-Voice Editorial (Hero > 1.5x Setup) & zero cue slop",
-                  vand_ok and vand_audit.get("heroPx", 0) > vand_audit.get("setupPx", 0) * 1.5 and not vand_audit.get("hasPipes"),
+            check("M-10 Special Showcase #139 Pallavi: Dual-Voice Editorial (Hero > 1.35x Setup) & zero cue slop",
+                  vand_ok and vand_audit.get("heroPx", 0) > vand_audit.get("setupPx", 0) * 1.35 and not vand_audit.get("hasPipes"),
                   json.dumps(vand_audit, ensure_ascii=False))
             snap(overlay, "03c_vandanambu_pallavi_editorial_1920x1080.png")
 
-            # Advance to Cue 6 (New Year Dawn Gold Act: "దాత క్రీస్తు నాథ రక్షకా")
-            studio.locator("#lyricsSlideGrid button").nth(6).click()
+            # Advance to Cue 5 (New Year Dawn Gold Act: "దాత క్రీస్తు నాథ రక్షకా")
+            studio.locator("#lyricsSlideGrid button").nth(5).click()
             time.sleep(0.55)
             snap(overlay, "03d_vandanambu_newyear_dawngold_1920x1080.png")
 
