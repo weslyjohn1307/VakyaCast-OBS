@@ -1695,6 +1695,21 @@
       if (window.VakyaCastV2?.virtualStage) window.VakyaCastV2.virtualStage.syncAll();
     }
 
+    let _stageRenderRafId = 0;
+    let _stageRenderPendingBroadcast = false;
+
+    function scheduleStageRender(shouldBroadcast = false) {
+      if (shouldBroadcast) _stageRenderPendingBroadcast = true;
+      if (_stageRenderRafId) return;
+      _stageRenderRafId = requestAnimationFrame(() => {
+        _stageRenderRafId = 0;
+        const doBroadcast = _stageRenderPendingBroadcast;
+        _stageRenderPendingBroadcast = false;
+        renderStagePreview();
+        if (doBroadcast) broadcastStateToOverlays();
+      });
+    }
+
     function renderStagePreview() {
       syncPreviewVirtualStageScale();
       const vStage = document.getElementById('previewVirtual1080Stage') || document.getElementById('previewLowerThirdMount');

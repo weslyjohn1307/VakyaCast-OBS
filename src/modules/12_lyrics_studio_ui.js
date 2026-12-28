@@ -1277,6 +1277,7 @@
           syncLyricsUiPills();
         }
       }
+      window.__vcHydrateLazySongs = hydrateLazySongsBundle;
 
       // Hydrate Verified Songs & Custom SongBooks from IndexedDB & initial song selection
       (async () => {

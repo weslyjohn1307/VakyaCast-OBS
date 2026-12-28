@@ -693,8 +693,8 @@
       document.getElementById('rangeBadgeScale').addEventListener('input', (e) => {
         state.scalePercent = parseInt(e.target.value, 10) || 100;
         document.getElementById('scaleValueLabel').textContent = `${state.scalePercent}%`;
-        renderStagePreview();
-        broadcastStateToOverlays();
+        if (typeof scheduleStageRender === 'function') scheduleStageRender(true);
+        else { renderStagePreview(); broadcastStateToOverlays(); }
       });
       document.getElementById('chkShowBibleIcon').addEventListener('change', (e) => {
         state.showBibleIcon = e.target.checked;

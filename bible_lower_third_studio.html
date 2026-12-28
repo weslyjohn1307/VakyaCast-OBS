@@ -11821,6 +11821,21 @@ body.vc-stage-confidence-mode {
       if (window.VakyaCastV2?.virtualStage) window.VakyaCastV2.virtualStage.syncAll();
     }
 
+    let _stageRenderRafId = 0;
+    let _stageRenderPendingBroadcast = false;
+
+    function scheduleStageRender(shouldBroadcast = false) {
+      if (shouldBroadcast) _stageRenderPendingBroadcast = true;
+      if (_stageRenderRafId) return;
+      _stageRenderRafId = requestAnimationFrame(() => {
+        _stageRenderRafId = 0;
+        const doBroadcast = _stageRenderPendingBroadcast;
+        _stageRenderPendingBroadcast = false;
+        renderStagePreview();
+        if (doBroadcast) broadcastStateToOverlays();
+      });
+    }
+
     function renderStagePreview() {
       syncPreviewVirtualStageScale();
       const vStage = document.getElementById('previewVirtual1080Stage') || document.getElementById('previewLowerThirdMount');
@@ -12549,7 +12564,7 @@ body.vc-stage-confidence-mode {
       }
       if (!window.VAKYACAST_OFFLINE_SONGS) {
         promises.push(loadExternalScriptAsync('songs/songs_church_bundle.js').then(() => {
-          if (typeof hydrateLazySongsBundle === 'function') hydrateLazySongsBundle();
+          if (typeof window.__vcHydrateLazySongs === 'function') window.__vcHydrateLazySongs();
         }));
       }
       return Promise.allSettled(promises);
@@ -15368,8 +15383,8 @@ body.vc-stage-confidence-mode {
       document.getElementById('rangeBadgeScale').addEventListener('input', (e) => {
         state.scalePercent = parseInt(e.target.value, 10) || 100;
         document.getElementById('scaleValueLabel').textContent = `${state.scalePercent}%`;
-        renderStagePreview();
-        broadcastStateToOverlays();
+        if (typeof scheduleStageRender === 'function') scheduleStageRender(true);
+        else { renderStagePreview(); broadcastStateToOverlays(); }
       });
       document.getElementById('chkShowBibleIcon').addEventListener('change', (e) => {
         state.showBibleIcon = e.target.checked;
@@ -16681,6 +16696,7 @@ body.vc-stage-confidence-mode {
           syncLyricsUiPills();
         }
       }
+      window.__vcHydrateLazySongs = hydrateLazySongsBundle;
 
       // Hydrate Verified Songs & Custom SongBooks from IndexedDB & initial song selection
       (async () => {

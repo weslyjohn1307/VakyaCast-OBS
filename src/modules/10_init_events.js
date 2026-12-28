@@ -206,7 +206,7 @@
       }
       if (!window.VAKYACAST_OFFLINE_SONGS) {
         promises.push(loadExternalScriptAsync('songs/songs_church_bundle.js').then(() => {
-          if (typeof hydrateLazySongsBundle === 'function') hydrateLazySongsBundle();
+          if (typeof window.__vcHydrateLazySongs === 'function') window.__vcHydrateLazySongs();
         }));
       }
       return Promise.allSettled(promises);

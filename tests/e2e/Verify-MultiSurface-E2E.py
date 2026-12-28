@@ -121,6 +121,7 @@ def main():
     console_errors = []
     page_errors = []
     http_404s = []
+    overlay_bundle_requests = []
 
     def attach_monitors(page, label: str):
         def on_console(m):
@@ -133,6 +134,8 @@ def main():
         page.on("console", on_console)
         page.on("pageerror", lambda err: page_errors.append(f"[{label}] {err}"))
         page.on("response", lambda res: http_404s.append(f"[{label}] {res.status} {res.url}") if res.status == 404 else None)
+        if label == "overlay":
+            page.on("request", lambda req: overlay_bundle_requests.append(req.url) if any(b in req.url for b in ("telugu_ov_bundle.js", "english_kjv_bundle.js", "songs_church_bundle.js", "tailwind-3.4.17.js")) else None)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -512,7 +515,10 @@ def main():
             check("M3 Expanded Studio (1440x900): zero horizontal overflow", ovf_studio["sw"] <= ovf_studio["cw"] + 2, json.dumps(ovf_studio))
             check("M3 Compact OBS Dock (460x800): zero horizontal overflow", ovf_dock["sw"] <= ovf_dock["cw"] + 2, json.dumps(ovf_dock))
 
-            # 9. Clean Runtime Telemetry
+            # 9. Clean Runtime Telemetry & 0-Bundle Overlay Guarantee
+            check("Zero 15.5MB Bible/Song bundles or Tailwind Play CDN loaded on ?mode=overlay",
+                  len(overlay_bundle_requests) == 0,
+                  ", ".join(overlay_bundle_requests))
             check("Zero browser console errors across all 4 surfaces", len(console_errors) == 0, "; ".join(console_errors[:5]))
             check("Zero uncaught page exceptions across all 4 surfaces", len(page_errors) == 0, "; ".join(page_errors[:5]))
             check("Zero HTTP 404 asset failures across all 4 surfaces", len(http_404s) == 0, "; ".join(http_404s[:5]))
