@@ -12544,7 +12544,10 @@ body.vc-stage-confidence-mode {
       });
     }
 
-    function loadOfflineDataBundlesAsync() {
+    let _fullBibleBundlesPromise = null;
+
+    function ensureFullBibleBundlesLoaded() {
+      if (_fullBibleBundlesPromise) return _fullBibleBundlesPromise;
       const promises = [];
       if (!window.VAKYACAST_OFFLINE_TELUGU_BIBLE) {
         promises.push(loadExternalScriptAsync('bibles/telugu_ov_bundle.js').then(() => {
@@ -12562,12 +12565,28 @@ body.vc-stage-confidence-mode {
           if (typeof renderStagePreview === 'function') renderStagePreview();
         }));
       }
-      if (!window.VAKYACAST_OFFLINE_SONGS) {
-        promises.push(loadExternalScriptAsync('songs/songs_church_bundle.js').then(() => {
-          if (typeof window.__vcHydrateLazySongs === 'function') window.__vcHydrateLazySongs();
-        }));
+      _fullBibleBundlesPromise = Promise.allSettled(promises);
+      return _fullBibleBundlesPromise;
+    }
+
+    function scheduleIdleBibleBundles() {
+      const kickoff = () => { ensureFullBibleBundlesLoaded(); };
+      if (typeof requestIdleCallback === 'function') {
+        setTimeout(() => requestIdleCallback(kickoff, { timeout: 2500 }), 1600);
+      } else {
+        setTimeout(kickoff, 1800);
       }
-      return Promise.allSettled(promises);
+    }
+
+    function loadOfflineDataBundlesAsync() {
+      // Load 1.1MB Songbook async right away; defer 14.3MB full-Bible search bundles to browser idle (single active book loads in <15ms!)
+      const pSongs = !window.VAKYACAST_OFFLINE_SONGS
+        ? loadExternalScriptAsync('songs/songs_church_bundle.js').then(() => {
+            if (typeof window.__vcHydrateLazySongs === 'function') window.__vcHydrateLazySongs();
+          })
+        : Promise.resolve();
+      scheduleIdleBibleBundles();
+      return pSongs;
     }
 
     function initApp() {

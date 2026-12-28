@@ -74,3 +74,9 @@ test('Task 1 (Zero-Lag Switching): ShaderEngine exposes acquirePersistentCanvas 
   assert.match(src, /acquirePersistentCanvas\s*,/, 'Must export acquirePersistentCanvas');
   assert.match(src, /pauseCanvas\s*,/, 'Must export pauseCanvas');
 });
+
+test('Task 2 (Instant Boot): Studio defers 14.3MB full-Bible search bundles to idle/on-demand instead of t=0ms', () => {
+  const initSrc = fs.readFileSync(path.join(ROOT, 'src/modules/10_init_events.js'), 'utf8');
+  assert.match(initSrc, /function ensureFullBibleBundlesLoaded\(/, 'Must expose idempotent on-demand full-Bible bundle loader');
+  assert.match(initSrc, /requestIdleCallback|scheduleIdleBibleBundles/, 'Full-Bible bundles must defer to idle time after Studio is interactive');
+});
