@@ -661,6 +661,15 @@
     }
 
     function getCombinedVerseText(bookId, chapter, verseStart, verseEnd, wholeChapter, langKey) {
+      // 0-Bundle Receiver Fast Path (?mode=overlay / ?mode=stage): use pre-resolved verse text from /sync!
+      const reqKey = `${bookId}:${chapter}:${verseStart || 0}:${verseEnd || 0}:${wholeChapter ? 1 : 0}`;
+      if (state.liveVerseTextKey === reqKey) {
+        const isEn = langKey === 'en';
+        const syncedTxt = isEn ? state.liveVerseTextEn : state.liveVerseTextTe;
+        if (syncedTxt && syncedTxt.length > 0 && !memoryBibleBooksCache[isEn ? 'en' : 'te'][bookId]) {
+          return syncedTxt;
+        }
+      }
       if (wholeChapter || !verseStart) {
         // For whole chapter mode, show Verse 1 as chapter opening preview
         return getRawSingleVerseText(bookId, chapter, 1, langKey);

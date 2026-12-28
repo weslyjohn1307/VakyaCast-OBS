@@ -35,10 +35,7 @@
   <!-- Offline-First Vendor Bundles (100% Zero-Internet Sunday Service Reliability; Static Tailwind pre-compiled at build time!) -->
   <script src="vendor/gsap-3.12.5.min.js"></script>
   <script src="vendor/vakyacast_shader_engine.js"></script>
-  <!-- Zero-CORS 100% Local Offline 66-Book Telugu OV (BSI) + English KJV Bundles (Works natively on OBS file:///) -->
-  <script defer src="bibles/telugu_ov_bundle.js" onerror="void 0"></script>
-  <script defer src="bibles/english_kjv_bundle.js" onerror="void 0"></script>
-  <script defer src="songs/songs_church_bundle.js" onerror="void 0"></script>
+  <!-- Offline 66-Book Telugu OV, English KJV & 1,001 Songs are lazy-loaded post-paint on Studio/Dock ONLY (0 MB on ?mode=overlay / ?mode=stage!) -->
   <!-- Non-blocking web fonts (never stalls offline/slow church Wi-Fi on OBS Browser Source refresh) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6440,6 +6437,15 @@ body.vc-stage-confidence-mode {
     }
 
     function getCombinedVerseText(bookId, chapter, verseStart, verseEnd, wholeChapter, langKey) {
+      // 0-Bundle Receiver Fast Path (?mode=overlay / ?mode=stage): use pre-resolved verse text from /sync!
+      const reqKey = `${bookId}:${chapter}:${verseStart || 0}:${verseEnd || 0}:${wholeChapter ? 1 : 0}`;
+      if (state.liveVerseTextKey === reqKey) {
+        const isEn = langKey === 'en';
+        const syncedTxt = isEn ? state.liveVerseTextEn : state.liveVerseTextTe;
+        if (syncedTxt && syncedTxt.length > 0 && !memoryBibleBooksCache[isEn ? 'en' : 'te'][bookId]) {
+          return syncedTxt;
+        }
+      }
       if (wholeChapter || !verseStart) {
         // For whole chapter mode, show Verse 1 as chapter opening preview
         return getRawSingleVerseText(bookId, chapter, 1, langKey);
@@ -9827,6 +9833,13 @@ body.vc-stage-confidence-mode {
         bibleAutoPaginate: state.bibleAutoPaginate !== false,
         biblePageIndex: state.biblePageIndex || 0,
         bibleVersesPerPage: state.bibleVersesPerPage || 2,
+        liveVerseTextKey: `${liveSrc.bookId}:${liveSrc.chapter}:${liveSrc.verseStart || 0}:${liveSrc.verseEnd || 0}:${liveSrc.wholeChapter ? 1 : 0}`,
+        liveVerseTextTe: (typeof getCombinedVerseText === 'function')
+          ? getCombinedVerseText(liveSrc.bookId, liveSrc.chapter, liveSrc.verseStart, liveSrc.verseEnd, liveSrc.wholeChapter, 'te')
+          : '',
+        liveVerseTextEn: (typeof getCombinedVerseText === 'function')
+          ? getCombinedVerseText(liveSrc.bookId, liveSrc.chapter, liveSrc.verseStart, liveSrc.verseEnd, liveSrc.wholeChapter, 'en')
+          : '',
         timestamp: (_lastSentSyncTs = Math.max(Date.now(), _lastSentSyncTs + 1))
       };
 
@@ -12287,9 +12300,52 @@ body.vc-stage-confidence-mode {
       if (st) st.textContent = msg;
     }
 
+    function loadExternalScriptAsync(src) {
+      return new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    function loadOfflineDataBundlesAsync() {
+      const promises = [];
+      if (!window.VAKYACAST_OFFLINE_TELUGU_BIBLE) {
+        promises.push(loadExternalScriptAsync('bibles/telugu_ov_bundle.js').then(() => {
+          hydrateOfflineBibleBundles();
+          if (typeof renderVerseWorkbench === 'function') renderVerseWorkbench();
+          if (typeof renderChapterVerseFeed === 'function') renderChapterVerseFeed(true);
+          if (typeof renderStagePreview === 'function') renderStagePreview();
+        }));
+      }
+      if (!window.VAKYACAST_OFFLINE_ENGLISH_BIBLE) {
+        promises.push(loadExternalScriptAsync('bibles/english_kjv_bundle.js').then(() => {
+          hydrateOfflineBibleBundles();
+          if (typeof renderVerseWorkbench === 'function') renderVerseWorkbench();
+          if (typeof renderChapterVerseFeed === 'function') renderChapterVerseFeed(true);
+          if (typeof renderStagePreview === 'function') renderStagePreview();
+        }));
+      }
+      if (!window.VAKYACAST_OFFLINE_SONGS) {
+        promises.push(loadExternalScriptAsync('songs/songs_church_bundle.js').then(() => {
+          if (typeof hydrateLazySongsBundle === 'function') hydrateLazySongsBundle();
+        }));
+      }
+      return Promise.allSettled(promises);
+    }
+
     function initApp() {
-      setBootStatus('Hydrating offline Bibles & Songbook…');
-      // 1. Instant 100% Local Zero-CORS Offline 66-Book Bible Hydration (Telugu OV + English KJV)
+      const params = new URLSearchParams(window.location.search);
+      const mode = (params.get('mode') || 'studio').toLowerCase();
+      if (mode !== 'overlay' && mode !== 'stage') {
+        setBootStatus('Preparing Studio…');
+        // Non-blocking async load of 15.5MB offline Bible/Song bundles AFTER Studio paints (0 MB on OBS Overlay!)
+        setTimeout(() => { loadOfflineDataBundlesAsync(); }, 0);
+      }
+      // 1. Hydrate any already-present offline Bible bundles
       hydrateOfflineBibleBundles();
 
       // 2. Load saved queue, custom book names & synchronous preferences from localStorage
@@ -12302,9 +12358,6 @@ body.vc-stage-confidence-mode {
       } else {
         BIBLE_BOOKS.forEach(b => { state.customBookNames[b.id] = b.te; });
       }
-
-      const params = new URLSearchParams(window.location.search);
-      const mode = (params.get('mode') || 'studio').toLowerCase();
 
       const savedPrefsSync = safeGetStorage(STORAGE_KEY_PREFS);
       if (savedPrefsSync) {
@@ -16359,6 +16412,22 @@ body.vc-stage-confidence-mode {
         renderStagePreview(); broadcastStateToOverlays(); scheduleSavePreferences();
       });
 
+      function hydrateLazySongsBundle() {
+        if (!lyricsCatalog.length && Array.isArray(window.VAKYACAST_OFFLINE_SONGS)) {
+          lyricsCatalog = window.VAKYACAST_OFFLINE_SONGS.slice();
+          renderLyricsBookFilters();
+          const all = getMergedLyricsSongs();
+          if (all.length && !state.lyricsSongId) {
+            const firstTe = all.find(s => s.book === 'teluguSongs') || all[0];
+            loadSongIntoLyricsEditor(firstTe);
+            applyActiveLyricsSlide(firstTe, 0, false);
+          }
+          renderLyricsSongList();
+          renderLyricsAgenda();
+          syncLyricsUiPills();
+        }
+      }
+
       // Hydrate Verified Songs & Custom SongBooks from IndexedDB & initial song selection
       (async () => {
         try {
@@ -16724,7 +16793,11 @@ body.vc-stage-confidence-mode {
       if (payload.bibleAutoPaginate !== undefined) state.bibleAutoPaginate = Boolean(payload.bibleAutoPaginate);
       if (typeof payload.biblePageIndex === 'number') state.biblePageIndex = payload.biblePageIndex;
       if (typeof payload.bibleVersesPerPage === 'number') state.bibleVersesPerPage = payload.bibleVersesPerPage;
-      if (!memoryBibleBooksCache.te[state.bookId] || !memoryBibleBooksCache.en[state.bookId]) {
+      if (payload.liveVerseTextKey !== undefined) state.liveVerseTextKey = payload.liveVerseTextKey;
+      if (payload.liveVerseTextTe !== undefined) state.liveVerseTextTe = payload.liveVerseTextTe;
+      if (payload.liveVerseTextEn !== undefined) state.liveVerseTextEn = payload.liveVerseTextEn;
+      const hasInlineSyncedVerse = Boolean(state.liveVerseTextKey && (state.liveVerseTextTe || state.liveVerseTextEn));
+      if (!hasInlineSyncedVerse && (!memoryBibleBooksCache.te[state.bookId] || !memoryBibleBooksCache.en[state.bookId])) {
         ensureBookLoaded(state.bookId).then(() => {
           renderStagePreview();
         });

@@ -1262,6 +1262,22 @@
         renderStagePreview(); broadcastStateToOverlays(); scheduleSavePreferences();
       });
 
+      function hydrateLazySongsBundle() {
+        if (!lyricsCatalog.length && Array.isArray(window.VAKYACAST_OFFLINE_SONGS)) {
+          lyricsCatalog = window.VAKYACAST_OFFLINE_SONGS.slice();
+          renderLyricsBookFilters();
+          const all = getMergedLyricsSongs();
+          if (all.length && !state.lyricsSongId) {
+            const firstTe = all.find(s => s.book === 'teluguSongs') || all[0];
+            loadSongIntoLyricsEditor(firstTe);
+            applyActiveLyricsSlide(firstTe, 0, false);
+          }
+          renderLyricsSongList();
+          renderLyricsAgenda();
+          syncLyricsUiPills();
+        }
+      }
+
       // Hydrate Verified Songs & Custom SongBooks from IndexedDB & initial song selection
       (async () => {
         try {
@@ -1627,7 +1643,11 @@
       if (payload.bibleAutoPaginate !== undefined) state.bibleAutoPaginate = Boolean(payload.bibleAutoPaginate);
       if (typeof payload.biblePageIndex === 'number') state.biblePageIndex = payload.biblePageIndex;
       if (typeof payload.bibleVersesPerPage === 'number') state.bibleVersesPerPage = payload.bibleVersesPerPage;
-      if (!memoryBibleBooksCache.te[state.bookId] || !memoryBibleBooksCache.en[state.bookId]) {
+      if (payload.liveVerseTextKey !== undefined) state.liveVerseTextKey = payload.liveVerseTextKey;
+      if (payload.liveVerseTextTe !== undefined) state.liveVerseTextTe = payload.liveVerseTextTe;
+      if (payload.liveVerseTextEn !== undefined) state.liveVerseTextEn = payload.liveVerseTextEn;
+      const hasInlineSyncedVerse = Boolean(state.liveVerseTextKey && (state.liveVerseTextTe || state.liveVerseTextEn));
+      if (!hasInlineSyncedVerse && (!memoryBibleBooksCache.te[state.bookId] || !memoryBibleBooksCache.en[state.bookId])) {
         ensureBookLoaded(state.bookId).then(() => {
           renderStagePreview();
         });

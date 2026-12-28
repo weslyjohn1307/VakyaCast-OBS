@@ -175,9 +175,52 @@
       if (st) st.textContent = msg;
     }
 
+    function loadExternalScriptAsync(src) {
+      return new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    function loadOfflineDataBundlesAsync() {
+      const promises = [];
+      if (!window.VAKYACAST_OFFLINE_TELUGU_BIBLE) {
+        promises.push(loadExternalScriptAsync('bibles/telugu_ov_bundle.js').then(() => {
+          hydrateOfflineBibleBundles();
+          if (typeof renderVerseWorkbench === 'function') renderVerseWorkbench();
+          if (typeof renderChapterVerseFeed === 'function') renderChapterVerseFeed(true);
+          if (typeof renderStagePreview === 'function') renderStagePreview();
+        }));
+      }
+      if (!window.VAKYACAST_OFFLINE_ENGLISH_BIBLE) {
+        promises.push(loadExternalScriptAsync('bibles/english_kjv_bundle.js').then(() => {
+          hydrateOfflineBibleBundles();
+          if (typeof renderVerseWorkbench === 'function') renderVerseWorkbench();
+          if (typeof renderChapterVerseFeed === 'function') renderChapterVerseFeed(true);
+          if (typeof renderStagePreview === 'function') renderStagePreview();
+        }));
+      }
+      if (!window.VAKYACAST_OFFLINE_SONGS) {
+        promises.push(loadExternalScriptAsync('songs/songs_church_bundle.js').then(() => {
+          if (typeof hydrateLazySongsBundle === 'function') hydrateLazySongsBundle();
+        }));
+      }
+      return Promise.allSettled(promises);
+    }
+
     function initApp() {
-      setBootStatus('Hydrating offline Bibles & Songbook…');
-      // 1. Instant 100% Local Zero-CORS Offline 66-Book Bible Hydration (Telugu OV + English KJV)
+      const params = new URLSearchParams(window.location.search);
+      const mode = (params.get('mode') || 'studio').toLowerCase();
+      if (mode !== 'overlay' && mode !== 'stage') {
+        setBootStatus('Preparing Studio…');
+        // Non-blocking async load of 15.5MB offline Bible/Song bundles AFTER Studio paints (0 MB on OBS Overlay!)
+        setTimeout(() => { loadOfflineDataBundlesAsync(); }, 0);
+      }
+      // 1. Hydrate any already-present offline Bible bundles
       hydrateOfflineBibleBundles();
 
       // 2. Load saved queue, custom book names & synchronous preferences from localStorage
@@ -190,9 +233,6 @@
       } else {
         BIBLE_BOOKS.forEach(b => { state.customBookNames[b.id] = b.te; });
       }
-
-      const params = new URLSearchParams(window.location.search);
-      const mode = (params.get('mode') || 'studio').toLowerCase();
 
       const savedPrefsSync = safeGetStorage(STORAGE_KEY_PREFS);
       if (savedPrefsSync) {

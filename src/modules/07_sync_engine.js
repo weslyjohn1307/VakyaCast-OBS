@@ -204,6 +204,13 @@
         bibleAutoPaginate: state.bibleAutoPaginate !== false,
         biblePageIndex: state.biblePageIndex || 0,
         bibleVersesPerPage: state.bibleVersesPerPage || 2,
+        liveVerseTextKey: `${liveSrc.bookId}:${liveSrc.chapter}:${liveSrc.verseStart || 0}:${liveSrc.verseEnd || 0}:${liveSrc.wholeChapter ? 1 : 0}`,
+        liveVerseTextTe: (typeof getCombinedVerseText === 'function')
+          ? getCombinedVerseText(liveSrc.bookId, liveSrc.chapter, liveSrc.verseStart, liveSrc.verseEnd, liveSrc.wholeChapter, 'te')
+          : '',
+        liveVerseTextEn: (typeof getCombinedVerseText === 'function')
+          ? getCombinedVerseText(liveSrc.bookId, liveSrc.chapter, liveSrc.verseStart, liveSrc.verseEnd, liveSrc.wholeChapter, 'en')
+          : '',
         timestamp: (_lastSentSyncTs = Math.max(Date.now(), _lastSentSyncTs + 1))
       };
 
