@@ -21,6 +21,8 @@ export const V2_STATE_DEFAULTS = Object.freeze({
   obsOverlaySourceName: '',
   mediaHealthStatus: 'ok',
   mediaHealthMessage: '',
+  lyricsLayoutVariant: '',
+  lyricsFgOverlayUrl: '',
   lyricsAgenda: []
 });
 
@@ -65,7 +67,7 @@ export const SYNC_STATE_KEYS = Object.freeze([
   'lyricsTitle', 'lyricsSongNum', 'lyricsSection', 'lyricsText', 'lyricsNextLine', 'lyricsLang',
   'lyricsShowHeader', 'lyricsShowNextCue', 'lyricsStripChords', 'lyricsHideRepeatCues',
   'lyricsAlign', 'lyricsScalePercent', 'lyricsFontFamily', 'lyricsHeroFontFamily',
-  'lyricsTextEffect', 'lyricsEditorialDual', 'lyricsKineticStyle', 'typoAutoFit', 'typoSafeMargin',
+  'lyricsTextEffect', 'lyricsEditorialDual', 'lyricsKineticStyle', 'lyricsLayoutVariant', 'lyricsFgOverlayUrl', 'typoAutoFit', 'typoSafeMargin',
   'typoLineHeight', 'typoTracking', 'lyricsLtStyle', 'lyricsLtMaxLines', 'lyricsSubStepIdx',
   'lyricsDensityMode', 'lyricsSectionBadgeMode', 'lyricsShowRepeatBadges', 'lyricsShowProgressStrip',
   'lyricsShowBilingual', 'lyricsStageShowChords', 'bibleAutoPaginate', 'biblePageIndex',
