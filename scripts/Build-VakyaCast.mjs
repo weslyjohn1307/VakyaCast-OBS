@@ -75,12 +75,32 @@ function bundleEsmEntry(relEntry) {
   return normalizeLf(result.outputFiles[0].text).trim();
 }
 
+function buildStaticTailwindCss() {
+  const twBin = path.join(ROOT, 'node_modules', 'tailwindcss', 'lib', 'cli.js');
+  const inputCss = path.join(ROOT, 'src', 'template', 'tailwind-input.css');
+  const cfgPath = path.join(ROOT, 'tailwind.config.cjs');
+  const outTmp = path.join(ROOT, '.vakyacast_tw.tmp.css');
+  if (!fs.existsSync(twBin)) {
+    throw new Error('Missing devDependency tailwindcss (run: npm install)');
+  }
+  try {
+    execFileSync(process.execPath, [twBin, '-c', cfgPath, '-i', inputCss, '-o', outTmp, '--minify'], {
+      cwd: ROOT,
+      stdio: 'pipe'
+    });
+    return normalizeLf(fs.readFileSync(outTmp, 'utf8')).trim();
+  } finally {
+    if (fs.existsSync(outTmp)) fs.unlinkSync(outTmp);
+  }
+}
+
 function buildHtml() {
   const head = readIfExists(MANIFEST.head);
   if (head === null) throw new Error(`Missing required file: ${MANIFEST.head}`);
   const body = readIfExists(MANIFEST.body);
   if (body === null) throw new Error(`Missing required file: ${MANIFEST.body}`);
 
+  const tailwindCss = buildStaticTailwindCss();
   const styleParts = MANIFEST.styles
     .map((p) => readIfExists(p) || '')
     .filter((s) => s.length > 0);
@@ -97,6 +117,9 @@ function buildHtml() {
   const combinedJs = scriptParts.join('\n');
   const html = [
     head,
+    '  <style id="vcTailwindStatic">',
+    tailwindCss,
+    '  </style>',
     '  <style>',
     styleParts.join('\n'),
     '  </style>',
@@ -109,7 +132,7 @@ function buildHtml() {
     '</html>'
   ].join('\n');
 
-  return { html, combinedJs, styleCount: styleParts.length, moduleCount: MANIFEST.modules.length };
+  return { html, combinedJs, styleCount: styleParts.length + 1, moduleCount: MANIFEST.modules.length };
 }
 
 function main() {
