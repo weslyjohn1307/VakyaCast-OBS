@@ -3,3 +3,4 @@
  */
 export * from './vector-motifs.js';
 export * from './video-deck.js';
+export * from './controller.js';

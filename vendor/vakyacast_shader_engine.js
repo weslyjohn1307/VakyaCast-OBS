@@ -1071,12 +1071,12 @@ void main() {
 
       const isHw = ctrl.gpuInfo ? ctrl.gpuInfo.isHardwareGpu : false;
       const inPreviewHost = Boolean(canvas.closest('#previewLowerThirdMount'));
-      // Never allow Cinema 1280x720 or high-FPS previews to saturate CPU software renderers (SwiftShader/older church laptops)
+      // Give 100% GPU priority to OBS Overlay (?mode=overlay): cap Studio Preview to 12 FPS @ 320x180 max
       const effectiveTier = (!isHw && tgt.gpuTierKey === 'cinema') ? GPU_TIERS.balanced : (tgt.gpuTier || GPU_TIERS.balanced);
-      const targetFps = !isHw
-        ? (inPreviewHost ? 8 : 18)
-        : (inPreviewHost ? effectiveTier.fpsPrev : effectiveTier.fpsOut);
-      const minFrameMs = Math.max(16, Math.floor(1000 / Math.max(8, targetFps)) - 2);
+      const targetFps = inPreviewHost
+        ? (isHw ? 12 : 6)
+        : (!isHw ? 18 : effectiveTier.fpsOut);
+      const minFrameMs = Math.max(16, Math.floor(1000 / Math.max(6, targetFps)) - 2);
 
       // Strict single-rAF invariant: NEVER allow duplicate rAF loops per canvas!
       if (ctrl.rafId) {
@@ -1090,8 +1090,8 @@ void main() {
         if (!canvas.isConnected || ctrl.contextLost || ctrl.gen !== myGen) return false;
         const inPreview = Boolean(canvas.closest('#previewLowerThirdMount'));
         const curTier = (!isHw && ctrl.tgt.gpuTierKey === 'cinema') ? GPU_TIERS.balanced : (ctrl.tgt.gpuTier || GPU_TIERS.balanced);
-        const maxW = inPreview ? Math.min(384, curTier.prevW) : curTier.maxW;
-        const maxH = inPreview ? Math.min(216, curTier.prevH) : curTier.maxH;
+        const maxW = inPreview ? 320 : curTier.maxW;
+        const maxH = inPreview ? 180 : curTier.maxH;
         const cw = canvas.clientWidth || maxW;
         const ch = canvas.clientHeight || maxH;
         const w = Math.max(200, Math.min(maxW, Math.round(cw * curTier.scale)));

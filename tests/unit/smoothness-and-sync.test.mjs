@@ -48,3 +48,21 @@ test('Task 3: SYNC_STATE_KEYS round-trip guarantees 100% Preview-to-Output parit
   assert.equal(dst.fsCustomBgUrl, '/backgrounds/test.mp4');
   assert.equal(dst.lyricsEditorialDual, true);
 });
+
+test('Task 4: Backdrop Controller handles rapid Shader -> Video -> Plain -> Shader with deterministic teardown', async () => {
+  const { computeBackdropTransitionPlan } = await import('../../src/features/backdrop/controller.js');
+  const s1 = computeBackdropTransitionPlan('shader|live_webgl|none', 'media|/backgrounds/a.mp4|v|none|o');
+  assert.equal(s1.action, 'replace');
+  assert.equal(s1.disposeWebGl, true);
+
+  const s2 = computeBackdropTransitionPlan('media|/backgrounds/a.mp4|v|none|o', 'media|/backgrounds/b.mp4|v|none|o');
+  assert.equal(s2.action, 'crossfade');
+  assert.equal(s2.disposeVideo, true);
+
+  const s3 = computeBackdropTransitionPlan('media|/backgrounds/b.mp4|v|none|o', 'solid|royal_gold|theme_solid|none');
+  assert.equal(s3.action, 'replace');
+  assert.equal(s3.disposeVideo, true);
+
+  const s4 = computeBackdropTransitionPlan('shader|live_webgl|none', 'shader|live_webgl|none');
+  assert.equal(s4.action, 'noop');
+});

@@ -1482,24 +1482,21 @@
           existingFs.className = nextFs.className;
           existingFs.style.cssText = nextFs.style.cssText;
 
-          // Sync Sanctuary Backdrop Layer (A/B Video Crossfade + explicit WebGL/decoder teardown + zero stacked layers!)
-          const existingBg = existingFs.querySelector(':scope > .fs-backdrop-layer:not([data-bg-dying="1"])') || existingFs.querySelector('.fs-backdrop-layer:not([data-bg-dying="1"])');
+          // Sync Sanctuary Backdrop Layer via single-slot BackdropController (zero stacked layers, zero WebGL leaks!)
           const nextBg = nextFs.querySelector('.fs-backdrop-layer');
-          if (existingBg && nextBg) {
-            if (existingBg.getAttribute('data-bg-key') !== nextBg.getAttribute('data-bg-key')) {
-              if (window.VakyaCastV2?.videoDeck) {
-                window.VakyaCastV2.videoDeck.swapBackdropLayer(existingFs, existingBg, nextBg, existingFs.firstChild);
-              } else {
-                if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
-                existingBg.replaceWith(nextBg);
-              }
+          if (window.VakyaCastV2?.backdropController?.mountOrUpdateBackdrop) {
+            window.VakyaCastV2.backdropController.mountOrUpdateBackdrop(existingFs, nextBg || null);
+          } else {
+            const existingBg = existingFs.querySelector(':scope > .fs-backdrop-layer:not([data-bg-dying="1"])');
+            if (existingBg && nextBg && existingBg.getAttribute('data-bg-key') !== nextBg.getAttribute('data-bg-key')) {
+              if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
+              existingBg.replaceWith(nextBg);
+            } else if (existingBg && !nextBg) {
+              if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
+              existingBg.remove();
+            } else if (!existingBg && nextBg) {
+              existingFs.insertBefore(nextBg, existingFs.firstChild);
             }
-          } else if (existingBg && !nextBg) {
-            if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(existingBg);
-            if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
-            existingBg.remove();
-          } else if (!existingBg && nextBg) {
-            existingFs.insertBefore(nextBg, existingFs.firstChild);
           }
 
           // Replace inner stage when content/layout changed & fire crisp GSAP broadcast motion

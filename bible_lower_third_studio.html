@@ -4793,6 +4793,84 @@ body.vc-stage-confidence-mode {
     };
   }
 
+  // src/features/backdrop/controller.js
+  function classifyBgKey(bgKey) {
+    const k = String(bgKey || "");
+    if (!k) return "none";
+    if (k.startsWith("shader|")) return "shader";
+    if (k.startsWith("media|")) return k.includes("|v|") ? "video" : "image";
+    if (k.startsWith("solid|")) return "solid";
+    return "other";
+  }
+  function computeBackdropTransitionPlan(prevKey, nextKey) {
+    const p = String(prevKey || "");
+    const n = String(nextKey || "");
+    if (p && p === n) {
+      return { action: "noop", disposeWebGl: false, disposeVideo: false };
+    }
+    const prevKind = classifyBgKey(p);
+    const nextKind = classifyBgKey(n);
+    const disposeWebGl = prevKind === "shader" || prevKind === "video" && p.endsWith("|b");
+    const disposeVideo = prevKind === "video";
+    if (!n) {
+      return { action: "remove", disposeWebGl, disposeVideo };
+    }
+    if (prevKind === "video" && nextKind === "video") {
+      return { action: "crossfade", disposeWebGl, disposeVideo: true };
+    }
+    return { action: "replace", disposeWebGl, disposeVideo };
+  }
+  function disposeLayerResources(layer) {
+    if (!layer) return;
+    disposeAllVideosIn(layer);
+    if (typeof globalThis !== "undefined" && globalThis.VakyaCastShaderEngine?.disposeAllIn) {
+      globalThis.VakyaCastShaderEngine.disposeAllIn(layer);
+    }
+  }
+  function mountOrUpdateBackdrop(hostEl, nextBgEl) {
+    if (!hostEl) return { activeKey: "", disposedCount: 0 };
+    let disposedCount = 0;
+    const existingLayers = Array.from(hostEl.querySelectorAll(":scope > .fs-backdrop-layer"));
+    const activeLayer = existingLayers.find((el) => el.getAttribute("data-bg-dying") !== "1") || null;
+    const prevKey = activeLayer ? activeLayer.getAttribute("data-bg-key") || "" : "";
+    const nextKey = nextBgEl ? nextBgEl.getAttribute("data-bg-key") || "" : "";
+    const plan = computeBackdropTransitionPlan(prevKey, nextKey);
+    if (plan.action === "noop") {
+      return { activeKey: prevKey, disposedCount: 0 };
+    }
+    for (const stale of existingLayers) {
+      if (stale !== activeLayer) {
+        disposeLayerResources(stale);
+        if (stale.parentNode) stale.remove();
+        disposedCount++;
+      }
+    }
+    if (plan.action === "remove") {
+      if (activeLayer) {
+        disposeLayerResources(activeLayer);
+        if (activeLayer.parentNode) activeLayer.remove();
+        disposedCount++;
+      }
+      return { activeKey: "", disposedCount };
+    }
+    if (plan.action === "crossfade" && activeLayer && nextBgEl) {
+      swapBackdropLayer(hostEl, activeLayer, nextBgEl, hostEl.firstChild);
+      return { activeKey: nextKey, disposedCount };
+    }
+    if (activeLayer) {
+      disposeLayerResources(activeLayer);
+      activeLayer.replaceWith(nextBgEl);
+      disposedCount++;
+    } else if (nextBgEl) {
+      hostEl.insertBefore(nextBgEl, hostEl.firstChild);
+    }
+    return { activeKey: nextKey, disposedCount };
+  }
+  var backdropControllerApi = {
+    computeBackdropTransitionPlan,
+    mountOrUpdateBackdrop
+  };
+
   // src/features/obs-sync/index.js
   function createObsTallyApi(getV22) {
     function checkProgramSceneTally(sceneName) {
@@ -5293,6 +5371,7 @@ body.vc-stage-confidence-mode {
     lyricsOverrides: lyricsOverridesApi,
     motifs: { MOTIF_OPTICAL_SCALE, normalizeMotifSvg, getMangerParallaxOverlaySvg },
     videoDeck,
+    backdropController: backdropControllerApi,
     obsTally,
     virtualStage: virtualStageApi,
     compositor: compositorApi,
@@ -11529,24 +11608,21 @@ body.vc-stage-confidence-mode {
           existingFs.className = nextFs.className;
           existingFs.style.cssText = nextFs.style.cssText;
 
-          // Sync Sanctuary Backdrop Layer (A/B Video Crossfade + explicit WebGL/decoder teardown + zero stacked layers!)
-          const existingBg = existingFs.querySelector(':scope > .fs-backdrop-layer:not([data-bg-dying="1"])') || existingFs.querySelector('.fs-backdrop-layer:not([data-bg-dying="1"])');
+          // Sync Sanctuary Backdrop Layer via single-slot BackdropController (zero stacked layers, zero WebGL leaks!)
           const nextBg = nextFs.querySelector('.fs-backdrop-layer');
-          if (existingBg && nextBg) {
-            if (existingBg.getAttribute('data-bg-key') !== nextBg.getAttribute('data-bg-key')) {
-              if (window.VakyaCastV2?.videoDeck) {
-                window.VakyaCastV2.videoDeck.swapBackdropLayer(existingFs, existingBg, nextBg, existingFs.firstChild);
-              } else {
-                if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
-                existingBg.replaceWith(nextBg);
-              }
+          if (window.VakyaCastV2?.backdropController?.mountOrUpdateBackdrop) {
+            window.VakyaCastV2.backdropController.mountOrUpdateBackdrop(existingFs, nextBg || null);
+          } else {
+            const existingBg = existingFs.querySelector(':scope > .fs-backdrop-layer:not([data-bg-dying="1"])');
+            if (existingBg && nextBg && existingBg.getAttribute('data-bg-key') !== nextBg.getAttribute('data-bg-key')) {
+              if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
+              existingBg.replaceWith(nextBg);
+            } else if (existingBg && !nextBg) {
+              if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
+              existingBg.remove();
+            } else if (!existingBg && nextBg) {
+              existingFs.insertBefore(nextBg, existingFs.firstChild);
             }
-          } else if (existingBg && !nextBg) {
-            if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(existingBg);
-            if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
-            existingBg.remove();
-          } else if (!existingBg && nextBg) {
-            existingFs.insertBefore(nextBg, existingFs.firstChild);
           }
 
           // Replace inner stage when content/layout changed & fire crisp GSAP broadcast motion

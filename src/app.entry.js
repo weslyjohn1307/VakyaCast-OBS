@@ -35,7 +35,8 @@ import {
   MOTIF_OPTICAL_SCALE,
   normalizeMotifSvg,
   getMangerParallaxOverlaySvg,
-  createVideoDeckApi
+  createVideoDeckApi,
+  backdropControllerApi
 } from './features/backdrop/index.js';
 import { createObsTallyApi } from './features/obs-sync/index.js';
 
@@ -74,6 +75,7 @@ Object.assign(V2, {
   lyricsOverrides: lyricsOverridesApi,
   motifs: { MOTIF_OPTICAL_SCALE, normalizeMotifSvg, getMangerParallaxOverlaySvg },
   videoDeck,
+  backdropController: backdropControllerApi,
   obsTally,
   virtualStage: virtualStageApi,
   compositor: compositorApi,
