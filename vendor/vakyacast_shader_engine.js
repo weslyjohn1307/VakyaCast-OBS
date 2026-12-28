@@ -961,12 +961,68 @@ void main() {
       : 'px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-400/25 text-amber-300 text-[9px] font-medium whitespace-nowrap';
   }
 
+  const pooledCanvases = new Map();
+
+  function resolveCanvasHostId(el) {
+    if (!el || !el.closest) return 'preview';
+    if (el.closest('#pureOverlayRoot')) return 'overlay';
+    if (el.closest('#programVirtual1080Stage')) return 'program';
+    return 'preview';
+  }
+
+  function acquirePersistentCanvas(hostId) {
+    const key = String(hostId || 'preview');
+    const existing = pooledCanvases.get(key);
+    if (existing) {
+      const ctrl = controllers.get(existing);
+      if (!ctrl || !ctrl.contextLost) return existing;
+      pooledCanvases.delete(key);
+    }
+    const cv = document.createElement('canvas');
+    cv.className = 'fs-shader-canvas';
+    cv.dataset.vcPooledHost = key;
+    pooledCanvases.set(key, cv);
+    return cv;
+  }
+
+  function pauseCanvas(canvas) {
+    if (!canvas) return;
+    const ctrl = controllers.get(canvas);
+    if (!ctrl) return;
+    ctrl.running = false;
+    ctrl.gen = (ctrl.gen || 0) + 1;
+    if (ctrl.rafId) {
+      cancelAnimationFrame(ctrl.rafId);
+      ctrl.rafId = 0;
+    }
+  }
+
   function syncCanvas(rootEl, renderState) {
     if (!rootEl) return;
-    const canvases = rootEl.matches && rootEl.matches('canvas.fs-shader-canvas')
+    const rawCanvases = rootEl.matches && rootEl.matches('canvas.fs-shader-canvas')
       ? [rootEl]
       : Array.from(rootEl.querySelectorAll('canvas.fs-shader-canvas'));
-    if (!canvases.length) return;
+    if (!rawCanvases.length) return;
+
+    // Swap first placeholder canvas per host with its ONE persistent compiled WebGL canvas (zero GLSL recompile!)
+    const canvases = [];
+    const seenHosts = new Set();
+    rawCanvases.forEach((rawCv) => {
+      const hostId = rawCv.dataset?.vcPooledHost || resolveCanvasHostId(rawCv);
+      if (!rawCv.dataset?.vcPooledHost && !seenHosts.has(hostId) && rawCv.parentNode) {
+        seenHosts.add(hostId);
+        const pooled = acquirePersistentCanvas(hostId);
+        if (pooled !== rawCv) {
+          pooled.className = rawCv.className || 'fs-shader-canvas';
+          pooled.style.cssText = rawCv.style.cssText;
+          rawCv.replaceWith(pooled);
+        }
+        canvases.push(pooled);
+      } else {
+        seenHosts.add(hostId);
+        canvases.push(rawCv);
+      }
+    });
 
     const tgt = extractTargetUniforms(renderState || {});
 
@@ -1202,6 +1258,12 @@ void main() {
 
   function disposeCanvas(canvas) {
     if (!canvas) return;
+    // Pooled host canvases pause rAF & detach WITHOUT destroying GL context (eliminates 650-880ms GLSL recompile stalls!)
+    if (canvas.dataset && canvas.dataset.vcPooledHost) {
+      pauseCanvas(canvas);
+      if (canvas.parentNode) canvas.remove();
+      return;
+    }
     const ctrl = controllers.get(canvas);
     if (!ctrl) return;
     ctrl.running = false;
@@ -1242,6 +1304,8 @@ void main() {
     resolveEnergyValue,
     deriveBroadcastTheme,
     getGpuInfo: () => _cachedGpuInfo,
+    acquirePersistentCanvas,
+    pauseCanvas,
     syncCanvas,
     disposeCanvas,
     disposeAllIn

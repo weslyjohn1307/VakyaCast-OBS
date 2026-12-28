@@ -66,3 +66,11 @@ test('Task 4: Backdrop Controller handles rapid Shader -> Video -> Plain -> Shad
   const s4 = computeBackdropTransitionPlan('shader|live_webgl|none', 'shader|live_webgl|none');
   assert.equal(s4.action, 'noop');
 });
+
+test('Task 1 (Zero-Lag Switching): ShaderEngine exposes acquirePersistentCanvas & pauseCanvas to avoid GLSL recompile stalls', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'vendor/vakyacast_shader_engine.js'), 'utf8');
+  assert.match(src, /function acquirePersistentCanvas\(/, 'Must pool 1 persistent WebGL canvas per host');
+  assert.match(src, /function pauseCanvas\(/, 'Must pause rAF without destroying GL context on mode switches');
+  assert.match(src, /acquirePersistentCanvas\s*,/, 'Must export acquirePersistentCanvas');
+  assert.match(src, /pauseCanvas\s*,/, 'Must export pauseCanvas');
+});
