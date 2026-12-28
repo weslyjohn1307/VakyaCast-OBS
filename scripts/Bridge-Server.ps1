@@ -157,10 +157,6 @@ public class VakyaCastAsyncBridge {
             case ".webp": return "image/webp";
             case ".svg":  return "image/svg+xml";
             case ".ico":  return "image/x-icon";
-            case ".ttf":  return "font/ttf";
-            case ".otf":  return "font/otf";
-            case ".woff": return "font/woff";
-            case ".woff2": return "font/woff2";
             default:      return "text/html; charset=utf-8";
         }
     }

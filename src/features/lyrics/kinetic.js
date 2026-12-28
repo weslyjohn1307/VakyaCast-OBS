@@ -21,7 +21,6 @@ import { escapeHtml } from '../../core/dom-guards.js';
 
 export const KINETIC_PRESETS = Object.freeze({
   sanctuary_breath:    { key: 'sanctuary_breath',    label: 'Sanctuary Breath',    needsWords: false },
-  vandanambu_kinetic:  { key: 'vandanambu_kinetic',  label: 'Vandanambu Cinema',   needsWords: true  },
   starlight_editorial: { key: 'starlight_editorial', label: 'Starlight Editorial', needsWords: true  },
   word_cadence:        { key: 'word_cadence',        label: 'Word Cadence',        needsWords: true  },
   cornelius_slit:      { key: 'cornelius_slit',      label: 'Cornelius Slit',      needsWords: false },
@@ -117,64 +116,6 @@ export function playKineticLyricsEntrance(wrapperEl, opts = {}) {
   // Accessibility: calm opacity dissolve under reduced motion (never abrupt 0.01ms flash)
   if (reducedMotion || opts.motionPaused) {
     gsap.fromTo(lines, { opacity: 0 }, { opacity: 1, duration: 0.16, stagger: 0.02, ease: 'power1.out', clearProps: 'opacity' });
-    return true;
-  }
-
-  if (preset === 'vandanambu_kinetic' && words.length) {
-    // 4-Move Live Cinema Choreography: Ramabhadra Lead -> Gold Hairline Draw -> Mallanna Hero Rise + Gold Sheen
-    const setupWords = Array.from(wrapperEl.querySelectorAll('.vc-lyric-setup-line .vc-k-word'));
-    const heroLine = wrapperEl.querySelector('.vc-lyric-hero-line');
-    const heroWords = heroLine ? Array.from(heroLine.querySelectorAll('.vc-k-word')) : [];
-    const breathRule = wrapperEl.querySelector('.vc-k-breath-rule');
-    const tl = gsap.timeline();
-
-    if (setupWords.length) {
-      tl.fromTo(
-        setupWords,
-        { opacity: 0, y: 34, filter: 'blur(8px)' },
-        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.72, stagger: 0.075, ease: 'expo.out', clearProps: 'transform,filter,opacity' },
-        0
-      );
-    }
-    if (breathRule) {
-      tl.fromTo(
-        breathRule,
-        { opacity: 0, scaleX: 0 },
-        { opacity: 0.90, scaleX: 1, duration: 0.58, ease: 'power3.out', clearProps: 'transform' },
-        0.16
-      );
-    }
-    if (heroWords.length) {
-      tl.fromTo(
-        heroWords,
-        { opacity: 0, y: 44, scale: 0.96, filter: 'blur(10px)' },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          filter: 'blur(0px)',
-          duration: 0.86,
-          stagger: 0.09,
-          ease: 'expo.out',
-          clearProps: 'transform,filter,opacity',
-          onStart: () => {
-            if (heroLine) {
-              heroLine.classList.remove('vc-k-sheen-active');
-              void heroLine.offsetWidth;
-              heroLine.classList.add('vc-k-sheen-active');
-            }
-          }
-        },
-        0.26
-      );
-    } else if (!setupWords.length) {
-      tl.fromTo(
-        words,
-        { opacity: 0, y: 38, filter: 'blur(8px)' },
-        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.78, stagger: 0.08, ease: 'expo.out', clearProps: 'transform,filter,opacity' },
-        0
-      );
-    }
     return true;
   }
 

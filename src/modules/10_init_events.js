@@ -1101,11 +1101,6 @@
       let lastBibleRightTab = 'history';
       function setWorkspace(ws) {
         const nextWs = ws === 'media' ? 'media' : (ws === 'lyrics' ? 'lyrics' : 'bible');
-        if (nextWs !== 'lyrics' && typeof restoreGlobalLyricsBaselineIfOverridden === 'function') {
-          if (restoreGlobalLyricsBaselineIfOverridden()) {
-            syncStyleControls();
-          }
-        }
         document.body.dataset.workspace = nextWs;
         document.getElementById('footerHintsBible')?.classList.toggle('hidden', nextWs !== 'bible');
         document.getElementById('footerHintsMedia')?.classList.toggle('hidden', nextWs !== 'media');

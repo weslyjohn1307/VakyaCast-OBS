@@ -46,16 +46,6 @@ if exist "%SRC_DIR%\assets" (
   if not exist "%TARGET_DIR%\assets" mkdir "%TARGET_DIR%\assets"
   xcopy /E /I /Y /Q "%SRC_DIR%\assets" "%TARGET_DIR%\assets" >nul
 )
-if exist "%SRC_DIR%\fonts" (
-  echo [*] Synchronizing offline Telugu broadcast fonts [Mallanna + Ramabhadra] ...
-  if not exist "%TARGET_DIR%\fonts" mkdir "%TARGET_DIR%\fonts"
-  xcopy /E /I /Y /Q "%SRC_DIR%\fonts" "%TARGET_DIR%\fonts" >nul
-)
-if exist "%SRC_DIR%\backgrounds\vandanambu" (
-  echo [*] Synchronizing curated #139 Vandanambu seamless cinema loops ...
-  if not exist "%TARGET_DIR%\backgrounds\vandanambu" mkdir "%TARGET_DIR%\backgrounds\vandanambu"
-  xcopy /E /I /Y /Q "%SRC_DIR%\backgrounds\vandanambu" "%TARGET_DIR%\backgrounds\vandanambu" >nul
-)
 
 echo [*] Checking and configuring OBS Studio integration ...
 if exist "%TARGET_DIR%\Configure-OBS-Integration.ps1" (

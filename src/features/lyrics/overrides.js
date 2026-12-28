@@ -10,10 +10,10 @@
 
 export const SONG_OVERRIDE_KEYS = Object.freeze([
   'lyricsFontFamily', 'lyricsHeroFontFamily', 'lyricsTextEffect', 'lyricsEditorialDual',
-  'lyricsKineticStyle', 'lyricsLayoutVariant', 'lyricsFgOverlayUrl', 'lyricsAlign', 'lyricsScalePercent', 'typoSafeMargin', 'typoLineHeight',
+  'lyricsKineticStyle', 'lyricsAlign', 'lyricsScalePercent', 'typoSafeMargin', 'typoLineHeight',
   'lyricsDensityMode', 'lyricsMode', 'theme',
   'fsBackdropSource', 'fsShaderEngine', 'fsShaderPreset', 'fsEnergy', 'fsDimmer',
-  'fsCustomBgUrl', 'fsCustomBgKind', 'fsBgBlend', 'fsFlutedGlass', 'fsFlutedPanes', 'fsDustAmount', 'fsBloomAmount'
+  'fsCustomBgUrl', 'fsCustomBgKind', 'fsFlutedGlass', 'fsFlutedPanes', 'fsDustAmount', 'fsBloomAmount'
 ]);
 
 export const LIGHTING_ACTS = Object.freeze({
@@ -42,38 +42,32 @@ export const LIGHTING_ACTS = Object.freeze({
 export const SPECIAL_SHOWCASE_PRESETS = Object.freeze({
   te_139: Object.freeze({
     songId: 'te_139',
-    name: 'వందనంబొనర్తుమో ప్రభో ప్రభో (Live Cinema)',
-    lyricsFontFamily: 'ramabhadra',
-    lyricsHeroFontFamily: 'mallanna',
-    lyricsTextEffect: 'warm_gold_glow',
+    name: 'వందనంబొనర్తుమో ప్రభో ప్రభో (Editorial Anthem)',
+    lyricsFontFamily: 'anek',
+    lyricsHeroFontFamily: 'suranna',
+    lyricsTextEffect: 'cathedral_bloom',
     lyricsEditorialDual: true,
-    lyricsKineticStyle: 'vandanambu_kinetic',
-    lyricsLayoutVariant: 'cathedral',
-    lyricsFgOverlayUrl: '/backgrounds/vandanambu/vc_139_dust_overlay.mp4',
+    lyricsKineticStyle: 'starlight_editorial',
     lyricsAlign: 'center',
-    lyricsScalePercent: 106,
+    lyricsScalePercent: 104,
     typoSafeMargin: 4,
-    typoLineHeight: 1.44,
+    typoLineHeight: 1.38,
     lyricsDensityMode: 'auto',
     lyricsMode: 'full_screen',
-    fsBackdropSource: 'media',
-    fsCustomBgKind: 'video',
-    fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_c1_candles.mp4',
-    fsBgBlend: 'normal',
-    fsDimmer: 0,
+    ...LIGHTING_ACTS.cobalt_calm,
     customSlides: [
-      { label: 'C1', text: 'వందనంబొనర్తుమో ప్రభో ప్రభో\nవందనంబొనర్తుమో ప్రభో ప్రభో', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_c1_candles.mp4', layoutVariant: 'cathedral', textEffect: 'warm_gold_glow', editorialDual: true } },
-      { label: 'C1', text: 'వందనంబు తండ్రి తనయ శుద్ధాత్ముడా\nవందనంబు లందుకో ప్రభో', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_c1_candles.mp4', layoutVariant: 'radiant_hold', textEffect: 'warm_gold_glow', editorialDual: true } },
-      { label: 'V1', text: 'ఇన్ని నాళ్ళు ధరను మమ్ము బ్రోచియు\nగన్న తండ్రి మించి ఎపుడు గాచియు', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_v1_bokeh.mp4', layoutVariant: 'cathedral', textEffect: 'warm_gold_glow', editorialDual: true } },
-      { label: 'V1', text: 'ఎన్నలేని దీవెన లిడు నన్న యేసువా\nయన్ని రెట్లు స్తోత్రములివిగో', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_v1_bokeh.mp4', layoutVariant: 'cathedral', textEffect: 'warm_gold_glow', editorialDual: true } },
-      { label: 'V2', text: 'ప్రాత వత్సరంపు బాప మంతయు\nబ్రీతిని మన్నించి మమ్ము గావుము', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_v2_twilight.mp4', layoutVariant: 'editorial_split', textEffect: 'cathedral_bloom', editorialDual: true } },
-      { label: 'V2', text: 'నూత నాబ్దమునను నీదు నీతి నొసగుమా\nదాత క్రీస్తు నాథ రక్షకా', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_v2_dawn.mp4', layoutVariant: 'editorial_split', textEffect: 'warm_gold_glow', editorialDual: true } },
-      { label: 'V3', text: 'దేవ మాదు కాలుసేతు లెల్లను\nసేవకాలి తనువు దినములన్నియు', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_v3_streams.mp4', layoutVariant: 'cathedral', textEffect: 'warm_gold_glow', editorialDual: true } },
-      { label: 'V3', text: 'నీ వొసంగు వెండి పసిడి జ్ఞానమంత నీ\nసేవకై యంగీకరించుమా', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_v3_streams.mp4', layoutVariant: 'cathedral', textEffect: 'warm_gold_glow', editorialDual: true } },
-      { label: 'V4', text: 'కోతకొరకు దాసజనము నంపుము\nఈ తరి మా లోటుపాట్లు దీర్చుము', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_v4_wheat.mp4', layoutVariant: 'cathedral', textEffect: 'warm_gold_glow', editorialDual: true } },
-      { label: 'V4', text: 'పాతకంబు లెల్ల మాపి భీతి బాపుము\nఖ్యాతి నొందు నీతి సూర్యుడా', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_v4_sun.mp4', layoutVariant: 'radiant_hold', textEffect: 'warm_gold_glow', editorialDual: true } },
-      { label: 'V5', text: 'మా సభలను పెద్దజేసి పెంచుము\nనీ సువార్త జెప్ప శక్తి నీయుము', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_v5_sunrise.mp4', layoutVariant: 'editorial_split', textEffect: 'warm_gold_glow', editorialDual: true } },
-      { label: 'V5', text: 'మోసపుచ్చు నందకార మంత ద్రోయుము\nయేసు కృపన్ గుమ్మరించుము', override: { fsBackdropSource: 'media', fsCustomBgKind: 'video', fsCustomBgUrl: '/backgrounds/vandanambu/vc_139_v5_sunrise.mp4', layoutVariant: 'radiant_hold', textEffect: 'warm_gold_glow', editorialDual: true } }
+      { label: 'C1', text: 'వందనంబొనర్తుమో ప్రభో ప్రభో\nవందనంబొనర్తుమో ప్రభో ప్రభో', override: { lightingAct: 'cobalt_calm', textEffect: 'cathedral_bloom', editorialDual: true } },
+      { label: 'C1', text: 'వందనంబు తండ్రి తనయ శుద్ధాత్ముడా\nవందనంబు లందుకో ప్రభో', override: { lightingAct: 'cobalt_lift', textEffect: 'cathedral_bloom', editorialDual: true } },
+      { label: 'V1', text: 'ఇన్ని నాళ్ళు ధరను మమ్ము బ్రోచియు\nగన్న తండ్రి మించి ఎపుడు గాచియు', override: { lightingAct: 'cobalt_lift', textEffect: 'cathedral_bloom', editorialDual: true } },
+      { label: 'V1', text: 'ఎన్నలేని దీవెన లిడు నన్న యేసువా\nయన్ని రెట్లు స్తోత్రములివిగో', override: { lightingAct: 'cobalt_lift', textEffect: 'cathedral_bloom', editorialDual: true } },
+      { label: 'V2', text: 'ప్రాత వత్సరంపు బాప మంతయు\nబ్రీతిని మన్నించి మమ్ము గావుము', override: { lightingAct: 'cobalt_calm', textEffect: 'cathedral_bloom', editorialDual: true } },
+      { label: 'V2', text: 'నూత నాబ్దమునను నీదు నీతి నొసగుమా\nదాత క్రీస్తు నాథ రక్షకా', override: { lightingAct: 'dawn_gold', textEffect: 'warm_gold_glow', editorialDual: true } },
+      { label: 'V3', text: 'దేవ మాదు కాలుసేతు లెల్లను\nసేవకాలి తనువు దినములన్నియు', override: { lightingAct: 'cobalt_lift', textEffect: 'cathedral_bloom', editorialDual: true } },
+      { label: 'V3', text: 'నీ వొసంగు వెండి పసిడి జ్ఞానమంత నీ\nసేవకై యంగీకరించుమా', override: { lightingAct: 'dawn_gold', textEffect: 'warm_gold_glow', editorialDual: true } },
+      { label: 'V4', text: 'కోతకొరకు దాసజనము నంపుము\nఈ తరి మా లోటుపాట్లు దీర్చుము', override: { lightingAct: 'cobalt_lift', textEffect: 'cathedral_bloom', editorialDual: true } },
+      { label: 'V4', text: 'పాతకంబు లెల్ల మాపి భీతి బాపుము\nఖ్యాతి నొందు నీతి సూర్యుడా', override: { lightingAct: 'dawn_gold', textEffect: 'warm_gold_glow', editorialDual: true } },
+      { label: 'V5', text: 'మా సభలను పెద్దజేసి పెంచుము\nనీ సువార్త జెప్ప శక్తి నీయుము', override: { lightingAct: 'cathedral_peak', textEffect: 'cathedral_bloom', editorialDual: true } },
+      { label: 'V5', text: 'మోసపుచ్చు నందకార మంత ద్రోయుము\nయేసు కృపన్ గుమ్మరించుము', override: { lightingAct: 'cathedral_peak', textEffect: 'cathedral_bloom', editorialDual: true } }
     ]
   })
 });
@@ -111,11 +105,6 @@ export function resolveEffectiveLyricsState(globalState, songOverride = null, sl
     if (slideOverride.lightingAct && LIGHTING_ACTS[slideOverride.lightingAct]) {
       Object.assign(base, LIGHTING_ACTS[slideOverride.lightingAct]);
     }
-    if (slideOverride.fsBackdropSource) base.fsBackdropSource = slideOverride.fsBackdropSource;
-    if (slideOverride.fsCustomBgKind) base.fsCustomBgKind = slideOverride.fsCustomBgKind;
-    if (slideOverride.fsCustomBgUrl) base.fsCustomBgUrl = slideOverride.fsCustomBgUrl;
-    if (slideOverride.layoutVariant) base.lyricsLayoutVariant = slideOverride.layoutVariant;
-    if (slideOverride.fgOverlayUrl !== undefined) base.lyricsFgOverlayUrl = slideOverride.fgOverlayUrl;
     if (slideOverride.textEffect) base.lyricsTextEffect = slideOverride.textEffect;
     if (typeof slideOverride.editorialDual === 'boolean') base.lyricsEditorialDual = slideOverride.editorialDual;
     if (slideOverride.kinetic) base.lyricsKineticStyle = slideOverride.kinetic;

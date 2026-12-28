@@ -31,10 +31,3 @@ backgrounds/*.jpg
 backgrounds/*.jpeg
 backgrounds/*.png
 backgrounds/*.webp
-
-# Track curated lightweight #139 Vandanambu seamless loops for out-of-the-box Git portability
-!backgrounds/vandanambu/
-!backgrounds/vandanambu/*.mp4
-
-# Local raw FilmCraft scratch projects & downloaded stock footage (never commit raw 4K sources)
-filmcraft_projects/

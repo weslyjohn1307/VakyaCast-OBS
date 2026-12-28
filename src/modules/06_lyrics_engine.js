@@ -126,21 +126,19 @@
             : [pl.text];
           const isSetupLine = useDualVoice && lineIdx === 0;
           const isHeroLine = useDualVoice && lineIdx === 1;
-          const isVandanambuKin = kinPreset === 'vandanambu_kinetic';
           const lineExtraStyle = isSetupLine
-            ? `font-size: 0.62em; font-weight: 500; opacity: 0.92; color: #F7E8C8; font-family: ${activeFontStack}; margin-bottom: 0.08em;`
+            ? `font-size: 0.64em; font-weight: 500; opacity: 0.94; font-family: ${activeFontStack}; margin-bottom: 0.14em;`
             : (isHeroLine
-                ? `font-size: 1.0em; font-weight: 700; color: #FFFDF7; font-family: ${heroFontStack};`
+                ? `font-size: 1.0em; font-weight: 700; font-family: ${heroFontStack};`
                 : '');
           const segHtml = displaySegments.map((seg) => {
             const innerTxt = useWordSpans ? kinApi.wrapKineticWordsHtml(seg, escapeHtml) : escapeHtml(seg);
-            return `<div class="vc-lyric-line${isSetupLine ? ' vc-lyric-setup-line' : ''}${isHeroLine ? ' vc-lyric-hero-line' : ''}" style="line-height: ${lhVal}; padding: ${padCss}; ${lineExtraStyle}">${innerTxt}</div>`;
+            return `<div class="vc-lyric-line${isHeroLine ? ' vc-lyric-hero-line' : ''}" style="line-height: ${lhVal}; padding: ${padCss}; ${lineExtraStyle}">${innerTxt}</div>`;
           }).join('');
-          const breathRuleHtml = (isVandanambuKin && isSetupLine) ? '<div class="vc-k-breath-rule"></div>' : '';
           const secHtml = (showBilingual && pl.secondary)
             ? `<div class="vc-lyric-secondary-line">${escapeHtml(pl.secondary)}</div>`
             : '';
-          return segHtml + breathRuleHtml + secHtml;
+          return segHtml + secHtml;
         }).join('');
       };
 
@@ -377,28 +375,12 @@
             : 'radial-gradient(ellipse 68% 42% at 50% 56%, rgba(125, 211, 252, 0.14) 0%, rgba(37, 99, 235, 0.06) 55%, transparent 80%)'};"></div>`
         : '';
 
-      const isVandanambuMode = (renderState.lyricsKineticStyle === 'vandanambu_kinetic');
-      const layoutVariantCls = isVandanambuMode
-        ? (renderState.lyricsLayoutVariant === 'editorial_split'
-            ? ' vc-layout-editorial-split'
-            : (renderState.lyricsLayoutVariant === 'radiant_hold' ? ' vc-layout-radiant-hold' : ''))
-        : '';
-      const fgDustUrl = (isVandanambuMode && renderState.lyricsFgOverlayUrl)
-        ? resolveSanctuaryBgUrl(renderState.lyricsFgOverlayUrl)
-        : '';
-      const fgDustMarkup = fgDustUrl
-        ? `<video class="vc-139-fg-dust" src="${escapeHtml(fgDustUrl)}" autoplay loop muted playsinline preload="auto"></video>`
-        : '';
-      const contrastScrimMarkup = isVandanambuMode
-        ? '<div class="vc-139-contrast-scrim"></div>'
-        : '<div class="vc-lyric-center-scrim"></div>';
-
       return `
         ${stagedBadge}
-        <div class="fs-wrapper ${animClass}${layoutVariantCls} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
+        <div class="fs-wrapper ${animClass} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
           ${backdropLayerMarkup}
           ${specialHaloMarkup}
-          ${contrastScrimMarkup}
+          <div class="vc-lyric-center-scrim"></div>
           <div class="fs-inner-stage relative z-10 w-full flex flex-col ${alignCls}" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.32s ease; gap: ${(1.5 * lScale).toFixed(3)}rem;">
             ${(renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
               <div class="fs-stage-ref inline-flex flex-wrap items-center gap-3" style="padding-bottom: ${(0.45 * lScale).toFixed(3)}rem; border-bottom: 1px solid ${isLightCanvas ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.20)'};">
@@ -418,7 +400,6 @@
               </div>
             ` : ''}
           </div>
-          ${fgDustMarkup}
         </div>
       `;
     }

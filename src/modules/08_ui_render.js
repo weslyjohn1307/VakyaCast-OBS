@@ -1499,32 +1499,6 @@
             }
           }
 
-          // Sync Plane 2 contrast scrim (.vc-139-contrast-scrim <-> .vc-lyric-center-scrim)
-          const exScrim = existingFs.querySelector(':scope > .vc-139-contrast-scrim, :scope > .vc-lyric-center-scrim');
-          const nxScrim = nextFs.querySelector(':scope > .vc-139-contrast-scrim, :scope > .vc-lyric-center-scrim');
-          if (exScrim && nxScrim && exScrim.className !== nxScrim.className) {
-            exScrim.replaceWith(nxScrim);
-          } else if (exScrim && !nxScrim) {
-            exScrim.remove();
-          } else if (!exScrim && nxScrim) {
-            existingFs.insertBefore(nxScrim, existingFs.querySelector('.fs-inner-stage'));
-          }
-
-          // Sync Plane 4 foreground gold dust video (.vc-139-fg-dust) with deterministic ADR-005 decoder disposal
-          const exDust = existingFs.querySelector(':scope > .vc-139-fg-dust');
-          const nxDust = nextFs.querySelector(':scope > .vc-139-fg-dust');
-          if (exDust && nxDust) {
-            if (exDust.getAttribute('src') !== nxDust.getAttribute('src')) {
-              if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeVideoElement(exDust);
-              exDust.replaceWith(nxDust);
-            }
-          } else if (exDust && !nxDust) {
-            if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeVideoElement(exDust);
-            exDust.remove();
-          } else if (!exDust && nxDust) {
-            existingFs.appendChild(nxDust);
-          }
-
           // Replace inner stage when content/layout changed & fire crisp GSAP broadcast motion
           const existingInner = existingFs.querySelector('.fs-inner-stage');
           const nextInner = nextFs.querySelector('.fs-inner-stage');

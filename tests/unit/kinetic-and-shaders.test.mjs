@@ -31,10 +31,9 @@ test('All 12 optical shader families & 3 GPU tiers exist in vakyacast_shader_eng
   assert.ok(src.includes('motionPaused'), 'Missing WCAG 2.2.2 motionPaused handling');
 });
 
-test('All 10 Kinetic Lyrics presets (incl. vandanambu_kinetic & starlight_editorial) resolve cleanly with safe fallback', () => {
+test('All 9 Kinetic Lyrics presets (incl. starlight_editorial) resolve cleanly with safe fallback', () => {
   const keys = Object.keys(KINETIC_PRESETS);
-  assert.equal(keys.length, 10);
-  assert.equal(resolveKineticPreset('vandanambu_kinetic'), 'vandanambu_kinetic');
+  assert.equal(keys.length, 9);
   assert.equal(resolveKineticPreset('starlight_editorial'), 'starlight_editorial');
   assert.equal(resolveKineticPreset('word_cadence'), 'word_cadence');
   assert.equal(resolveKineticPreset('cornelius_slit'), 'cornelius_slit');

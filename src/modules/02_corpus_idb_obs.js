@@ -231,14 +231,6 @@
       keys.forEach((k) => {
         if (prefs[k] !== undefined) state[k] = prefs[k];
       });
-      // Self-healing Zero-Bleed Sanitizer: never hydrate #139-private video/kinetic keys into global church defaults
-      if (typeof state.fsCustomBgUrl === 'string' && state.fsCustomBgUrl.includes('/backgrounds/vandanambu/vc_139_')) {
-        state.fsCustomBgUrl = '';
-        if (state.fsBackdropSource === 'media') state.fsBackdropSource = 'shader';
-      }
-      if (state.lyricsKineticStyle === 'vandanambu_kinetic') state.lyricsKineticStyle = 'sanctuary_breath';
-      state.lyricsLayoutVariant = '';
-      state.lyricsFgOverlayUrl = '';
       state.animStyle = normalizeAnimStyle(state.animStyle);
       if (state.obsBibleScene === 'Bible Overlay') {
         state.obsBibleScene = state.obsPictureScene || 'Book Overlay';

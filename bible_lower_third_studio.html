@@ -115,20 +115,6 @@
   --vc-ease-spring: linear(0, 0.014 0.8%, 0.056 1.8%, 0.22 4.2%, 0.65 10.5%, 0.96 18.5%, 1.045 25%, 1.032 32%, 1.004 45%, 0.998 62%, 1);
 }
 
-/* Local HTTP-served Telugu Broadcast Fonts (100% reliable in Chrome & OBS CEF — zero Nirmala fallback) */
-@font-face {
-  font-family: 'Mallanna';
-  src: local('Mallanna'), url('/fonts/mallanna.ttf') format('truetype');
-  font-weight: 400 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ramabhadra';
-  src: local('Ramabhadra'), url('/fonts/Ramabhadra-Regular.ttf') format('truetype');
-  font-weight: 400 700;
-  font-display: swap;
-}
-
 /* Telugu Zero-Clip Kinetic Word Span Armor (NEVER overflow:hidden, NEVER negative tracking) */
 .vc-k-word {
   display: inline-block;
@@ -137,78 +123,6 @@
   margin-top: calc(var(--vc-te-safe-pad-block) * -1);
   margin-bottom: calc(var(--vc-te-safe-pad-block) * -1);
   letter-spacing: var(--vc-te-tracking);
-}
-
-/* 4-Plane Cinema Kinetic System (#139 Vandanambu Live Broadcast) */
-.vc-139-contrast-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background: radial-gradient(ellipse 84% 58% at 50% 50%,
-    rgba(4, 3, 6, 0.72) 0%,
-    rgba(4, 3, 6, 0.50) 48%,
-    rgba(3, 2, 5, 0.22) 78%,
-    rgba(2, 2, 4, 0.50) 100%);
-}
-
-.vc-139-fg-dust {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  mix-blend-mode: screen;
-  opacity: 0.30;
-  pointer-events: none;
-  z-index: 15;
-}
-
-.vc-k-breath-rule {
-  width: min(260px, 24vw);
-  height: 2px;
-  margin: 0.14em auto 0.20em auto;
-  transform-origin: center center;
-  background: linear-gradient(90deg, transparent 0%, rgba(252, 211, 118, 0.85) 50%, transparent 100%);
-  box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
-}
-
-.vc-layout-editorial-split .vc-lyric-setup-line {
-  align-self: flex-start;
-  text-align: left;
-  padding-left: 3%;
-}
-.vc-layout-editorial-split .vc-k-breath-rule {
-  margin-left: 3%;
-  margin-right: auto;
-  transform-origin: left center;
-}
-.vc-layout-editorial-split .vc-lyric-hero-line {
-  align-self: flex-end;
-  text-align: right;
-  padding-right: 3%;
-}
-
-@keyframes vcRadiantDrift {
-  0%   { transform: scale(1.0); }
-  50%  { transform: scale(1.042); }
-  100% { transform: scale(1.0); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .vc-layout-radiant-hold .fs-stage-verse {
-    animation: vcRadiantDrift 18s ease-in-out infinite;
-  }
-}
-
-@keyframes vcGoldSheenPulse {
-  0%   { text-shadow: 0 6px 24px rgba(0,0,0,0.92), 0 0 24px rgba(253,224,138,0.28); }
-  45%  { text-shadow: 0 6px 24px rgba(0,0,0,0.88), 0 0 48px rgba(255,214,102,0.78), 0 0 92px rgba(245,158,11,0.42); }
-  100% { text-shadow: 0 6px 24px rgba(0,0,0,0.92), 0 0 32px rgba(253,224,138,0.40); }
-}
-
-.vc-k-sheen-active {
-  animation: vcGoldSheenPulse 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Optional WCAG 2.3.1 Safe Half-Note BPM Sanctuary Breath (<= 1.2Hz) */
@@ -3651,8 +3565,6 @@ body.vc-stage-confidence-mode {
     obsOverlaySourceName: "",
     mediaHealthStatus: "ok",
     mediaHealthMessage: "",
-    lyricsLayoutVariant: "",
-    lyricsFgOverlayUrl: "",
     lyricsAgenda: []
   });
   function migrateState(raw) {
@@ -3771,8 +3683,6 @@ body.vc-stage-confidence-mode {
     "lyricsTextEffect",
     "lyricsEditorialDual",
     "lyricsKineticStyle",
-    "lyricsLayoutVariant",
-    "lyricsFgOverlayUrl",
     "typoAutoFit",
     "typoSafeMargin",
     "typoLineHeight",
@@ -4262,7 +4172,6 @@ body.vc-stage-confidence-mode {
   // src/features/lyrics/kinetic.js
   var KINETIC_PRESETS = Object.freeze({
     sanctuary_breath: { key: "sanctuary_breath", label: "Sanctuary Breath", needsWords: false },
-    vandanambu_kinetic: { key: "vandanambu_kinetic", label: "Vandanambu Cinema", needsWords: true },
     starlight_editorial: { key: "starlight_editorial", label: "Starlight Editorial", needsWords: true },
     word_cadence: { key: "word_cadence", label: "Word Cadence", needsWords: true },
     cornelius_slit: { key: "cornelius_slit", label: "Cornelius Slit", needsWords: false },
@@ -4334,61 +4243,6 @@ body.vc-stage-confidence-mode {
     if (words.length) gsap.killTweensOf(words);
     if (reducedMotion || opts.motionPaused) {
       gsap.fromTo(lines, { opacity: 0 }, { opacity: 1, duration: 0.16, stagger: 0.02, ease: "power1.out", clearProps: "opacity" });
-      return true;
-    }
-    if (preset === "vandanambu_kinetic" && words.length) {
-      const setupWords = Array.from(wrapperEl.querySelectorAll(".vc-lyric-setup-line .vc-k-word"));
-      const heroLine = wrapperEl.querySelector(".vc-lyric-hero-line");
-      const heroWords = heroLine ? Array.from(heroLine.querySelectorAll(".vc-k-word")) : [];
-      const breathRule = wrapperEl.querySelector(".vc-k-breath-rule");
-      const tl = gsap.timeline();
-      if (setupWords.length) {
-        tl.fromTo(
-          setupWords,
-          { opacity: 0, y: 34, filter: "blur(8px)" },
-          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.72, stagger: 0.075, ease: "expo.out", clearProps: "transform,filter,opacity" },
-          0
-        );
-      }
-      if (breathRule) {
-        tl.fromTo(
-          breathRule,
-          { opacity: 0, scaleX: 0 },
-          { opacity: 0.9, scaleX: 1, duration: 0.58, ease: "power3.out", clearProps: "transform" },
-          0.16
-        );
-      }
-      if (heroWords.length) {
-        tl.fromTo(
-          heroWords,
-          { opacity: 0, y: 44, scale: 0.96, filter: "blur(10px)" },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            filter: "blur(0px)",
-            duration: 0.86,
-            stagger: 0.09,
-            ease: "expo.out",
-            clearProps: "transform,filter,opacity",
-            onStart: () => {
-              if (heroLine) {
-                heroLine.classList.remove("vc-k-sheen-active");
-                void heroLine.offsetWidth;
-                heroLine.classList.add("vc-k-sheen-active");
-              }
-            }
-          },
-          0.26
-        );
-      } else if (!setupWords.length) {
-        tl.fromTo(
-          words,
-          { opacity: 0, y: 38, filter: "blur(8px)" },
-          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.78, stagger: 0.08, ease: "expo.out", clearProps: "transform,filter,opacity" },
-          0
-        );
-      }
       return true;
     }
     if (preset === "starlight_editorial" && words.length) {
@@ -4480,8 +4334,6 @@ body.vc-stage-confidence-mode {
     "lyricsTextEffect",
     "lyricsEditorialDual",
     "lyricsKineticStyle",
-    "lyricsLayoutVariant",
-    "lyricsFgOverlayUrl",
     "lyricsAlign",
     "lyricsScalePercent",
     "typoSafeMargin",
@@ -4496,7 +4348,6 @@ body.vc-stage-confidence-mode {
     "fsDimmer",
     "fsCustomBgUrl",
     "fsCustomBgKind",
-    "fsBgBlend",
     "fsFlutedGlass",
     "fsFlutedPanes",
     "fsDustAmount",
@@ -4551,38 +4402,32 @@ body.vc-stage-confidence-mode {
   var SPECIAL_SHOWCASE_PRESETS = Object.freeze({
     te_139: Object.freeze({
       songId: "te_139",
-      name: "వందనంబొనర్తుమో ప్రభో ప్రభో (Live Cinema)",
-      lyricsFontFamily: "ramabhadra",
-      lyricsHeroFontFamily: "mallanna",
-      lyricsTextEffect: "warm_gold_glow",
+      name: "వందనంబొనర్తుమో ప్రభో ప్రభో (Editorial Anthem)",
+      lyricsFontFamily: "anek",
+      lyricsHeroFontFamily: "suranna",
+      lyricsTextEffect: "cathedral_bloom",
       lyricsEditorialDual: true,
-      lyricsKineticStyle: "vandanambu_kinetic",
-      lyricsLayoutVariant: "cathedral",
-      lyricsFgOverlayUrl: "/backgrounds/vandanambu/vc_139_dust_overlay.mp4",
+      lyricsKineticStyle: "starlight_editorial",
       lyricsAlign: "center",
-      lyricsScalePercent: 106,
+      lyricsScalePercent: 104,
       typoSafeMargin: 4,
-      typoLineHeight: 1.44,
+      typoLineHeight: 1.38,
       lyricsDensityMode: "auto",
       lyricsMode: "full_screen",
-      fsBackdropSource: "media",
-      fsCustomBgKind: "video",
-      fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_c1_candles.mp4",
-      fsBgBlend: "normal",
-      fsDimmer: 0,
+      ...LIGHTING_ACTS.cobalt_calm,
       customSlides: [
-        { label: "C1", text: "వందనంబొనర్తుమో ప్రభో ప్రభో\nవందనంబొనర్తుమో ప్రభో ప్రభో", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_c1_candles.mp4", layoutVariant: "cathedral", textEffect: "warm_gold_glow", editorialDual: true } },
-        { label: "C1", text: "వందనంబు తండ్రి తనయ శుద్ధాత్ముడా\nవందనంబు లందుకో ప్రభో", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_c1_candles.mp4", layoutVariant: "radiant_hold", textEffect: "warm_gold_glow", editorialDual: true } },
-        { label: "V1", text: "ఇన్ని నాళ్ళు ధరను మమ్ము బ్రోచియు\nగన్న తండ్రి మించి ఎపుడు గాచియు", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_v1_bokeh.mp4", layoutVariant: "cathedral", textEffect: "warm_gold_glow", editorialDual: true } },
-        { label: "V1", text: "ఎన్నలేని దీవెన లిడు నన్న యేసువా\nయన్ని రెట్లు స్తోత్రములివిగో", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_v1_bokeh.mp4", layoutVariant: "cathedral", textEffect: "warm_gold_glow", editorialDual: true } },
-        { label: "V2", text: "ప్రాత వత్సరంపు బాప మంతయు\nబ్రీతిని మన్నించి మమ్ము గావుము", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_v2_twilight.mp4", layoutVariant: "editorial_split", textEffect: "cathedral_bloom", editorialDual: true } },
-        { label: "V2", text: "నూత నాబ్దమునను నీదు నీతి నొసగుమా\nదాత క్రీస్తు నాథ రక్షకా", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_v2_dawn.mp4", layoutVariant: "editorial_split", textEffect: "warm_gold_glow", editorialDual: true } },
-        { label: "V3", text: "దేవ మాదు కాలుసేతు లెల్లను\nసేవకాలి తనువు దినములన్నియు", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_v3_streams.mp4", layoutVariant: "cathedral", textEffect: "warm_gold_glow", editorialDual: true } },
-        { label: "V3", text: "నీ వొసంగు వెండి పసిడి జ్ఞానమంత నీ\nసేవకై యంగీకరించుమా", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_v3_streams.mp4", layoutVariant: "cathedral", textEffect: "warm_gold_glow", editorialDual: true } },
-        { label: "V4", text: "కోతకొరకు దాసజనము నంపుము\nఈ తరి మా లోటుపాట్లు దీర్చుము", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_v4_wheat.mp4", layoutVariant: "cathedral", textEffect: "warm_gold_glow", editorialDual: true } },
-        { label: "V4", text: "పాతకంబు లెల్ల మాపి భీతి బాపుము\nఖ్యాతి నొందు నీతి సూర్యుడా", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_v4_sun.mp4", layoutVariant: "radiant_hold", textEffect: "warm_gold_glow", editorialDual: true } },
-        { label: "V5", text: "మా సభలను పెద్దజేసి పెంచుము\nనీ సువార్త జెప్ప శక్తి నీయుము", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_v5_sunrise.mp4", layoutVariant: "editorial_split", textEffect: "warm_gold_glow", editorialDual: true } },
-        { label: "V5", text: "మోసపుచ్చు నందకార మంత ద్రోయుము\nయేసు కృపన్ గుమ్మరించుము", override: { fsBackdropSource: "media", fsCustomBgKind: "video", fsCustomBgUrl: "/backgrounds/vandanambu/vc_139_v5_sunrise.mp4", layoutVariant: "radiant_hold", textEffect: "warm_gold_glow", editorialDual: true } }
+        { label: "C1", text: "వందనంబొనర్తుమో ప్రభో ప్రభో\nవందనంబొనర్తుమో ప్రభో ప్రభో", override: { lightingAct: "cobalt_calm", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "C1", text: "వందనంబు తండ్రి తనయ శుద్ధాత్ముడా\nవందనంబు లందుకో ప్రభో", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V1", text: "ఇన్ని నాళ్ళు ధరను మమ్ము బ్రోచియు\nగన్న తండ్రి మించి ఎపుడు గాచియు", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V1", text: "ఎన్నలేని దీవెన లిడు నన్న యేసువా\nయన్ని రెట్లు స్తోత్రములివిగో", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V2", text: "ప్రాత వత్సరంపు బాప మంతయు\nబ్రీతిని మన్నించి మమ్ము గావుము", override: { lightingAct: "cobalt_calm", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V2", text: "నూత నాబ్దమునను నీదు నీతి నొసగుమా\nదాత క్రీస్తు నాథ రక్షకా", override: { lightingAct: "dawn_gold", textEffect: "warm_gold_glow", editorialDual: true } },
+        { label: "V3", text: "దేవ మాదు కాలుసేతు లెల్లను\nసేవకాలి తనువు దినములన్నియు", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V3", text: "నీ వొసంగు వెండి పసిడి జ్ఞానమంత నీ\nసేవకై యంగీకరించుమా", override: { lightingAct: "dawn_gold", textEffect: "warm_gold_glow", editorialDual: true } },
+        { label: "V4", text: "కోతకొరకు దాసజనము నంపుము\nఈ తరి మా లోటుపాట్లు దీర్చుము", override: { lightingAct: "cobalt_lift", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V4", text: "పాతకంబు లెల్ల మాపి భీతి బాపుము\nఖ్యాతి నొందు నీతి సూర్యుడా", override: { lightingAct: "dawn_gold", textEffect: "warm_gold_glow", editorialDual: true } },
+        { label: "V5", text: "మా సభలను పెద్దజేసి పెంచుము\nనీ సువార్త జెప్ప శక్తి నీయుము", override: { lightingAct: "cathedral_peak", textEffect: "cathedral_bloom", editorialDual: true } },
+        { label: "V5", text: "మోసపుచ్చు నందకార మంత ద్రోయుము\nయేసు కృపన్ గుమ్మరించుము", override: { lightingAct: "cathedral_peak", textEffect: "cathedral_bloom", editorialDual: true } }
       ]
     })
   });
@@ -4614,11 +4459,6 @@ body.vc-stage-confidence-mode {
       if (slideOverride.lightingAct && LIGHTING_ACTS[slideOverride.lightingAct]) {
         Object.assign(base, LIGHTING_ACTS[slideOverride.lightingAct]);
       }
-      if (slideOverride.fsBackdropSource) base.fsBackdropSource = slideOverride.fsBackdropSource;
-      if (slideOverride.fsCustomBgKind) base.fsCustomBgKind = slideOverride.fsCustomBgKind;
-      if (slideOverride.fsCustomBgUrl) base.fsCustomBgUrl = slideOverride.fsCustomBgUrl;
-      if (slideOverride.layoutVariant) base.lyricsLayoutVariant = slideOverride.layoutVariant;
-      if (slideOverride.fgOverlayUrl !== void 0) base.lyricsFgOverlayUrl = slideOverride.fgOverlayUrl;
       if (slideOverride.textEffect) base.lyricsTextEffect = slideOverride.textEffect;
       if (typeof slideOverride.editorialDual === "boolean") base.lyricsEditorialDual = slideOverride.editorialDual;
       if (slideOverride.kinetic) base.lyricsKineticStyle = slideOverride.kinetic;
@@ -6117,8 +5957,6 @@ body.vc-stage-confidence-mode {
       lyricsHeroFontFamily: 'suranna',  // Editorial Dual-Voice Hero font = Suranna Bold
       lyricsTextEffect: 'distance_crisp', // 'distance_crisp' | 'cathedral_bloom' | 'warm_gold_glow' | 'clean_flat'
       lyricsEditorialDual: false,       // True for Cornelius Visual 2-line Setup Sans + Hero Serif slides
-      lyricsLayoutVariant: '',          // '' | 'cathedral' | 'editorial_split' | 'radiant_hold' (strictly per-song isolated)
-      lyricsFgOverlayUrl: '',           // Foreground screen-blended atmosphere loop (strictly per-song isolated)
       lyricsSongOverrides: {},          // Per-song persistent memory map { [songId]: { ... } }
       typoAutoFit: true,                // True Two-Way Auto-Fit filling TV Safe Box
       typoSafeMargin: 4,                // 3 (Tight) | 4 (Full Distance) | 6 (Balanced) | 8 (Wide) % margin
@@ -6386,14 +6224,6 @@ body.vc-stage-confidence-mode {
       keys.forEach((k) => {
         if (prefs[k] !== undefined) state[k] = prefs[k];
       });
-      // Self-healing Zero-Bleed Sanitizer: never hydrate #139-private video/kinetic keys into global church defaults
-      if (typeof state.fsCustomBgUrl === 'string' && state.fsCustomBgUrl.includes('/backgrounds/vandanambu/vc_139_')) {
-        state.fsCustomBgUrl = '';
-        if (state.fsBackdropSource === 'media') state.fsBackdropSource = 'shader';
-      }
-      if (state.lyricsKineticStyle === 'vandanambu_kinetic') state.lyricsKineticStyle = 'sanctuary_breath';
-      state.lyricsLayoutVariant = '';
-      state.lyricsFgOverlayUrl = '';
       state.animStyle = normalizeAnimStyle(state.animStyle);
       if (state.obsBibleScene === 'Bible Overlay') {
         state.obsBibleScene = state.obsPictureScene || 'Book Overlay';
@@ -9367,21 +9197,19 @@ body.vc-stage-confidence-mode {
             : [pl.text];
           const isSetupLine = useDualVoice && lineIdx === 0;
           const isHeroLine = useDualVoice && lineIdx === 1;
-          const isVandanambuKin = kinPreset === 'vandanambu_kinetic';
           const lineExtraStyle = isSetupLine
-            ? `font-size: 0.62em; font-weight: 500; opacity: 0.92; color: #F7E8C8; font-family: ${activeFontStack}; margin-bottom: 0.08em;`
+            ? `font-size: 0.64em; font-weight: 500; opacity: 0.94; font-family: ${activeFontStack}; margin-bottom: 0.14em;`
             : (isHeroLine
-                ? `font-size: 1.0em; font-weight: 700; color: #FFFDF7; font-family: ${heroFontStack};`
+                ? `font-size: 1.0em; font-weight: 700; font-family: ${heroFontStack};`
                 : '');
           const segHtml = displaySegments.map((seg) => {
             const innerTxt = useWordSpans ? kinApi.wrapKineticWordsHtml(seg, escapeHtml) : escapeHtml(seg);
-            return `<div class="vc-lyric-line${isSetupLine ? ' vc-lyric-setup-line' : ''}${isHeroLine ? ' vc-lyric-hero-line' : ''}" style="line-height: ${lhVal}; padding: ${padCss}; ${lineExtraStyle}">${innerTxt}</div>`;
+            return `<div class="vc-lyric-line${isHeroLine ? ' vc-lyric-hero-line' : ''}" style="line-height: ${lhVal}; padding: ${padCss}; ${lineExtraStyle}">${innerTxt}</div>`;
           }).join('');
-          const breathRuleHtml = (isVandanambuKin && isSetupLine) ? '<div class="vc-k-breath-rule"></div>' : '';
           const secHtml = (showBilingual && pl.secondary)
             ? `<div class="vc-lyric-secondary-line">${escapeHtml(pl.secondary)}</div>`
             : '';
-          return segHtml + breathRuleHtml + secHtml;
+          return segHtml + secHtml;
         }).join('');
       };
 
@@ -9618,28 +9446,12 @@ body.vc-stage-confidence-mode {
             : 'radial-gradient(ellipse 68% 42% at 50% 56%, rgba(125, 211, 252, 0.14) 0%, rgba(37, 99, 235, 0.06) 55%, transparent 80%)'};"></div>`
         : '';
 
-      const isVandanambuMode = (renderState.lyricsKineticStyle === 'vandanambu_kinetic');
-      const layoutVariantCls = isVandanambuMode
-        ? (renderState.lyricsLayoutVariant === 'editorial_split'
-            ? ' vc-layout-editorial-split'
-            : (renderState.lyricsLayoutVariant === 'radiant_hold' ? ' vc-layout-radiant-hold' : ''))
-        : '';
-      const fgDustUrl = (isVandanambuMode && renderState.lyricsFgOverlayUrl)
-        ? resolveSanctuaryBgUrl(renderState.lyricsFgOverlayUrl)
-        : '';
-      const fgDustMarkup = fgDustUrl
-        ? `<video class="vc-139-fg-dust" src="${escapeHtml(fgDustUrl)}" autoplay loop muted playsinline preload="auto"></video>`
-        : '';
-      const contrastScrimMarkup = isVandanambuMode
-        ? '<div class="vc-139-contrast-scrim"></div>'
-        : '<div class="vc-lyric-center-scrim"></div>';
-
       return `
         ${stagedBadge}
-        <div class="fs-wrapper ${animClass}${layoutVariantCls} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
+        <div class="fs-wrapper ${animClass} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
           ${backdropLayerMarkup}
           ${specialHaloMarkup}
-          ${contrastScrimMarkup}
+          <div class="vc-lyric-center-scrim"></div>
           <div class="fs-inner-stage relative z-10 w-full flex flex-col ${alignCls}" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.32s ease; gap: ${(1.5 * lScale).toFixed(3)}rem;">
             ${(renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
               <div class="fs-stage-ref inline-flex flex-wrap items-center gap-3" style="padding-bottom: ${(0.45 * lScale).toFixed(3)}rem; border-bottom: 1px solid ${isLightCanvas ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.20)'};">
@@ -9659,7 +9471,6 @@ body.vc-stage-confidence-mode {
               </div>
             ` : ''}
           </div>
-          ${fgDustMarkup}
         </div>
       `;
     }
@@ -11813,32 +11624,6 @@ body.vc-stage-confidence-mode {
             }
           }
 
-          // Sync Plane 2 contrast scrim (.vc-139-contrast-scrim <-> .vc-lyric-center-scrim)
-          const exScrim = existingFs.querySelector(':scope > .vc-139-contrast-scrim, :scope > .vc-lyric-center-scrim');
-          const nxScrim = nextFs.querySelector(':scope > .vc-139-contrast-scrim, :scope > .vc-lyric-center-scrim');
-          if (exScrim && nxScrim && exScrim.className !== nxScrim.className) {
-            exScrim.replaceWith(nxScrim);
-          } else if (exScrim && !nxScrim) {
-            exScrim.remove();
-          } else if (!exScrim && nxScrim) {
-            existingFs.insertBefore(nxScrim, existingFs.querySelector('.fs-inner-stage'));
-          }
-
-          // Sync Plane 4 foreground gold dust video (.vc-139-fg-dust) with deterministic ADR-005 decoder disposal
-          const exDust = existingFs.querySelector(':scope > .vc-139-fg-dust');
-          const nxDust = nextFs.querySelector(':scope > .vc-139-fg-dust');
-          if (exDust && nxDust) {
-            if (exDust.getAttribute('src') !== nxDust.getAttribute('src')) {
-              if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeVideoElement(exDust);
-              exDust.replaceWith(nxDust);
-            }
-          } else if (exDust && !nxDust) {
-            if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeVideoElement(exDust);
-            exDust.remove();
-          } else if (!exDust && nxDust) {
-            existingFs.appendChild(nxDust);
-          }
-
           // Replace inner stage when content/layout changed & fire crisp GSAP broadcast motion
           const existingInner = existingFs.querySelector('.fs-inner-stage');
           const nextInner = nextFs.querySelector('.fs-inner-stage');
@@ -13673,11 +13458,6 @@ body.vc-stage-confidence-mode {
       let lastBibleRightTab = 'history';
       function setWorkspace(ws) {
         const nextWs = ws === 'media' ? 'media' : (ws === 'lyrics' ? 'lyrics' : 'bible');
-        if (nextWs !== 'lyrics' && typeof restoreGlobalLyricsBaselineIfOverridden === 'function') {
-          if (restoreGlobalLyricsBaselineIfOverridden()) {
-            syncStyleControls();
-          }
-        }
         document.body.dataset.workspace = nextWs;
         document.getElementById('footerHintsBible')?.classList.toggle('hidden', nextWs !== 'bible');
         document.getElementById('footerHintsMedia')?.classList.toggle('hidden', nextWs !== 'media');
@@ -15672,25 +15452,7 @@ body.vc-stage-confidence-mode {
         if (!api) return;
         const snap = {};
         api.SONG_OVERRIDE_KEYS.forEach((k) => { snap[k] = state[k]; });
-        snap.lyricsLayoutVariant = '';
-        snap.lyricsFgOverlayUrl = '';
         _globalLyricsBaseline = snap;
-      }
-
-      let _songOverrideActive = false;
-
-      function restoreGlobalLyricsBaselineIfOverridden() {
-        const api = window.VakyaCastV2?.lyricsOverrides;
-        if (!api || !_globalLyricsBaseline) return false;
-        const wasOverridden = _songOverrideActive || Boolean(state.lyricsFgOverlayUrl) || Boolean(state.lyricsLayoutVariant) || (state.lyricsKineticStyle === 'vandanambu_kinetic');
-        if (!wasOverridden) return false;
-        api.SONG_OVERRIDE_KEYS.forEach((k) => {
-          if (_globalLyricsBaseline[k] !== undefined) state[k] = _globalLyricsBaseline[k];
-        });
-        state.lyricsLayoutVariant = '';
-        state.lyricsFgOverlayUrl = '';
-        _songOverrideActive = false;
-        return true;
       }
 
       function applyPerSongAndSlideOverrides(songId, slideOverride) {
@@ -15704,14 +15466,10 @@ body.vc-stage-confidence-mode {
           api.SONG_OVERRIDE_KEYS.forEach((k) => {
             if (eff[k] !== undefined) state[k] = eff[k];
           });
-          _songOverrideActive = true;
         } else if (_globalLyricsBaseline) {
           api.SONG_OVERRIDE_KEYS.forEach((k) => {
             if (_globalLyricsBaseline[k] !== undefined) state[k] = _globalLyricsBaseline[k];
           });
-          state.lyricsLayoutVariant = '';
-          state.lyricsFgOverlayUrl = '';
-          _songOverrideActive = false;
         }
       }
 
