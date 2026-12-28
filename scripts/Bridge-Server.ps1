@@ -51,6 +51,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Linq;
 
 public class VakyaCastAsyncBridge {
@@ -61,6 +62,8 @@ public class VakyaCastAsyncBridge {
     private readonly string _prefsFile;
     private readonly object _stateLock = new object();
     private readonly object _prefsLock = new object();
+    private readonly ConcurrentDictionary<int, HttpListenerResponse> _sseClients = new ConcurrentDictionary<int, HttpListenerResponse>();
+    private int _sseSeq = 0;
     private string _state = "{\"isLive\":false}";
     private string _prefs = "{}";
     private readonly UTF8Encoding _utf8 = new UTF8Encoding(false);
@@ -158,6 +161,23 @@ public class VakyaCastAsyncBridge {
         }
     }
 
+    private void BroadcastSseState(string jsonBody) {
+        if (_sseClients.IsEmpty) return;
+        string singleLine = (jsonBody ?? "{}").Replace("\r", "").Replace("\n", " ");
+        byte[] packet = _utf8.GetBytes("data: " + singleLine + "\n\n");
+        foreach (var kv in _sseClients) {
+            try {
+                var stream = kv.Value.OutputStream;
+                stream.Write(packet, 0, packet.Length);
+                stream.Flush();
+            } catch {
+                HttpListenerResponse dead;
+                _sseClients.TryRemove(kv.Key, out dead);
+                try { kv.Value.Abort(); } catch { }
+            }
+        }
+    }
+
     private void WriteJson(HttpListenerResponse res, string json, int status = 200) {
         byte[] buf = _utf8.GetBytes(json);
         res.StatusCode = status;
@@ -218,9 +238,38 @@ public class VakyaCastAsyncBridge {
                 return;
             }
 
+            if (path == "/events") {
+                res.StatusCode = 200;
+                res.ContentType = "text/event-stream; charset=utf-8";
+                res.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
+                res.Headers["X-Accel-Buffering"] = "no";
+                res.SendChunked = true;
+                int id = Interlocked.Increment(ref _sseSeq);
+                _sseClients[id] = res;
+                try {
+                    byte[] hello = _utf8.GetBytes(": connected\n\n");
+                    res.OutputStream.Write(hello, 0, hello.Length);
+                    res.OutputStream.Flush();
+                    while (_running) {
+                        Thread.Sleep(15000);
+                        byte[] ka = _utf8.GetBytes(": keepalive\n\n");
+                        res.OutputStream.Write(ka, 0, ka.Length);
+                        res.OutputStream.Flush();
+                    }
+                } catch {
+                } finally {
+                    HttpListenerResponse removed;
+                    _sseClients.TryRemove(id, out removed);
+                    try { res.OutputStream.Close(); } catch { }
+                    try { res.Close(); } catch { }
+                }
+                return;
+            }
+
             if (path == "/sync" && req.HttpMethod == "POST") {
                 string body = ReadBodyCapped(req.InputStream, 20 * 1024 * 1024);
                 lock (_stateLock) { _state = body; }
+                BroadcastSseState(body);
                 WriteJson(res, "{\"ok\":true}");
                 return;
             }

@@ -12699,20 +12699,55 @@ body.vc-stage-confidence-mode {
         }
       });
 
-      // Poll local Cross-Browser Bridge (Port 8765): fast 250ms for receivers (?mode=overlay|stage),
-      // calm 2000ms heartbeat for Studio/Dock senders, with exponential backoff when offline!
+      // Instant Push via Bridge Server-Sent Events (/events) on receivers (?mode=overlay|stage),
+      // with automatic /state fallback polling ONLY when SSE is disconnected!
       const isBridgeReceiver = (mode === 'overlay' || mode === 'stage');
       let lastBridgeTimestamp = 0;
+      let sseConnected = false;
       let bridgePollDelayMs = isBridgeReceiver ? 0 : 1200;
       let bridgePollTimer = null;
+
+      const startReceiverSse = () => {
+        if (!isBridgeReceiver || typeof EventSource === 'undefined') return;
+        try {
+          const base = typeof getBridgeBaseUrl === 'function' ? getBridgeBaseUrl() : 'http://127.0.0.1:8765';
+          const es = new EventSource(`${base}/events`);
+          es.onopen = () => {
+            sseConnected = true;
+            const badge = document.getElementById('syncChannelBadge');
+            if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active (SSE)';
+          };
+          es.onmessage = (ev) => {
+            try {
+              const data = JSON.parse(ev.data);
+              if (data && data.timestamp && data.timestamp > lastBridgeTimestamp) {
+                lastBridgeTimestamp = data.timestamp;
+                applySyncedPayload(data);
+              }
+            } catch (_) {}
+          };
+          es.onerror = () => {
+            sseConnected = false;
+          };
+        } catch (_) {
+          sseConnected = false;
+        }
+      };
+
       const scheduleBridgePoll = () => {
         if (bridgePollTimer) clearTimeout(bridgePollTimer);
         bridgePollTimer = setTimeout(async () => {
+          // When SSE is actively connected on a receiver, only do a calm 5s health/catch-up check instead of 120ms polling!
+          if (isBridgeReceiver && sseConnected && lastBridgeTimestamp > 0) {
+            bridgePollDelayMs = 5000;
+            scheduleBridgePoll();
+            return;
+          }
           const hit = await fetchBridgeWithFallback('/state', { method: 'GET', mode: 'cors', cache: 'no-store', timeoutMs: 2000 });
           const badge = document.getElementById('syncChannelBadge');
           if (hit && hit.res) {
-            bridgePollDelayMs = isBridgeReceiver ? 120 : 2000;
-            if (badge) badge.textContent = 'Chrome ↔ OBS Bridge Active';
+            bridgePollDelayMs = isBridgeReceiver ? (sseConnected ? 5000 : 180) : 2000;
+            if (badge) badge.textContent = sseConnected ? 'Chrome ↔ OBS Bridge Active (SSE)' : 'Chrome ↔ OBS Bridge Active';
             try {
               const data = await hit.res.json();
               if (data && data.timestamp && data.timestamp > lastBridgeTimestamp) {
@@ -12731,6 +12766,7 @@ body.vc-stage-confidence-mode {
           scheduleBridgePoll();
         }, bridgePollDelayMs);
       };
+      if (isBridgeReceiver) startReceiverSse();
       if (window.location.port === '8765' || isBridgeReceiver || mode === 'dock') {
         scheduleBridgePoll();
       }

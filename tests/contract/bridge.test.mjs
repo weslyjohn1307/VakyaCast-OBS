@@ -94,3 +94,36 @@ test('Bridge serves offline studio HTML & vendor GSAP + handles 12 concurrent re
   }
   assert.ok(elapsed < 1000, `12 concurrent Bridge requests took ${elapsed}ms (expected < 1000ms)`);
 });
+
+test('Task 5: Bridge GET /events streams SSE state push immediately upon POST /sync', async () => {
+  const origRes = await fetch(`${BASE}/state`, { cache: 'no-store' });
+  const origBody = await origRes.text();
+  const controller = new AbortController();
+  try {
+    const res = await fetch(`${BASE}/events`, { signal: controller.signal });
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') || '', /text\/event-stream/i);
+    const reader = res.body.getReader();
+    const markerTs = Date.now() + 60000;
+    await fetch(`${BASE}/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isLive: false, lyricsIsLive: false, mediaIsLive: false, titlePhase: 'idle', timestamp: markerTs })
+    });
+    let buf = '';
+    const deadline = Date.now() + 2500;
+    while (Date.now() < deadline && !buf.includes(String(markerTs))) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += new TextDecoder().decode(value);
+    }
+    assert.ok(buf.includes(String(markerTs)), 'SSE stream must push POST /sync payload immediately');
+  } finally {
+    controller.abort();
+    await fetch(`${BASE}/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: origBody || '{"isLive":false}'
+    });
+  }
+});
