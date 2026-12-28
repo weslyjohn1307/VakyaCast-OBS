@@ -69,6 +69,7 @@ test('ADR-003 / 0e938fe: Bridge-Server.ps1 keeps QuickEdit off, MinThreads >= 32
   assert.match(bridgeSrc, /Access-Control-Allow-Private-Network/, 'Chrome PNA preflight header required');
   assert.match(bridgeSrc, /no-store, no-cache, must-revalidate/, 'JSON responses must forbid stale caching');
   assert.match(bridgeSrc, /SavePrefsAtomic/, 'Prefs must persist via atomic temp-file + File.Replace');
+  assert.match(bridgeSrc, /\$workspaceRoot\s*=\s*Split-Path -Parent \$PSScriptRoot/, 'Bridge must resolve the compiled studio HTML from the repository/install root above scripts/');
 });
 
 test('ADR-003 & ADR-004: Monotonic sync guard, coalesced client sync, duplicate OBS scene guard, 4009 auth & atomic Escape', () => {

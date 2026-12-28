@@ -1302,6 +1302,14 @@ body.vc-stage-confidence-mode {
     </div>
   </div>
 
+  <!-- ==================== STUDIO BOOT LOADER (Hidden on ?mode=overlay & ?mode=stage at 0ms!) ==================== -->
+  <div id="vcStudioBootLoader" style="position:fixed;inset:0;z-index:9999;background:#09090b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 200ms ease;">
+    <div style="width:34px;height:34px;border-radius:9999px;border:2.5px solid rgba(255,255,255,0.14);border-top-color:#38bdf8;animation:vcSpin 0.75s linear infinite;"></div>
+    <div style="font-family:'Anek Latin','Inter',system-ui,sans-serif;font-size:14px;font-weight:600;color:#f4f4f5;letter-spacing:0.01em;">VakyaCast Studio</div>
+    <div id="vcBootStatusText" style="font-family:'Anek Latin','Inter',system-ui,sans-serif;font-size:11px;color:#a1a1aa;">Loading offline Bible &amp; Songbook…</div>
+  </div>
+  <style>@keyframes vcSpin { to { transform: rotate(360deg); } }</style>
+
   <!-- ==================== STUDIO & DOCK ROOT ==================== -->
   <div id="appRoot" class="flex-1 flex flex-col min-h-screen">
 
@@ -4523,8 +4531,27 @@ body.vc-stage-confidence-mode {
     const tex = bgLayer.querySelector(".fs-texture-overlay");
     if (tex && typeof opts.texOpacity === "number") tex.style.opacity = opts.texOpacity.toFixed(3);
   }
+  var _parentSwapTimers = /* @__PURE__ */ new WeakMap();
+  function disposeBackdropResources(layer) {
+    if (!layer) return;
+    disposeAllVideosIn(layer);
+    if (typeof globalThis !== "undefined" && globalThis.VakyaCastShaderEngine?.disposeAllIn) {
+      globalThis.VakyaCastShaderEngine.disposeAllIn(layer);
+    }
+  }
   function swapBackdropLayer(parentEl, oldLayer, newLayer, insertBeforeEl) {
     if (!parentEl || !newLayer) return;
+    const prevTimer = _parentSwapTimers.get(parentEl);
+    if (prevTimer) {
+      clearTimeout(prevTimer);
+      _parentSwapTimers.delete(parentEl);
+    }
+    parentEl.querySelectorAll(':scope > .fs-backdrop-layer[data-bg-dying="1"]').forEach((stale) => {
+      if (stale !== oldLayer) {
+        disposeBackdropResources(stale);
+        if (stale.parentNode) stale.remove();
+      }
+    });
     if (!oldLayer) {
       if (insertBeforeEl) parentEl.insertBefore(newLayer, insertBeforeEl);
       else parentEl.insertBefore(newLayer, parentEl.firstChild);
@@ -4533,11 +4560,14 @@ body.vc-stage-confidence-mode {
     const oldHasVid = Boolean(oldLayer.querySelector("video.fs-bg-video"));
     const newHasVid = Boolean(newLayer.querySelector("video.fs-bg-video"));
     if (!oldHasVid && !newHasVid) {
+      disposeBackdropResources(oldLayer);
       oldLayer.replaceWith(newLayer);
       return;
     }
+    oldLayer.setAttribute("data-bg-dying", "1");
     newLayer.style.opacity = "0";
-    newLayer.style.transition = "opacity 360ms cubic-bezier(0.22, 1, 0.36, 1)";
+    newLayer.style.zIndex = "1";
+    newLayer.style.transition = "opacity 280ms cubic-bezier(0.22, 1, 0.36, 1)";
     parentEl.insertBefore(newLayer, oldLayer.nextSibling);
     const incomingVid = newLayer.querySelector("video.fs-bg-video");
     let settled = false;
@@ -4545,16 +4575,19 @@ body.vc-stage-confidence-mode {
       if (settled) return;
       settled = true;
       newLayer.style.opacity = "1";
-      setTimeout(() => {
-        disposeAllVideosIn(oldLayer);
+      const cleanupId = setTimeout(() => {
+        disposeBackdropResources(oldLayer);
         if (oldLayer.parentNode) oldLayer.remove();
         newLayer.style.transition = "";
-      }, 390);
+        newLayer.style.zIndex = "";
+        if (_parentSwapTimers.get(parentEl) === cleanupId) _parentSwapTimers.delete(parentEl);
+      }, 310);
+      _parentSwapTimers.set(parentEl, cleanupId);
     };
     if (incomingVid) {
       incomingVid.addEventListener("loadeddata", finishSwap, { once: true });
       incomingVid.addEventListener("error", finishSwap, { once: true });
-      setVideoTimer(incomingVid, setTimeout(finishSwap, 450));
+      setVideoTimer(incomingVid, setTimeout(finishSwap, 420));
     } else {
       requestAnimationFrame(finishSwap);
     }
@@ -5808,7 +5841,7 @@ body.vc-stage-confidence-mode {
 
     // Persistent Preferences Engine (Dual-Layer: localStorage + IndexedDB)
     function extractPersistablePrefs() {
-      return {
+      const payload = {
         bookId: state.bookId,
         chapter: state.chapter,
         verseStart: state.verseStart,
@@ -5929,6 +5962,18 @@ body.vc-stage-confidence-mode {
         obsWsPassword: state.obsWsPassword,
         savedAt: Date.now()
       };
+      // Zero-Bleed Isolation: NEVER persist a single song's temporary override (e.g. #139 Special Showcase) into global defaults!
+      if (typeof getGlobalLyricsBaseline === 'function') {
+        const base = getGlobalLyricsBaseline();
+        if (base && state.lyricsSongId && state.lyricsSongOverrides && state.lyricsSongOverrides[state.lyricsSongId]) {
+          Object.keys(base).forEach((k) => {
+            if (base[k] !== undefined && Object.prototype.hasOwnProperty.call(payload, k)) {
+              payload[k] = base[k];
+            }
+          });
+        }
+      }
+      return payload;
     }
 
     function normalizeAnimStyle(val) {
@@ -6003,7 +6048,7 @@ body.vc-stage-confidence-mode {
       return null;
     }
 
-    let bootPrefsHydrationLocked = false;
+    let bootPrefsHydrationLocked = true;
     function scheduleSavePreferences() {
       const params = new URLSearchParams(window.location.search);
       if ((params.get('mode') || '').toLowerCase() === 'overlay') return;
@@ -9169,10 +9214,18 @@ body.vc-stage-confidence-mode {
       const shadowCss = resolveTextEffectShadow();
       const linesHtml = renderParsedLinesHtml(activeLh.toFixed(2), isTeluguSong ? '0.14em 0' : '0.06em 0', true);
 
+      const isSpecialEditorial = isEditorialDual && parsedLines.length === 2;
+      const specialHaloMarkup = isSpecialEditorial
+        ? `<div class="pointer-events-none absolute inset-0 z-[2]" style="background: ${textEffectKey === 'warm_gold_glow'
+            ? 'radial-gradient(ellipse 68% 42% at 50% 56%, rgba(251, 191, 36, 0.16) 0%, rgba(180, 83, 9, 0.05) 55%, transparent 80%)'
+            : 'radial-gradient(ellipse 68% 42% at 50% 56%, rgba(125, 211, 252, 0.14) 0%, rgba(37, 99, 235, 0.06) 55%, transparent 80%)'};"></div>`
+        : '';
+
       return `
         ${stagedBadge}
         <div class="fs-wrapper ${animClass} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
           ${backdropLayerMarkup}
+          ${specialHaloMarkup}
           <div class="vc-lyric-center-scrim"></div>
           <div class="fs-inner-stage relative z-10 w-full flex flex-col ${alignCls}" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.32s ease; gap: ${(1.5 * lScale).toFixed(3)}rem;">
             ${(renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
@@ -9632,6 +9685,8 @@ body.vc-stage-confidence-mode {
       safeSetStorage(STORAGE_KEY_HISTORY, (state.history || []).slice(0, 40));
     }
 
+    let _lastSentSyncTs = 0;
+
     function broadcastStateToOverlays() {
       // Never allow a read-only ?mode=overlay instance to overwrite live state
       const params = new URLSearchParams(window.location.search);
@@ -9770,7 +9825,7 @@ body.vc-stage-confidence-mode {
         bibleAutoPaginate: state.bibleAutoPaginate !== false,
         biblePageIndex: state.biblePageIndex || 0,
         bibleVersesPerPage: state.bibleVersesPerPage || 2,
-        timestamp: Date.now()
+        timestamp: (_lastSentSyncTs = Math.max(Date.now(), _lastSentSyncTs + 1))
       };
 
       safeSetStorage(STORAGE_KEY_STATE, payload);
@@ -11317,19 +11372,21 @@ body.vc-stage-confidence-mode {
           existingFs.className = nextFs.className;
           existingFs.style.cssText = nextFs.style.cssText;
 
-          // Sync Sanctuary Backdrop Layer (A/B Video Crossfade + explicit decoder teardown + zero reload on slider drag!)
-          const existingBg = existingFs.querySelector('.fs-backdrop-layer');
+          // Sync Sanctuary Backdrop Layer (A/B Video Crossfade + explicit WebGL/decoder teardown + zero stacked layers!)
+          const existingBg = existingFs.querySelector(':scope > .fs-backdrop-layer:not([data-bg-dying="1"])') || existingFs.querySelector('.fs-backdrop-layer:not([data-bg-dying="1"])');
           const nextBg = nextFs.querySelector('.fs-backdrop-layer');
           if (existingBg && nextBg) {
             if (existingBg.getAttribute('data-bg-key') !== nextBg.getAttribute('data-bg-key')) {
               if (window.VakyaCastV2?.videoDeck) {
                 window.VakyaCastV2.videoDeck.swapBackdropLayer(existingFs, existingBg, nextBg, existingFs.firstChild);
               } else {
+                if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
                 existingBg.replaceWith(nextBg);
               }
             }
           } else if (existingBg && !nextBg) {
             if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(existingBg);
+            if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
             existingBg.remove();
           } else if (!existingBg && nextBg) {
             existingFs.insertBefore(nextBg, existingFs.firstChild);
@@ -11464,8 +11521,9 @@ body.vc-stage-confidence-mode {
             const freshLtBg = container.querySelector('.lt-wrapper .fs-backdrop-layer[data-bg-key]');
             if (freshLtBg && freshLtBg.getAttribute('data-bg-key') === preservedLtBg.getAttribute('data-bg-key')) {
               freshLtBg.replaceWith(preservedLtBg);
-            } else if (window.VakyaCastV2?.videoDeck) {
-              window.VakyaCastV2.videoDeck.disposeAllVideosIn(preservedLtBg);
+            } else {
+              if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(preservedLtBg);
+              if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(preservedLtBg);
             }
             syncAllBackdropLayers(container, renderSrc);
             if (window.VakyaCastV2?.compositor) {
@@ -11477,8 +11535,9 @@ body.vc-stage-confidence-mode {
         }
       }
 
-      // Explicitly dispose any outgoing <video> decoders before full DOM replace (prevents socket & Intel UHD decoder leaks!)
+      // Explicitly dispose any outgoing <video> decoders & WebGL contexts before full DOM replace (zero GPU/context leaks!)
       if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(container);
+      if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(container);
       container.innerHTML = html;
       const mtRoot = container.querySelector('.mt-overlay-wrapper[data-mt-root="1"]');
       if (mtRoot) {
@@ -11935,6 +11994,7 @@ body.vc-stage-confidence-mode {
     }
 
     function presentLive() {
+      if (window.__vcStudioBootReady !== true) return;
       // Declarative RulesEngine Mutual Exclusion (allows Bible LT + Media Split simultaneously; auto-hides conflicting surfaces!)
       const pm = state.presentationMode || 'lower_third';
       const targetSurface = pm === 'lower_third' ? 'bible_lt' : 'bible_fs';
@@ -12201,7 +12261,32 @@ body.vc-stage-confidence-mode {
       });
     }
 
+    window.__vcStudioBootReady = false;
+    let studioBootDismissPending = false;
+
+    function dismissStudioBootLoader() {
+      if (window.__vcStudioBootReady !== true) {
+        studioBootDismissPending = true;
+        document.getElementById('vcStudioBootLoader')?.setAttribute('data-pref-hydration', 'pending');
+        return;
+      }
+      const el = document.getElementById('vcStudioBootLoader');
+      if (!el || el.dataset.dismissed === '1') return;
+      studioBootDismissPending = false;
+      el.setAttribute('data-pref-hydration', 'ready');
+      el.dataset.dismissed = '1';
+      el.style.opacity = '0';
+      el.style.pointerEvents = 'none';
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 220);
+    }
+
+    function setBootStatus(msg) {
+      const st = document.getElementById('vcBootStatusText');
+      if (st) st.textContent = msg;
+    }
+
     function initApp() {
+      setBootStatus('Hydrating offline Bibles & Songbook…');
       // 1. Instant 100% Local Zero-CORS Offline 66-Book Bible Hydration (Telugu OV + English KJV)
       hydrateOfflineBibleBundles();
 
@@ -12298,6 +12383,8 @@ body.vc-stage-confidence-mode {
           }
         }).finally(() => {
           bootPrefsHydrationLocked = false;
+          window.__vcStudioBootReady = true;
+          if (studioBootDismissPending) dismissStudioBootLoader();
         });
         loadMediaDeckFromIndexedDB().then((deckItems) => {
           if (Array.isArray(deckItems)) {
@@ -12314,6 +12401,10 @@ body.vc-stage-confidence-mode {
         if (vpObsEl && typeof ResizeObserver !== 'undefined') {
           new ResizeObserver(syncPreviewVirtualStageScale).observe(vpObsEl);
         }
+      }
+      if (mode === 'overlay' || mode === 'stage') {
+        bootPrefsHydrationLocked = false;
+        window.__vcStudioBootReady = true;
       }
 
       // Listen for incoming BroadcastChannel / storage / postMessage sync
@@ -12424,6 +12515,7 @@ body.vc-stage-confidence-mode {
       document.getElementById('btnPanicHide').addEventListener('click', hideLowerThird);
       document.getElementById('btnPresentNow').addEventListener('click', presentLive);
       document.getElementById('btnAddToQueue').addEventListener('click', addCurrentToQueue);
+      document.getElementById('vcStudioBootLoader')?.setAttribute('data-controls-ready', 'true');
 
       const btnDockCompact = document.getElementById('btnToggleDockCompact');
       if (!document.body.dataset.dockView) {
@@ -13694,6 +13786,7 @@ body.vc-stage-confidence-mode {
 
       // Wire Picture / Book Overlay Split-Screen Presenter Controls & Slide Deck
       function showPictureOnAir() {
+        if (bootPrefsHydrationLocked) return;
         if (state.mediaType === 'title') {
           playMessageTitleSequence(false);
           return;
@@ -14878,7 +14971,8 @@ body.vc-stage-confidence-mode {
           }
           syncUiControlsFromState();
           if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -14888,7 +14982,8 @@ body.vc-stage-confidence-mode {
           state.fsBackdropSource = 'shader';
           syncUiControlsFromState();
           if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -14897,7 +14992,8 @@ body.vc-stage-confidence-mode {
           state.fsEnergy = btn.getAttribute('data-fs-energy') || 'lift';
           syncUiControlsFromState();
           if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -15004,6 +15100,10 @@ body.vc-stage-confidence-mode {
       let modalEditingSongId = '';      // Isolated from live state.lyricsSongId so +SongBook / +New Song NEVER overwrites existing songs!
 
       let _globalLyricsBaseline = null;
+
+      function getGlobalLyricsBaseline() {
+        return _globalLyricsBaseline;
+      }
 
       function captureGlobalLyricsBaseline() {
         const api = window.VakyaCastV2?.lyricsOverrides;
@@ -15327,6 +15427,7 @@ body.vc-stage-confidence-mode {
       }
 
       function showLyricsOnAir() {
+        if (window.__vcStudioBootReady !== true) return;
         // Declarative RulesEngine Mutual Exclusion (allows Lyrics LT + Media Split Picture simultaneously!)
         const lMode = state.lyricsMode || 'full_screen';
         const targetSurface = lMode === 'lower_third' ? 'lyrics_lt' : 'lyrics_fs';
@@ -15728,8 +15829,13 @@ body.vc-stage-confidence-mode {
       document.querySelectorAll('.lyr-bgsrc-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.fsBackdropSource = btn.getAttribute('data-lyr-bgsrc') || 'shader';
+          if (state.fsBackdropSource === 'media' && state.fsCustomBgUrl && window.VakyaCastV2?.rules?.clearMediaBroken) {
+            window.VakyaCastV2.rules.clearMediaBroken(state.fsCustomBgUrl);
+          }
+          if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
           syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -15737,9 +15843,11 @@ body.vc-stage-confidence-mode {
         btn.addEventListener('click', () => {
           state.fsShaderPreset = btn.getAttribute('data-lyr-shader') || 'holy_cobalt';
           state.fsBackdropSource = 'shader';
+          if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
           syncUiControlsFromState();
           syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -15753,17 +15861,21 @@ body.vc-stage-confidence-mode {
             state.fsFlutedGlass = def.defaultFluted;
             state.fsFlutedPanes = def.defaultPanes;
           }
+          if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
           syncUiControlsFromState();
           syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
       document.querySelectorAll('.lyr-energy-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.fsEnergy = btn.getAttribute('data-lyr-energy') || 'lift';
+          if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
           syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -16270,6 +16382,11 @@ body.vc-stage-confidence-mode {
 
       // Global Keyboard Shortcuts for Fast Presentation
       window.addEventListener('keydown', (e) => {
+        if (window.__vcStudioBootReady !== true && e.key !== 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
         const tag = (document.activeElement && document.activeElement.tagName) || '';
         const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
@@ -16429,7 +16546,19 @@ body.vc-stage-confidence-mode {
         }
       });
 
-      renderAll();
+      // Yield one frame so #vcStudioBootLoader paints immediately & Chrome NEVER triggers "Page Unresponsive"
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          if (typeof setBootStatus === 'function') setBootStatus('Preparing live stage & controls…');
+          setTimeout(() => {
+            renderAll();
+            if (typeof dismissStudioBootLoader === 'function') dismissStudioBootLoader();
+          }, 0);
+        });
+      } else {
+        renderAll();
+        if (typeof dismissStudioBootLoader === 'function') dismissStudioBootLoader();
+      }
     }
 
     let _lastAppliedSyncTimestamp = 0;
@@ -16621,10 +16750,23 @@ body.vc-stage-confidence-mode {
       document.getElementById('pureOverlayRoot').classList.add('hidden');
       document.getElementById('btnExitOverlayTest').classList.add('hidden');
       document.getElementById('appRoot').classList.remove('hidden');
-      renderAll();
+      // Yield one frame so #vcStudioBootLoader paints immediately & Chrome NEVER triggers "Page Unresponsive"
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          if (typeof setBootStatus === 'function') setBootStatus('Preparing live stage & controls…');
+          setTimeout(() => {
+            renderAll();
+            if (typeof dismissStudioBootLoader === 'function') dismissStudioBootLoader();
+          }, 0);
+        });
+      } else {
+        renderAll();
+        if (typeof dismissStudioBootLoader === 'function') dismissStudioBootLoader();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
+
   </script>
 </body>
 </html>

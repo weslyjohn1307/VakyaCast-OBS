@@ -64,7 +64,7 @@
 
     // Persistent Preferences Engine (Dual-Layer: localStorage + IndexedDB)
     function extractPersistablePrefs() {
-      return {
+      const payload = {
         bookId: state.bookId,
         chapter: state.chapter,
         verseStart: state.verseStart,
@@ -185,6 +185,18 @@
         obsWsPassword: state.obsWsPassword,
         savedAt: Date.now()
       };
+      // Zero-Bleed Isolation: NEVER persist a single song's temporary override (e.g. #139 Special Showcase) into global defaults!
+      if (typeof getGlobalLyricsBaseline === 'function') {
+        const base = getGlobalLyricsBaseline();
+        if (base && state.lyricsSongId && state.lyricsSongOverrides && state.lyricsSongOverrides[state.lyricsSongId]) {
+          Object.keys(base).forEach((k) => {
+            if (base[k] !== undefined && Object.prototype.hasOwnProperty.call(payload, k)) {
+              payload[k] = base[k];
+            }
+          });
+        }
+      }
+      return payload;
     }
 
     function normalizeAnimStyle(val) {
@@ -259,7 +271,7 @@
       return null;
     }
 
-    let bootPrefsHydrationLocked = false;
+    let bootPrefsHydrationLocked = true;
     function scheduleSavePreferences() {
       const params = new URLSearchParams(window.location.search);
       if ((params.get('mode') || '').toLowerCase() === 'overlay') return;

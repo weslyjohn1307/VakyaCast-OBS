@@ -179,6 +179,7 @@
     }
 
     function presentLive() {
+      if (window.__vcStudioBootReady !== true) return;
       // Declarative RulesEngine Mutual Exclusion (allows Bible LT + Media Split simultaneously; auto-hides conflicting surfaces!)
       const pm = state.presentationMode || 'lower_third';
       const targetSurface = pm === 'lower_third' ? 'bible_lt' : 'bible_fs';

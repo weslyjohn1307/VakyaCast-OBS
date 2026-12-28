@@ -605,7 +605,8 @@
           }
           syncUiControlsFromState();
           if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -615,7 +616,8 @@
           state.fsBackdropSource = 'shader';
           syncUiControlsFromState();
           if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -624,7 +626,8 @@
           state.fsEnergy = btn.getAttribute('data-fs-energy') || 'lift';
           syncUiControlsFromState();
           if (typeof syncLyricsUiPills === 'function') syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });

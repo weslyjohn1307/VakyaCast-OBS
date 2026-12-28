@@ -64,6 +64,8 @@
       safeSetStorage(STORAGE_KEY_HISTORY, (state.history || []).slice(0, 40));
     }
 
+    let _lastSentSyncTs = 0;
+
     function broadcastStateToOverlays() {
       // Never allow a read-only ?mode=overlay instance to overwrite live state
       const params = new URLSearchParams(window.location.search);
@@ -202,7 +204,7 @@
         bibleAutoPaginate: state.bibleAutoPaginate !== false,
         biblePageIndex: state.biblePageIndex || 0,
         bibleVersesPerPage: state.bibleVersesPerPage || 2,
-        timestamp: Date.now()
+        timestamp: (_lastSentSyncTs = Math.max(Date.now(), _lastSentSyncTs + 1))
       };
 
       safeSetStorage(STORAGE_KEY_STATE, payload);

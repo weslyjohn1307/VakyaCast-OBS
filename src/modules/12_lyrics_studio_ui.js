@@ -6,6 +6,10 @@
 
       let _globalLyricsBaseline = null;
 
+      function getGlobalLyricsBaseline() {
+        return _globalLyricsBaseline;
+      }
+
       function captureGlobalLyricsBaseline() {
         const api = window.VakyaCastV2?.lyricsOverrides;
         if (!api) return;
@@ -328,6 +332,7 @@
       }
 
       function showLyricsOnAir() {
+        if (window.__vcStudioBootReady !== true) return;
         // Declarative RulesEngine Mutual Exclusion (allows Lyrics LT + Media Split Picture simultaneously!)
         const lMode = state.lyricsMode || 'full_screen';
         const targetSurface = lMode === 'lower_third' ? 'lyrics_lt' : 'lyrics_fs';
@@ -729,8 +734,13 @@
       document.querySelectorAll('.lyr-bgsrc-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.fsBackdropSource = btn.getAttribute('data-lyr-bgsrc') || 'shader';
+          if (state.fsBackdropSource === 'media' && state.fsCustomBgUrl && window.VakyaCastV2?.rules?.clearMediaBroken) {
+            window.VakyaCastV2.rules.clearMediaBroken(state.fsCustomBgUrl);
+          }
+          if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
           syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -738,9 +748,11 @@
         btn.addEventListener('click', () => {
           state.fsShaderPreset = btn.getAttribute('data-lyr-shader') || 'holy_cobalt';
           state.fsBackdropSource = 'shader';
+          if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
           syncUiControlsFromState();
           syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -754,17 +766,21 @@
             state.fsFlutedGlass = def.defaultFluted;
             state.fsFlutedPanes = def.defaultPanes;
           }
+          if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
           syncUiControlsFromState();
           syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
       document.querySelectorAll('.lyr-energy-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.fsEnergy = btn.getAttribute('data-lyr-energy') || 'lift';
+          if (!state.lyricsSongOverrides?.[state.lyricsSongId]) captureGlobalLyricsBaseline();
           syncLyricsUiPills();
-          renderAll();
+          renderStagePreview();
+          broadcastStateToOverlays();
           scheduleSavePreferences();
         });
       });
@@ -1271,6 +1287,11 @@
 
       // Global Keyboard Shortcuts for Fast Presentation
       window.addEventListener('keydown', (e) => {
+        if (window.__vcStudioBootReady !== true && e.key !== 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
         const tag = (document.activeElement && document.activeElement.tagName) || '';
         const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
@@ -1430,7 +1451,19 @@
         }
       });
 
-      renderAll();
+      // Yield one frame so #vcStudioBootLoader paints immediately & Chrome NEVER triggers "Page Unresponsive"
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          if (typeof setBootStatus === 'function') setBootStatus('Preparing live stage & controls…');
+          setTimeout(() => {
+            renderAll();
+            if (typeof dismissStudioBootLoader === 'function') dismissStudioBootLoader();
+          }, 0);
+        });
+      } else {
+        renderAll();
+        if (typeof dismissStudioBootLoader === 'function') dismissStudioBootLoader();
+      }
     }
 
     let _lastAppliedSyncTimestamp = 0;
@@ -1622,7 +1655,19 @@
       document.getElementById('pureOverlayRoot').classList.add('hidden');
       document.getElementById('btnExitOverlayTest').classList.add('hidden');
       document.getElementById('appRoot').classList.remove('hidden');
-      renderAll();
+      // Yield one frame so #vcStudioBootLoader paints immediately & Chrome NEVER triggers "Page Unresponsive"
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          if (typeof setBootStatus === 'function') setBootStatus('Preparing live stage & controls…');
+          setTimeout(() => {
+            renderAll();
+            if (typeof dismissStudioBootLoader === 'function') dismissStudioBootLoader();
+          }, 0);
+        });
+      } else {
+        renderAll();
+        if (typeof dismissStudioBootLoader === 'function') dismissStudioBootLoader();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', initApp);

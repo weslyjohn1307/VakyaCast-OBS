@@ -5,7 +5,8 @@
 param([switch]$OpenBrowser)
 
 $controlUrl = 'http://127.0.0.1:8765/bible_lower_third_studio.html'
-$baseDir = if (Test-Path (Join-Path $PSScriptRoot 'bible_lower_third_studio.html')) { $PSScriptRoot } else { 'C:\OBS-VakyaCast' }
+$workspaceRoot = Split-Path -Parent $PSScriptRoot
+$baseDir = if (Test-Path (Join-Path $workspaceRoot 'bible_lower_third_studio.html')) { $workspaceRoot } elseif (Test-Path (Join-Path $PSScriptRoot 'bible_lower_third_studio.html')) { $PSScriptRoot } else { 'C:\OBS-VakyaCast' }
 $bgDir = Join-Path $baseDir 'backgrounds'
 if (!(Test-Path $bgDir)) { try { New-Item -ItemType Directory -Path $bgDir -Force | Out-Null } catch {} }
 $prefsFile = Join-Path $baseDir 'vakyacast_prefs.json'

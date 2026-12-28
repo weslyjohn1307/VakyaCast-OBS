@@ -16,6 +16,7 @@ globs:
    - **Tier 4:** `python tests/e2e/Verify-MultiSurface-E2E.py` (real Playwright 3-tab `Studio` + `?mode=overlay` + `?mode=stage` + `460×800` Dock + Decoder/GPU leak soak).
 2. **Never Trust Preview Alone:**
    - Broadcast changes MUST be verified in actual rendered `?mode=overlay` AND `?mode=stage` tabs receiving live sync from `Studio` — never by regex or Studio preview alone.
+   - Studio startup tests MUST delay Bridge preference hydration with stale local prefs and prove no surface can go live before the newer prefs are applied.
 3. **3-Strike Circuit Breaker (Debug Voice):**
    - If the same bug fails verification twice, STOP patching symptoms. Inspect real runtime DOM/console/network, log root FSM/contract cause in `.agent-memory/findings.md`, and fix structurally.
 4. **4-Persona VQA Gate (UI/Visual Changes):**

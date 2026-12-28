@@ -1482,19 +1482,21 @@
           existingFs.className = nextFs.className;
           existingFs.style.cssText = nextFs.style.cssText;
 
-          // Sync Sanctuary Backdrop Layer (A/B Video Crossfade + explicit decoder teardown + zero reload on slider drag!)
-          const existingBg = existingFs.querySelector('.fs-backdrop-layer');
+          // Sync Sanctuary Backdrop Layer (A/B Video Crossfade + explicit WebGL/decoder teardown + zero stacked layers!)
+          const existingBg = existingFs.querySelector(':scope > .fs-backdrop-layer:not([data-bg-dying="1"])') || existingFs.querySelector('.fs-backdrop-layer:not([data-bg-dying="1"])');
           const nextBg = nextFs.querySelector('.fs-backdrop-layer');
           if (existingBg && nextBg) {
             if (existingBg.getAttribute('data-bg-key') !== nextBg.getAttribute('data-bg-key')) {
               if (window.VakyaCastV2?.videoDeck) {
                 window.VakyaCastV2.videoDeck.swapBackdropLayer(existingFs, existingBg, nextBg, existingFs.firstChild);
               } else {
+                if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
                 existingBg.replaceWith(nextBg);
               }
             }
           } else if (existingBg && !nextBg) {
             if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(existingBg);
+            if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(existingBg);
             existingBg.remove();
           } else if (!existingBg && nextBg) {
             existingFs.insertBefore(nextBg, existingFs.firstChild);
@@ -1629,8 +1631,9 @@
             const freshLtBg = container.querySelector('.lt-wrapper .fs-backdrop-layer[data-bg-key]');
             if (freshLtBg && freshLtBg.getAttribute('data-bg-key') === preservedLtBg.getAttribute('data-bg-key')) {
               freshLtBg.replaceWith(preservedLtBg);
-            } else if (window.VakyaCastV2?.videoDeck) {
-              window.VakyaCastV2.videoDeck.disposeAllVideosIn(preservedLtBg);
+            } else {
+              if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(preservedLtBg);
+              if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(preservedLtBg);
             }
             syncAllBackdropLayers(container, renderSrc);
             if (window.VakyaCastV2?.compositor) {
@@ -1642,8 +1645,9 @@
         }
       }
 
-      // Explicitly dispose any outgoing <video> decoders before full DOM replace (prevents socket & Intel UHD decoder leaks!)
+      // Explicitly dispose any outgoing <video> decoders & WebGL contexts before full DOM replace (zero GPU/context leaks!)
       if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(container);
+      if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(container);
       container.innerHTML = html;
       const mtRoot = container.querySelector('.mt-overlay-wrapper[data-mt-root="1"]');
       if (mtRoot) {

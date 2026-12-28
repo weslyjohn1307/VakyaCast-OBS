@@ -23,8 +23,32 @@ export function updateBackdropUniformsInPlace(bgLayer, opts) {
   if (tex && typeof opts.texOpacity === 'number') tex.style.opacity = opts.texOpacity.toFixed(3);
 }
 
+const _parentSwapTimers = new WeakMap();
+
+function disposeBackdropResources(layer) {
+  if (!layer) return;
+  disposeAllVideosIn(layer);
+  if (typeof globalThis !== 'undefined' && globalThis.VakyaCastShaderEngine?.disposeAllIn) {
+    globalThis.VakyaCastShaderEngine.disposeAllIn(layer);
+  }
+}
+
 export function swapBackdropLayer(parentEl, oldLayer, newLayer, insertBeforeEl) {
   if (!parentEl || !newLayer) return;
+
+  // Cancel any in-flight swap timer & purge all previously dying layers immediately (prevents stacked stuck layers!)
+  const prevTimer = _parentSwapTimers.get(parentEl);
+  if (prevTimer) {
+    clearTimeout(prevTimer);
+    _parentSwapTimers.delete(parentEl);
+  }
+  parentEl.querySelectorAll(':scope > .fs-backdrop-layer[data-bg-dying="1"]').forEach((stale) => {
+    if (stale !== oldLayer) {
+      disposeBackdropResources(stale);
+      if (stale.parentNode) stale.remove();
+    }
+  });
+
   if (!oldLayer) {
     if (insertBeforeEl) parentEl.insertBefore(newLayer, insertBeforeEl);
     else parentEl.insertBefore(newLayer, parentEl.firstChild);
@@ -35,12 +59,15 @@ export function swapBackdropLayer(parentEl, oldLayer, newLayer, insertBeforeEl) 
   const newHasVid = Boolean(newLayer.querySelector('video.fs-bg-video'));
 
   if (!oldHasVid && !newHasVid) {
+    disposeBackdropResources(oldLayer);
     oldLayer.replaceWith(newLayer);
     return;
   }
 
+  oldLayer.setAttribute('data-bg-dying', '1');
   newLayer.style.opacity = '0';
-  newLayer.style.transition = 'opacity 360ms cubic-bezier(0.22, 1, 0.36, 1)';
+  newLayer.style.zIndex = '1';
+  newLayer.style.transition = 'opacity 280ms cubic-bezier(0.22, 1, 0.36, 1)';
   parentEl.insertBefore(newLayer, oldLayer.nextSibling);
 
   const incomingVid = newLayer.querySelector('video.fs-bg-video');
@@ -49,17 +76,20 @@ export function swapBackdropLayer(parentEl, oldLayer, newLayer, insertBeforeEl) 
     if (settled) return;
     settled = true;
     newLayer.style.opacity = '1';
-    setTimeout(() => {
-      disposeAllVideosIn(oldLayer);
+    const cleanupId = setTimeout(() => {
+      disposeBackdropResources(oldLayer);
       if (oldLayer.parentNode) oldLayer.remove();
       newLayer.style.transition = '';
-    }, 390);
+      newLayer.style.zIndex = '';
+      if (_parentSwapTimers.get(parentEl) === cleanupId) _parentSwapTimers.delete(parentEl);
+    }, 310);
+    _parentSwapTimers.set(parentEl, cleanupId);
   };
 
   if (incomingVid) {
     incomingVid.addEventListener('loadeddata', finishSwap, { once: true });
     incomingVid.addEventListener('error', finishSwap, { once: true });
-    setVideoTimer(incomingVid, setTimeout(finishSwap, 450));
+    setVideoTimer(incomingVid, setTimeout(finishSwap, 420));
   } else {
     requestAnimationFrame(finishSwap);
   }

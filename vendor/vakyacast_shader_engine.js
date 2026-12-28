@@ -1200,6 +1200,35 @@ void main() {
     });
   }
 
+  function disposeCanvas(canvas) {
+    if (!canvas) return;
+    const ctrl = controllers.get(canvas);
+    if (!ctrl) return;
+    ctrl.running = false;
+    ctrl.contextLost = true;
+    ctrl.gen = (ctrl.gen || 0) + 1;
+    if (ctrl.rafId) {
+      cancelAnimationFrame(ctrl.rafId);
+      ctrl.rafId = 0;
+    }
+    try {
+      const loseExt = ctrl.gl && ctrl.gl.getExtension && ctrl.gl.getExtension('WEBGL_lose_context');
+      if (loseExt) loseExt.loseContext();
+    } catch (_) {}
+    controllers.delete(canvas);
+  }
+
+  function disposeAllIn(rootEl) {
+    if (!rootEl) return;
+    if (rootEl.tagName === 'CANVAS') {
+      disposeCanvas(rootEl);
+      return;
+    }
+    if (typeof rootEl.querySelectorAll === 'function') {
+      rootEl.querySelectorAll('canvas.fs-shader-canvas').forEach(disposeCanvas);
+    }
+  }
+
   global.VakyaCastShaderEngine = {
     PALETTES,
     PALETTE_ALIASES,
@@ -1213,6 +1242,8 @@ void main() {
     resolveEnergyValue,
     deriveBroadcastTheme,
     getGpuInfo: () => _cachedGpuInfo,
-    syncCanvas
+    syncCanvas,
+    disposeCanvas,
+    disposeAllIn
   };
 })(window);

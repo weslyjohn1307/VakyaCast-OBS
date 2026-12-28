@@ -17,6 +17,14 @@
     </div>
   </div>
 
+  <!-- ==================== STUDIO BOOT LOADER (Hidden on ?mode=overlay & ?mode=stage at 0ms!) ==================== -->
+  <div id="vcStudioBootLoader" style="position:fixed;inset:0;z-index:9999;background:#09090b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 200ms ease;">
+    <div style="width:34px;height:34px;border-radius:9999px;border:2.5px solid rgba(255,255,255,0.14);border-top-color:#38bdf8;animation:vcSpin 0.75s linear infinite;"></div>
+    <div style="font-family:'Anek Latin','Inter',system-ui,sans-serif;font-size:14px;font-weight:600;color:#f4f4f5;letter-spacing:0.01em;">VakyaCast Studio</div>
+    <div id="vcBootStatusText" style="font-family:'Anek Latin','Inter',system-ui,sans-serif;font-size:11px;color:#a1a1aa;">Loading offline Bible &amp; Songbook…</div>
+  </div>
+  <style>@keyframes vcSpin { to { transform: rotate(360deg); } }</style>
+
   <!-- ==================== STUDIO & DOCK ROOT ==================== -->
   <div id="appRoot" class="flex-1 flex flex-col min-h-screen">
 

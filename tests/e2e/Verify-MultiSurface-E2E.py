@@ -74,6 +74,23 @@ def reset_bridge_idle():
     })
 
 
+def get_bridge_prefs():
+    with urllib.request.urlopen(f"{BASE}/prefs", timeout=3) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def post_bridge_prefs(payload: dict):
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        f"{BASE}/prefs",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=3) as r:
+        return r.status
+
+
 def overlay_visible_plates(overlay_page):
     return overlay_page.evaluate("""() => {
       const root = document.getElementById('pureOverlayRoot');
@@ -94,6 +111,11 @@ def overlay_visible_plates(overlay_page):
 
 
 def main():
+    prior_prefs = get_bridge_prefs()
+    post_bridge_prefs({
+        "bookId": 43, "chapter": 15, "verseStart": 4, "verseEnd": None,
+        "wholeChapter": False, "lang": "te", "savedAt": int(time.time() * 1000) + 60000
+    })
     reset_bridge_idle()
 
     console_errors = []
@@ -125,21 +147,38 @@ def main():
             stage = ctx_stage.new_page()
             dock = ctx_dock.new_page()
 
+            # Reproduce the real startup race deterministically: local prefs point at John 3:16,
+            # while the Bridge's newer saved prefs point at John 15:4 and arrive after a delay.
+            studio.add_init_script("""(() => {
+              localStorage.setItem('vakyacast_lt_prefs_v2', JSON.stringify({
+                bookId: 43, chapter: 3, verseStart: 16, verseEnd: null,
+                wholeChapter: false, lang: 'te', savedAt: 1
+              }));
+              const realFetch = window.fetch.bind(window);
+              window.fetch = (input, init) => {
+                const rawUrl = input instanceof Request ? input.url : String(input);
+                const method = String(init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+                const url = new URL(rawUrl, window.location.href);
+                if (url.pathname === '/prefs' && method === 'GET') {
+                  return new Promise((resolve, reject) => setTimeout(() => realFetch(input, init).then(resolve, reject), 2000));
+                }
+                return realFetch(input, init);
+              };
+            })();""")
+
             for pg, lbl in [(studio, "studio"), (overlay, "overlay"), (stage, "stage"), (dock, "dock")]:
                 attach_monitors(pg, lbl)
 
             # Boot Overlay & Stage first to verify zero-flash cold boot
             overlay.goto(OVERLAY_URL, wait_until="domcontentloaded")
             stage.goto(STAGE_URL, wait_until="domcontentloaded")
-            studio.goto(STUDIO_URL, wait_until="domcontentloaded")
             dock.goto(DOCK_URL, wait_until="domcontentloaded")
+            studio.goto(STUDIO_URL, wait_until="commit")
 
             studio.wait_for_selector("#btnPresentNow", timeout=15000)
             overlay.wait_for_selector("#pureOverlayRoot", timeout=15000)
             stage.wait_for_selector(".vc-stage-confidence-root", timeout=15000)
             dock.wait_for_selector("#btnPresentNow", timeout=15000)
-            time.sleep(0.6)
-
             # 1. I-1 & M-02 Zero-Flash Overlay Cold Boot + Pre-Paint Studio Lock
             cold = overlay_visible_plates(overlay)
             app_root_guard = overlay.evaluate("""() => {
@@ -153,6 +192,30 @@ def main():
             check("M-02 OBS Receiver Pre-Paint Lock (#appRoot hidden at 0ms)",
                   app_root_guard["hasGuardCls"] and app_root_guard["appDisplay"] == "none",
                   json.dumps(app_root_guard))
+
+            # Local prefs are stale; Bridge prefs are newer. The Studio loader must remain up and block on-air.
+            studio.wait_for_function("""() => {
+              const loader = document.getElementById('vcStudioBootLoader');
+              return loader?.dataset.controlsReady === 'true' && loader.dataset.prefHydration === 'pending';
+            }""", timeout=10000)
+            boot_gate = studio.evaluate("""() => {
+              const loader = document.getElementById('vcStudioBootLoader');
+              return Boolean(loader && loader.dataset.controlsReady === 'true'
+                && loader.dataset.prefHydration === 'pending'
+                && getComputedStyle(loader).display !== 'none'
+                && getComputedStyle(loader).opacity !== '0');
+            }""")
+            studio.locator("#btnPresentNow").evaluate("button => button.click()")
+            time.sleep(0.15)
+            early_boot_plates = overlay_visible_plates(overlay)
+            check("Startup Gate: stale local John 3:16 cannot go live before Bridge John 15:4 preferences hydrate",
+                  boot_gate and early_boot_plates["visibleCount"] == 0,
+                  json.dumps({"loaderVisible": boot_gate, "overlay": early_boot_plates}))
+            studio.wait_for_function("""() => !document.getElementById('vcStudioBootLoader')""", timeout=10000)
+            hydrated_ref = studio.locator("#customCitationInput").input_value()
+            check("Startup Hydration: Bridge's newer John 15:4 preference wins before Studio unlocks",
+                  "15:4" in hydrated_ref,
+                  hydrated_ref)
 
             # 2. I-6 Preview-First Safety: passive quick-ref lookup stages preview without hijacking overlay
             studio.click("#btnPresModeLowerThird")
@@ -375,7 +438,43 @@ def main():
             studio.locator("#lyricsSlideGrid button").nth(6).click()
             time.sleep(0.55)
             snap(overlay, "03d_vandanambu_newyear_dawngold_1920x1080.png")
-            # Reset #139 override? No — keep #139 Special Showcase saved! Just clean search box.
+
+            # 5e. Zero-Bleed Isolation: switching from #139 back to Song #1 MUST restore clean normal lyrics on ?mode=overlay!
+            studio.fill("#lyricsSearchInput", "దేవుని స్తుతియించుడి")
+            time.sleep(0.25)
+            target_song = studio.locator('#lyricsSongList button[data-song-id="te_1"]')
+            check("Lyrics search finds Song #1", target_song.count() == 1)
+            target_song.click()
+            bleed_audit = {}
+            for _ in range(25):
+                time.sleep(0.15)
+                bleed_audit = overlay.evaluate("""() => ({
+              heroCount: document.querySelectorAll('#pureOverlayRoot .vc-lyric-hero-line').length,
+              bgLayerCount: document.querySelectorAll('#pureOverlayRoot .fs-backdrop-layer').length,
+              text: (document.querySelector('#pureOverlayRoot')?.innerText || '').slice(0, 120)
+            })""")
+                if "దేవుని స్తుతియించుడి" in bleed_audit.get("text", ""):
+                    break
+            check("Zero-Bleed Isolation: switching from #139 to Song #1 clears Dual-Voice on ?mode=overlay",
+                  bleed_audit["heroCount"] == 0 and bleed_audit["bgLayerCount"] <= 1,
+                  json.dumps(bleed_audit))
+
+            # 5f. Seamless Live Backdrop Switching Stress on ?mode=overlay (Shader -> Plain -> Shader -> Plain -> Shader)
+            # Open the Background & Look <details> drawer in Lyrics Studio to click real backdrop source buttons
+            studio.locator("#btnToggleLyricsLookDrawer").click()
+            time.sleep(0.15)
+            for bg_src in ["solid", "shader", "solid", "shader"]:
+                studio.locator(f'button[data-lyr-bgsrc="{bg_src}"]').first.click()
+                time.sleep(0.25)
+            time.sleep(0.45)
+            bg_stress = overlay.evaluate("""() => {
+              const layers = document.querySelectorAll('#pureOverlayRoot .fs-backdrop-layer');
+              const activeKey = layers[0]?.getAttribute('data-bg-key') || '';
+              return { layerCount: layers.length, activeKey };
+            }""")
+            check("Live Output Backdrop Switch Stress (Shader<->Plain x4): ?mode=overlay synced cleanly with <=1 backdrop layer",
+                  bg_stress["layerCount"] == 1 and bg_stress["activeKey"].startswith("shader|"),
+                  json.dumps(bg_stress))
             studio.fill("#lyricsSearchInput", "")
 
             # 6. I-2 Atomic Escape Panic Clear
@@ -420,6 +519,7 @@ def main():
         finally:
             browser.close()
             reset_bridge_idle()
+            post_bridge_prefs(prior_prefs)
 
     print("=" * 68)
     if failures:

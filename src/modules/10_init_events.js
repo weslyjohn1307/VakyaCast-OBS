@@ -151,7 +151,32 @@
       });
     }
 
+    window.__vcStudioBootReady = false;
+    let studioBootDismissPending = false;
+
+    function dismissStudioBootLoader() {
+      if (window.__vcStudioBootReady !== true) {
+        studioBootDismissPending = true;
+        document.getElementById('vcStudioBootLoader')?.setAttribute('data-pref-hydration', 'pending');
+        return;
+      }
+      const el = document.getElementById('vcStudioBootLoader');
+      if (!el || el.dataset.dismissed === '1') return;
+      studioBootDismissPending = false;
+      el.setAttribute('data-pref-hydration', 'ready');
+      el.dataset.dismissed = '1';
+      el.style.opacity = '0';
+      el.style.pointerEvents = 'none';
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 220);
+    }
+
+    function setBootStatus(msg) {
+      const st = document.getElementById('vcBootStatusText');
+      if (st) st.textContent = msg;
+    }
+
     function initApp() {
+      setBootStatus('Hydrating offline Bibles & Songbook…');
       // 1. Instant 100% Local Zero-CORS Offline 66-Book Bible Hydration (Telugu OV + English KJV)
       hydrateOfflineBibleBundles();
 
@@ -248,6 +273,8 @@
           }
         }).finally(() => {
           bootPrefsHydrationLocked = false;
+          window.__vcStudioBootReady = true;
+          if (studioBootDismissPending) dismissStudioBootLoader();
         });
         loadMediaDeckFromIndexedDB().then((deckItems) => {
           if (Array.isArray(deckItems)) {
@@ -264,6 +291,10 @@
         if (vpObsEl && typeof ResizeObserver !== 'undefined') {
           new ResizeObserver(syncPreviewVirtualStageScale).observe(vpObsEl);
         }
+      }
+      if (mode === 'overlay' || mode === 'stage') {
+        bootPrefsHydrationLocked = false;
+        window.__vcStudioBootReady = true;
       }
 
       // Listen for incoming BroadcastChannel / storage / postMessage sync
@@ -374,6 +405,7 @@
       document.getElementById('btnPanicHide').addEventListener('click', hideLowerThird);
       document.getElementById('btnPresentNow').addEventListener('click', presentLive);
       document.getElementById('btnAddToQueue').addEventListener('click', addCurrentToQueue);
+      document.getElementById('vcStudioBootLoader')?.setAttribute('data-controls-ready', 'true');
 
       const btnDockCompact = document.getElementById('btnToggleDockCompact');
       if (!document.body.dataset.dockView) {
@@ -1644,6 +1676,7 @@
 
       // Wire Picture / Book Overlay Split-Screen Presenter Controls & Slide Deck
       function showPictureOnAir() {
+        if (bootPrefsHydrationLocked) return;
         if (state.mediaType === 'title') {
           playMessageTitleSequence(false);
           return;

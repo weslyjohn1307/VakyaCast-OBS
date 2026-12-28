@@ -368,10 +368,18 @@
       const shadowCss = resolveTextEffectShadow();
       const linesHtml = renderParsedLinesHtml(activeLh.toFixed(2), isTeluguSong ? '0.14em 0' : '0.06em 0', true);
 
+      const isSpecialEditorial = isEditorialDual && parsedLines.length === 2;
+      const specialHaloMarkup = isSpecialEditorial
+        ? `<div class="pointer-events-none absolute inset-0 z-[2]" style="background: ${textEffectKey === 'warm_gold_glow'
+            ? 'radial-gradient(ellipse 68% 42% at 50% 56%, rgba(251, 191, 36, 0.16) 0%, rgba(180, 83, 9, 0.05) 55%, transparent 80%)'
+            : 'radial-gradient(ellipse 68% 42% at 50% 56%, rgba(125, 211, 252, 0.14) 0%, rgba(37, 99, 235, 0.06) 55%, transparent 80%)'};"></div>`
+        : '';
+
       return `
         ${stagedBadge}
         <div class="fs-wrapper ${animClass} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
           ${backdropLayerMarkup}
+          ${specialHaloMarkup}
           <div class="vc-lyric-center-scrim"></div>
           <div class="fs-inner-stage relative z-10 w-full flex flex-col ${alignCls}" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.32s ease; gap: ${(1.5 * lScale).toFixed(3)}rem;">
             ${(renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
