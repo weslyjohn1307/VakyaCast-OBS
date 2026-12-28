@@ -568,6 +568,8 @@
       lyricsHeroFontFamily: 'suranna',  // Editorial Dual-Voice Hero font = Suranna Bold
       lyricsTextEffect: 'distance_crisp', // 'distance_crisp' | 'cathedral_bloom' | 'warm_gold_glow' | 'clean_flat'
       lyricsEditorialDual: false,       // True for Cornelius Visual 2-line Setup Sans + Hero Serif slides
+      lyricsLayoutVariant: '',          // '' | 'cathedral' | 'editorial_split' | 'radiant_hold' (strictly per-song isolated)
+      lyricsFgOverlayUrl: '',           // Foreground screen-blended atmosphere loop (strictly per-song isolated)
       lyricsSongOverrides: {},          // Per-song persistent memory map { [songId]: { ... } }
       typoAutoFit: true,                // True Two-Way Auto-Fit filling TV Safe Box
       typoSafeMargin: 4,                // 3 (Tight) | 4 (Full Distance) | 6 (Balanced) | 8 (Wide) % margin

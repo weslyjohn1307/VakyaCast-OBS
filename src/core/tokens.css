@@ -68,6 +68,20 @@
   --vc-ease-spring: linear(0, 0.014 0.8%, 0.056 1.8%, 0.22 4.2%, 0.65 10.5%, 0.96 18.5%, 1.045 25%, 1.032 32%, 1.004 45%, 0.998 62%, 1);
 }
 
+/* Local HTTP-served Telugu Broadcast Fonts (100% reliable in Chrome & OBS CEF — zero Nirmala fallback) */
+@font-face {
+  font-family: 'Mallanna';
+  src: local('Mallanna'), url('/fonts/mallanna.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Ramabhadra';
+  src: local('Ramabhadra'), url('/fonts/Ramabhadra-Regular.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 /* Telugu Zero-Clip Kinetic Word Span Armor (NEVER overflow:hidden, NEVER negative tracking) */
 .vc-k-word {
   display: inline-block;
@@ -76,6 +90,78 @@
   margin-top: calc(var(--vc-te-safe-pad-block) * -1);
   margin-bottom: calc(var(--vc-te-safe-pad-block) * -1);
   letter-spacing: var(--vc-te-tracking);
+}
+
+/* 4-Plane Cinema Kinetic System (#139 Vandanambu Live Broadcast) */
+.vc-139-contrast-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse 84% 58% at 50% 50%,
+    rgba(4, 3, 6, 0.72) 0%,
+    rgba(4, 3, 6, 0.50) 48%,
+    rgba(3, 2, 5, 0.22) 78%,
+    rgba(2, 2, 4, 0.50) 100%);
+}
+
+.vc-139-fg-dust {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  opacity: 0.30;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.vc-k-breath-rule {
+  width: min(260px, 24vw);
+  height: 2px;
+  margin: 0.14em auto 0.20em auto;
+  transform-origin: center center;
+  background: linear-gradient(90deg, transparent 0%, rgba(252, 211, 118, 0.85) 50%, transparent 100%);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+}
+
+.vc-layout-editorial-split .vc-lyric-setup-line {
+  align-self: flex-start;
+  text-align: left;
+  padding-left: 3%;
+}
+.vc-layout-editorial-split .vc-k-breath-rule {
+  margin-left: 3%;
+  margin-right: auto;
+  transform-origin: left center;
+}
+.vc-layout-editorial-split .vc-lyric-hero-line {
+  align-self: flex-end;
+  text-align: right;
+  padding-right: 3%;
+}
+
+@keyframes vcRadiantDrift {
+  0%   { transform: scale(1.0); }
+  50%  { transform: scale(1.042); }
+  100% { transform: scale(1.0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vc-layout-radiant-hold .fs-stage-verse {
+    animation: vcRadiantDrift 18s ease-in-out infinite;
+  }
+}
+
+@keyframes vcGoldSheenPulse {
+  0%   { text-shadow: 0 6px 24px rgba(0,0,0,0.92), 0 0 24px rgba(253,224,138,0.28); }
+  45%  { text-shadow: 0 6px 24px rgba(0,0,0,0.88), 0 0 48px rgba(255,214,102,0.78), 0 0 92px rgba(245,158,11,0.42); }
+  100% { text-shadow: 0 6px 24px rgba(0,0,0,0.92), 0 0 32px rgba(253,224,138,0.40); }
+}
+
+.vc-k-sheen-active {
+  animation: vcGoldSheenPulse 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Optional WCAG 2.3.1 Safe Half-Note BPM Sanctuary Breath (<= 1.2Hz) */

@@ -15,7 +15,25 @@
         if (!api) return;
         const snap = {};
         api.SONG_OVERRIDE_KEYS.forEach((k) => { snap[k] = state[k]; });
+        snap.lyricsLayoutVariant = '';
+        snap.lyricsFgOverlayUrl = '';
         _globalLyricsBaseline = snap;
+      }
+
+      let _songOverrideActive = false;
+
+      function restoreGlobalLyricsBaselineIfOverridden() {
+        const api = window.VakyaCastV2?.lyricsOverrides;
+        if (!api || !_globalLyricsBaseline) return false;
+        const wasOverridden = _songOverrideActive || Boolean(state.lyricsFgOverlayUrl) || Boolean(state.lyricsLayoutVariant) || (state.lyricsKineticStyle === 'vandanambu_kinetic');
+        if (!wasOverridden) return false;
+        api.SONG_OVERRIDE_KEYS.forEach((k) => {
+          if (_globalLyricsBaseline[k] !== undefined) state[k] = _globalLyricsBaseline[k];
+        });
+        state.lyricsLayoutVariant = '';
+        state.lyricsFgOverlayUrl = '';
+        _songOverrideActive = false;
+        return true;
       }
 
       function applyPerSongAndSlideOverrides(songId, slideOverride) {
@@ -29,10 +47,14 @@
           api.SONG_OVERRIDE_KEYS.forEach((k) => {
             if (eff[k] !== undefined) state[k] = eff[k];
           });
+          _songOverrideActive = true;
         } else if (_globalLyricsBaseline) {
           api.SONG_OVERRIDE_KEYS.forEach((k) => {
             if (_globalLyricsBaseline[k] !== undefined) state[k] = _globalLyricsBaseline[k];
           });
+          state.lyricsLayoutVariant = '';
+          state.lyricsFgOverlayUrl = '';
+          _songOverrideActive = false;
         }
       }
 
