@@ -3582,6 +3582,145 @@ body.vc-stage-confidence-mode {
     s.schemaVersion = SCHEMA_VERSION;
     return s;
   }
+  var SYNC_STATE_KEYS = Object.freeze([
+    "lang",
+    "showBilingual",
+    "theme",
+    "position",
+    "animStyle",
+    "fontFamily",
+    "fontWeight",
+    "customFontFamilyName",
+    "scalePercent",
+    "showBibleIcon",
+    "ltDisplayMode",
+    "presentationMode",
+    "fsLayout",
+    "fsBackdrop",
+    "fsBackdropSource",
+    "fsShaderPreset",
+    "fsShaderEngine",
+    "fsShaderMotion",
+    "fsEnergy",
+    "fsFlutedGlass",
+    "fsFlutedPanes",
+    "fsDustAmount",
+    "fsBloomAmount",
+    "fsChromatic",
+    "fsGrainAmount",
+    "fsShaderSpeed",
+    "fsShaderScale",
+    "fsGpuTier",
+    "fsMotionPaused",
+    "fsBpmSync",
+    "fsBpm",
+    "fsTexture",
+    "seasonalMotif",
+    "seasonalCornerAccent",
+    "themeLinkShader",
+    "classicBackupPrefs",
+    "fsTextureOpacity",
+    "fsDimmer",
+    "fsBgBlur",
+    "fsBgBlend",
+    "fsRefPosition",
+    "fsCustomBgUrl",
+    "fsCustomBgKind",
+    "fsCustomBgLum",
+    "fsScalePercent",
+    "bibleOverlayLayout",
+    "bibleSplitWidth",
+    "workbenchActionMode",
+    "highlightColor",
+    "appendClauseLetter",
+    "mediaIsLive",
+    "mediaType",
+    "mediaTitle",
+    "mediaSubtitle",
+    "mediaQuoteText",
+    "mediaPointLabel",
+    "mediaZoom",
+    "mediaImageSrc",
+    "mediaLayout",
+    "mediaFitMode",
+    "mediaFocalPos",
+    "mediaSplitWidth",
+    "mediaShowCaption",
+    "titleSeries",
+    "titleText",
+    "titleSubtitle",
+    "titleScripture",
+    "titleSpeaker",
+    "titleRole",
+    "titleFormat",
+    "titleMotion",
+    "titleHoldMode",
+    "titleHoldSeconds",
+    "titlePosition",
+    "titleScalePercent",
+    "titlePhase",
+    "titlePlayNonce",
+    "titleCloseAt",
+    "lyricsIsLive",
+    "lyricsClearText",
+    "lyricsMode",
+    "lyricsSongId",
+    "lyricsSlideIdx",
+    "lyricsTitle",
+    "lyricsSongNum",
+    "lyricsSection",
+    "lyricsText",
+    "lyricsNextLine",
+    "lyricsLang",
+    "lyricsShowHeader",
+    "lyricsShowNextCue",
+    "lyricsStripChords",
+    "lyricsHideRepeatCues",
+    "lyricsAlign",
+    "lyricsScalePercent",
+    "lyricsFontFamily",
+    "lyricsHeroFontFamily",
+    "lyricsTextEffect",
+    "lyricsEditorialDual",
+    "lyricsKineticStyle",
+    "typoAutoFit",
+    "typoSafeMargin",
+    "typoLineHeight",
+    "typoTracking",
+    "lyricsLtStyle",
+    "lyricsLtMaxLines",
+    "lyricsSubStepIdx",
+    "lyricsDensityMode",
+    "lyricsSectionBadgeMode",
+    "lyricsShowRepeatBadges",
+    "lyricsShowProgressStrip",
+    "lyricsShowBilingual",
+    "lyricsStageShowChords",
+    "bibleAutoPaginate",
+    "biblePageIndex",
+    "bibleVersesPerPage",
+    "liveVerseTextKey",
+    "liveVerseTextTe",
+    "liveVerseTextEn"
+  ]);
+  function pickStateKeys(src, keys = SYNC_STATE_KEYS) {
+    const out = {};
+    if (!src || typeof src !== "object") return out;
+    for (const k of keys) {
+      if (Object.prototype.hasOwnProperty.call(src, k) && src[k] !== void 0) {
+        out[k] = src[k];
+      }
+    }
+    return out;
+  }
+  function applyStateKeys(target, payload, keys = SYNC_STATE_KEYS) {
+    if (!target || !payload || typeof target !== "object" || typeof payload !== "object") return;
+    for (const k of keys) {
+      if (Object.prototype.hasOwnProperty.call(payload, k) && payload[k] !== void 0) {
+        target[k] = payload[k];
+      }
+    }
+  }
 
   // src/core/fsm.js
   function computeOnAirTransition(currentState, target) {
@@ -5134,7 +5273,7 @@ body.vc-stage-confidence-mode {
   var stageConfidence = createStageConfidenceApi(getV2);
   var studioSurface = createStudioSurfaceApi(getV2);
   Object.assign(V2, {
-    schema: { SCHEMA_VERSION, V2_STATE_DEFAULTS, migrateState },
+    schema: { SCHEMA_VERSION, V2_STATE_DEFAULTS, migrateState, SYNC_STATE_KEYS, pickStateKeys, applyStateKeys },
     fsm: {
       computeOnAirTransition,
       computeAtomicEscape,
@@ -9706,7 +9845,10 @@ body.vc-stage-confidence-mode {
       scheduleSavePreferences();
 
       const liveSrc = getLiveRenderState();
-      const payload = {
+      const syncedBase = (window.VakyaCastV2?.schema?.pickStateKeys)
+        ? window.VakyaCastV2.schema.pickStateKeys(state)
+        : {};
+      const payload = Object.assign(syncedBase, {
         bookId: liveSrc.bookId,
         chapter: liveSrc.chapter,
         verseStart: liveSrc.verseStart,
@@ -9841,7 +9983,7 @@ body.vc-stage-confidence-mode {
           ? getCombinedVerseText(liveSrc.bookId, liveSrc.chapter, liveSrc.verseStart, liveSrc.verseEnd, liveSrc.wholeChapter, 'en')
           : '',
         timestamp: (_lastSentSyncTs = Math.max(Date.now(), _lastSentSyncTs + 1))
-      };
+      });
 
       safeSetStorage(STORAGE_KEY_STATE, payload);
 
@@ -16641,6 +16783,9 @@ body.vc-stage-confidence-mode {
           return;
         }
         _lastAppliedSyncTimestamp = payload.timestamp;
+      }
+      if (window.VakyaCastV2?.schema?.applyStateKeys) {
+        window.VakyaCastV2.schema.applyStateKeys(state, payload);
       }
       state.bookId = payload.bookId || state.bookId;
       state.chapter = payload.chapter || state.chapter;

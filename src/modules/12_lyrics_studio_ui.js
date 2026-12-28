@@ -1492,6 +1492,9 @@
         }
         _lastAppliedSyncTimestamp = payload.timestamp;
       }
+      if (window.VakyaCastV2?.schema?.applyStateKeys) {
+        window.VakyaCastV2.schema.applyStateKeys(state, payload);
+      }
       state.bookId = payload.bookId || state.bookId;
       state.chapter = payload.chapter || state.chapter;
       state.wholeChapter = Boolean(payload.wholeChapter);

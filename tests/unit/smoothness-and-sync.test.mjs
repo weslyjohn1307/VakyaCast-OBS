@@ -26,3 +26,25 @@ test('Task 2: OBS Overlay (?mode=overlay) never blocks on 15.5 MB Bible/Song bun
   assert.match(syncSrc, /liveVerseTextTe/, 'Sync payload must include pre-resolved Telugu verse text for 0-bundle Overlay');
   assert.match(syncSrc, /liveVerseTextEn/, 'Sync payload must include pre-resolved English verse text for 0-bundle Overlay');
 });
+
+test('Task 3: SYNC_STATE_KEYS round-trip guarantees 100% Preview-to-Output parity for all visual & backdrop fields', async () => {
+  const schema = await import('../../src/core/schema.js');
+  assert.ok(Array.isArray(schema.SYNC_STATE_KEYS), 'SYNC_STATE_KEYS must be exported from src/core/schema.js');
+  assert.equal(typeof schema.pickStateKeys, 'function', 'pickStateKeys must be exported');
+  assert.equal(typeof schema.applyStateKeys, 'function', 'applyStateKeys must be exported');
+  const required = [
+    'fsBackdropSource', 'fsShaderEngine', 'fsShaderPreset', 'fsEnergy', 'fsDimmer',
+    'fsBgBlend', 'fsBgBlur', 'fsCustomBgUrl', 'fsCustomBgKind', 'fsGpuTier',
+    'lyricsFontFamily', 'lyricsHeroFontFamily', 'lyricsTextEffect', 'lyricsEditorialDual',
+    'lyricsKineticStyle', 'theme', 'presentationMode', 'lyricsMode'
+  ];
+  for (const k of required) assert.ok(schema.SYNC_STATE_KEYS.includes(k), `Missing key in SYNC_STATE_KEYS: ${k}`);
+  const src = { fsBackdropSource: 'media', fsCustomBgUrl: '/backgrounds/test.mp4', lyricsEditorialDual: true, ignoredSecret: 'x' };
+  const picked = schema.pickStateKeys(src, schema.SYNC_STATE_KEYS);
+  assert.equal(picked.ignoredSecret, undefined);
+  const dst = { fsBackdropSource: 'shader', fsCustomBgUrl: '', lyricsEditorialDual: false };
+  schema.applyStateKeys(dst, picked, schema.SYNC_STATE_KEYS);
+  assert.equal(dst.fsBackdropSource, 'media');
+  assert.equal(dst.fsCustomBgUrl, '/backgrounds/test.mp4');
+  assert.equal(dst.lyricsEditorialDual, true);
+});

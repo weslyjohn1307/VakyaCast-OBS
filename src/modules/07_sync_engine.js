@@ -77,7 +77,10 @@
       scheduleSavePreferences();
 
       const liveSrc = getLiveRenderState();
-      const payload = {
+      const syncedBase = (window.VakyaCastV2?.schema?.pickStateKeys)
+        ? window.VakyaCastV2.schema.pickStateKeys(state)
+        : {};
+      const payload = Object.assign(syncedBase, {
         bookId: liveSrc.bookId,
         chapter: liveSrc.chapter,
         verseStart: liveSrc.verseStart,
@@ -212,7 +215,7 @@
           ? getCombinedVerseText(liveSrc.bookId, liveSrc.chapter, liveSrc.verseStart, liveSrc.verseEnd, liveSrc.wholeChapter, 'en')
           : '',
         timestamp: (_lastSentSyncTs = Math.max(Date.now(), _lastSentSyncTs + 1))
-      };
+      });
 
       safeSetStorage(STORAGE_KEY_STATE, payload);
 

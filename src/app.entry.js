@@ -7,6 +7,9 @@ import {
   SCHEMA_VERSION,
   V2_STATE_DEFAULTS,
   migrateState,
+  SYNC_STATE_KEYS,
+  pickStateKeys,
+  applyStateKeys,
   computeOnAirTransition,
   computeAtomicEscape,
   stampSyncPayload,
@@ -51,7 +54,7 @@ const stageConfidence = createStageConfidenceApi(getV2);
 const studioSurface = createStudioSurfaceApi(getV2);
 
 Object.assign(V2, {
-  schema: { SCHEMA_VERSION, V2_STATE_DEFAULTS, migrateState },
+  schema: { SCHEMA_VERSION, V2_STATE_DEFAULTS, migrateState, SYNC_STATE_KEYS, pickStateKeys, applyStateKeys },
   fsm: {
     computeOnAirTransition,
     computeAtomicEscape,
