@@ -156,22 +156,22 @@ assert.equal(pg.totalPages, 3);
 assert.equal(pg.pageBadge, '2/3');
 assert.equal(pg.activeVerses.length, 2);
 
-// 8. M-10: Per-Song & Per-Slide 3-Tier Cascade + #139 Vandanambu Live Cinema Showcase
+// 8. M-10: Per-Song & Per-Slide 3-Tier Cascade + #139 Vandanambu 3D WebGL Cinema Showcase
 const te139 = SPECIAL_SHOWCASE_PRESETS.te_139;
-assert.ok(te139 && te139.customSlides.length === 12, '#139 showcase must define 12 verbatim poetic cues');
+assert.ok(te139 && te139.customSlides.length === 13, '#139 showcase must define 13 verbatim poetic cues');
 const globalBase = { lyricsFontFamily: 'ramabhadra', fsShaderPreset: 'holy_cobalt', lyricsTextEffect: 'distance_crisp', lyricsEditorialDual: false };
-const effCue5 = resolveEffectiveLyricsState(globalBase, te139, te139.customSlides[5].override);
-assert.equal(effCue5.lyricsFontFamily, 'ramabhadra');
-assert.equal(effCue5.lyricsHeroFontFamily, 'mallanna');
-assert.equal(effCue5.fsBackdropSource, 'media', 'Cue 5 (New Year) must use real FilmCraft seamless video loop');
-assert.equal(effCue5.fsCustomBgUrl, '/backgrounds/vandanambu/vc_139_v2_dawn.mp4');
-assert.equal(effCue5.lyricsKineticStyle, 'vandanambu_kinetic');
-assert.equal(effCue5.lyricsLayoutVariant, 'editorial_split');
-assert.equal(effCue5.lyricsFgOverlayUrl, '/backgrounds/vandanambu/vc_139_dust_overlay.mp4');
-assert.equal(effCue5.lyricsTextEffect, 'warm_gold_glow');
-assert.equal(effCue5.lyricsEditorialDual, true);
+const effCue6 = resolveEffectiveLyricsState(globalBase, te139, te139.customSlides[6].override);
+assert.equal(effCue6.lyricsFontFamily, 'ramabhadra');
+assert.equal(effCue6.lyricsHeroFontFamily, 'mallanna');
+assert.equal(effCue6.fsBackdropSource, 'media', 'Cue 6 (New Year Dawn) must use real FilmCraft seamless video loop');
+assert.equal(effCue6.fsCustomBgUrl, '/backgrounds/vandanambu/vc_139_v2_dawn.mp4');
+assert.equal(effCue6.lyricsKineticStyle, 'vandanambu_kinetic');
+assert.equal(effCue6.lyricsLayoutVariant, 'editorial_split');
+assert.equal(effCue6.lyricsFgOverlayUrl, '');
+assert.equal(effCue6.lyricsTextEffect, 'warm_gold_glow');
+assert.equal(effCue6.lyricsEditorialDual, true);
 assert.equal(globalBase.fsShaderPreset, 'holy_cobalt', 'Cascade must never mutate global default');
-const snapOv = extractSongOverrideSnapshot(effCue5);
+const snapOv = extractSongOverrideSnapshot(effCue6);
 assert.equal(snapOv.lyricsHeroFontFamily, 'mallanna');
 
 console.log('[UNIT OK] ALL 8 VAKYACAST ES-MODULE CORE & FEATURE UNIT SUITES PASSED (0 errors)');

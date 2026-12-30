@@ -94,6 +94,23 @@ function buildStaticTailwindCss() {
   }
 }
 
+function bundleVandanambuWebGL() {
+  const entryPath = path.join(ROOT, 'src', 'features', 'lyrics', 'vandanambu-webgl.js');
+  if (!fs.existsSync(entryPath)) return null;
+  const result = buildSync({
+    entryPoints: [entryPath],
+    bundle: true,
+    minify: true,
+    write: false,
+    format: 'iife',
+    platform: 'browser',
+    target: ['chrome100'],
+    charset: 'utf8',
+    legalComments: 'none'
+  });
+  return normalizeLf(result.outputFiles[0].text).trim();
+}
+
 function buildHtml() {
   const head = readIfExists(MANIFEST.head);
   if (head === null) throw new Error(`Missing required file: ${MANIFEST.head}`);
@@ -155,6 +172,8 @@ function main() {
   const hash = crypto.createHash('sha256').update(html, 'utf8').digest('hex').slice(0, 16);
   const lines = html.split('\n').length;
   const outMain = path.join(ROOT, 'bible_lower_third_studio.html');
+  const vWebglJs = bundleVandanambuWebGL();
+  const outVWebgl = path.join(ROOT, 'vendor', 'vandanambu_139_webgl.js');
 
   if (checkOnly) {
     const existing = fs.existsSync(outMain) ? normalizeLf(fs.readFileSync(outMain, 'utf8')) : '';
@@ -163,11 +182,21 @@ function main() {
       console.error(`[CHECK MISMATCH] Built hash ${hash} != existing ${existingHash}`);
       process.exit(1);
     }
+    if (vWebglJs !== null) {
+      const existingV = fs.existsSync(outVWebgl) ? normalizeLf(fs.readFileSync(outVWebgl, 'utf8')).trim() : '';
+      if (existingV !== vWebglJs) {
+        console.error('[CHECK MISMATCH] vendor/vandanambu_139_webgl.js is out of sync with src/features/lyrics/vandanambu-webgl.js');
+        process.exit(1);
+      }
+    }
     console.log(`[CHECK OK] ${lines} lines | esbuild ESM + ${moduleCount} modules | sha256:${hash} | ${Date.now() - t0}ms`);
     return;
   }
 
   fs.writeFileSync(outMain, html, 'utf8');
+  if (vWebglJs !== null) {
+    fs.writeFileSync(outVWebgl, vWebglJs + '\n', 'utf8');
+  }
   console.log(`[BUILD OK] ${lines} lines | ${styleCount} CSS + esbuild ESM + ${moduleCount} modules | ${(Buffer.byteLength(html, 'utf8') / 1024).toFixed(1)} KB | sha256:${hash} | ${Date.now() - t0}ms`);
 }
 

@@ -378,12 +378,16 @@
         : '';
 
       const isVandanambuMode = (renderState.lyricsKineticStyle === 'vandanambu_kinetic');
+      const isVandanambuWebGL = isVandanambuMode && renderState.lyricsSongId === 'te_139';
+      const vc139SlideIdx = Math.max(0, Math.min(12, Number(renderState.lyricsSlideIdx) || 0));
+      const vc139Energy = escapeHtml(renderState.fsEnergy || 'calm');
+      const vc139Clear = isClearText ? '1' : '0';
       const layoutVariantCls = isVandanambuMode
         ? (renderState.lyricsLayoutVariant === 'editorial_split'
             ? ' vc-layout-editorial-split'
             : (renderState.lyricsLayoutVariant === 'radiant_hold' ? ' vc-layout-radiant-hold' : ''))
         : '';
-      const fgDustUrl = (isVandanambuMode && renderState.lyricsFgOverlayUrl)
+      const fgDustUrl = (isVandanambuMode && !isVandanambuWebGL && renderState.lyricsFgOverlayUrl)
         ? resolveSanctuaryBgUrl(renderState.lyricsFgOverlayUrl)
         : '';
       const fgDustMarkup = fgDustUrl
@@ -395,11 +399,11 @@
 
       return `
         ${stagedBadge}
-        <div class="fs-wrapper ${animClass}${layoutVariantCls} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics" style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
+        <div class="fs-wrapper ${animClass}${layoutVariantCls} ${isLightCanvas ? 'fs-theme-light' : ''} ${visCls} absolute inset-0 z-10 flex flex-col justify-center ${alignCls} pointer-events-none" data-fs-root="1" data-fs-mode="lyrics"${isVandanambuWebGL ? ` data-vc-139-webgl="1" data-vc-139-slide="${vc139SlideIdx}" data-vc-139-energy="${vc139Energy}" data-vc-139-clear="${vc139Clear}"` : ''} style="${backdropStyle} padding: ${safeMarginY}% ${safeMarginX}%; ${shadowCss} font-family: ${activeFontStack};">
           ${backdropLayerMarkup}
           ${specialHaloMarkup}
           ${contrastScrimMarkup}
-          <div class="fs-inner-stage relative z-10 w-full flex flex-col ${alignCls}" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${isClearText ? '0' : '1'}; transition: opacity 0.32s ease; gap: ${(1.5 * lScale).toFixed(3)}rem;">
+          <div class="fs-inner-stage relative z-10 w-full flex flex-col ${alignCls}" data-fs-content-key="${escapeHtml(contentKey)}" style="opacity: ${(isClearText || isVandanambuWebGL) ? '0' : '1'}; transition: opacity 0.32s ease; gap: ${(1.5 * lScale).toFixed(3)}rem;">
             ${(renderState.lyricsShowHeader && renderState.lyricsTitle) ? `
               <div class="fs-stage-ref inline-flex flex-wrap items-center gap-3" style="padding-bottom: ${(0.45 * lScale).toFixed(3)}rem; border-bottom: 1px solid ${isLightCanvas ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.20)'};">
                 ${lyrStarInline}<span style="color: ${badgeColor}; font-size: ${headerSizeRem}rem; font-weight: 700; line-height: 1.38;">

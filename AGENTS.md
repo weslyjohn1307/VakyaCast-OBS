@@ -5,7 +5,8 @@
 ## 1. Identity & Runtime
 - **What:** Offline-first church broadcast presenter (**Bible Lower-Third / Full-Screen / Scene Overlay + Worship Lyrics + Sermon Media + Playable Message Title + Rear Stage Monitor**) for **OBS Studio (CEF)** and **Chrome/Edge**.
 - **Single Compiled Output:** `bible_lower_third_studio.html` (100% offline `file:///` + Port `8765` Bridge). **NEVER hand-edit `bible_lower_third_studio.html`** — edit `src/` and run `node scripts/Build-VakyaCast.mjs`.
-- **Vendor & Offline Data:** Local `vendor/` (`Tailwind 3.4.17`, `GSAP 3.12.5`, `vakyacast_shader_engine.js`), offline 66-book **BSI Telugu O.V.** + **1769 KJV** (`bibles/`), offline church songbook (`songs/`). Church PCs run with **zero internet**.
+- **Vendor & Offline Data:** Local `vendor/` (`Tailwind 3.4.17`, `GSAP 3.12.5`, `vakyacast_shader_engine.js`, lazy-loaded `#139` 3D WebGL bundle `vandanambu_139_webgl.js`), pre-baked ink-trimmed `#139` Anu 7.0 textures (`assets/vandanambu_tex/`), seamless `#139` video loops (`backgrounds/vandanambu/`), offline 66-book **BSI Telugu O.V.** + **1769 KJV** (`bibles/`), offline church songbook (`songs/`). Church PCs run with **zero internet & zero `npm install`**.
+- **Song `#139` Dedicated 3D WebGL Engine (`M-12`):** Source in `src/features/lyrics/vandanambu-{webgl,slides,props}.js` -> compiled by `Build-VakyaCast.mjs` to `vendor/vandanambu_139_webgl.js` (strictly isolated to `te_139`, lazy-loaded on demand, 12 FPS Studio preview / 60 FPS Overlay, Altar Hold on Clear Text, instant GPU teardown on other songs/Bible/`Escape`). On `file:///` OBS sources, loads assets via local Bridge (`http://127.0.0.1:8765`, CORS `*`) with graceful HTML fallback.
 - **Bridge Server:** `scripts/Bridge-Server.ps1` (concurrent C# `.NET HttpListener` on `http://127.0.0.1:8765`, PNA headers, QuickEdit disabled, atomic `vakyacast_prefs.json`, HTTP 206 video Range streaming).
 
 ## 2. Authoritative Commands

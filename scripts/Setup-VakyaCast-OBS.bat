@@ -37,12 +37,12 @@ if exist "%SRC_DIR%\songs" (
   xcopy /E /I /Y /Q "%SRC_DIR%\songs" "%TARGET_DIR%\songs" >nul
 )
 if exist "%SRC_DIR%\vendor" (
-  echo [*] Synchronizing offline UI bundles [Tailwind + GSAP] ...
+  echo [*] Synchronizing offline UI ^& 3D WebGL bundles [Tailwind + GSAP + Shaders + #139 WebGL] ...
   if not exist "%TARGET_DIR%\vendor" mkdir "%TARGET_DIR%\vendor"
   xcopy /E /I /Y /Q "%SRC_DIR%\vendor" "%TARGET_DIR%\vendor" >nul
 )
 if exist "%SRC_DIR%\assets" (
-  echo [*] Synchronizing VakyaCast desktop icons ...
+  echo [*] Synchronizing VakyaCast desktop icons ^& #139 Anu 7.0 ink-trimmed textures ...
   if not exist "%TARGET_DIR%\assets" mkdir "%TARGET_DIR%\assets"
   xcopy /E /I /Y /Q "%SRC_DIR%\assets" "%TARGET_DIR%\assets" >nul
 )

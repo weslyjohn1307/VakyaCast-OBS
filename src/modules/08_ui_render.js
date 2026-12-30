@@ -1481,6 +1481,17 @@
           // Update Full-Screen wrapper classes & styles IN PLACE so fade-out & verse swaps NEVER blink!
           existingFs.className = nextFs.className;
           existingFs.style.cssText = nextFs.style.cssText;
+          if (nextFs.getAttribute('data-vc-139-webgl') === '1') {
+            existingFs.setAttribute('data-vc-139-webgl', '1');
+            existingFs.setAttribute('data-vc-139-slide', nextFs.getAttribute('data-vc-139-slide') || '0');
+            existingFs.setAttribute('data-vc-139-energy', nextFs.getAttribute('data-vc-139-energy') || 'calm');
+            existingFs.setAttribute('data-vc-139-clear', nextFs.getAttribute('data-vc-139-clear') || '0');
+          } else {
+            existingFs.removeAttribute('data-vc-139-webgl');
+            existingFs.removeAttribute('data-vc-139-slide');
+            existingFs.removeAttribute('data-vc-139-energy');
+            existingFs.removeAttribute('data-vc-139-clear');
+          }
 
           // Sync Sanctuary Backdrop Layer via single-slot BackdropController (zero stacked layers, zero WebGL leaks!)
           const nextBg = nextFs.querySelector('.fs-backdrop-layer');
@@ -1543,6 +1554,7 @@
 
           autoFitFullScreenStage(container);
           syncAllBackdropLayers(container, renderSrc);
+          syncVandanambuWebGL(container, isFullOverlay);
           if (window.VakyaCastV2?.compositor) {
             window.VakyaCastV2.compositor.applyPlane3SafeRect(container, renderSrc);
             window.VakyaCastV2.compositor.updatePlane4Hud(container, isFullOverlay, renderSrc);
@@ -1669,6 +1681,7 @@
       }
 
       // Explicitly dispose any outgoing <video> decoders & WebGL contexts before full DOM replace (zero GPU/context leaks!)
+      destroyVandanambuWebGL(container);
       if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(container);
       if (window.VakyaCastShaderEngine?.disposeAllIn) window.VakyaCastShaderEngine.disposeAllIn(container);
       container.innerHTML = html;
@@ -1701,10 +1714,125 @@
       }
       // UNIVERSAL BACKDROP SYNC: Activates WebGL Shaders & Loop Videos in EVERY mode (Full-Screen, Scene Overlay, Lower-Third, Quote/Point, Lyrics & Message Title!)
       syncAllBackdropLayers(container, renderSrc);
+      syncVandanambuWebGL(container, isFullOverlay);
       if (window.VakyaCastV2?.compositor) {
         window.VakyaCastV2.compositor.applyPlane3SafeRect(container, renderSrc);
         window.VakyaCastV2.compositor.updatePlane4Hud(container, isFullOverlay, renderSrc);
       }
+    }
+
+    const vc139Controllers = new WeakMap();
+    let vc139ScriptPromise = null;
+
+    function resolveVandanambuBaseUrl() {
+      try {
+        if (window.location && /^https?:/i.test(window.location.protocol)) {
+          return window.location.origin;
+        }
+        // On file:/// (OBS Browser Source on Church PC), load via local Bridge (CORS *) to avoid file:/// WebGL texture taint
+        return 'http://127.0.0.1:8765';
+      } catch (_) {
+        return 'http://127.0.0.1:8765';
+      }
+    }
+
+    function loadVandanambuWebGLScript() {
+      if (window.VakyaCastVandanambuWebGL?.mount) return Promise.resolve(window.VakyaCastVandanambuWebGL);
+      if (vc139ScriptPromise) return vc139ScriptPromise;
+      vc139ScriptPromise = new Promise((resolve) => {
+        const s = document.createElement('script');
+        const base = resolveVandanambuBaseUrl();
+        s.src = (base ? `${base}/vendor/vandanambu_139_webgl.js` : 'vendor/vandanambu_139_webgl.js');
+        s.async = true;
+        s.onload = () => resolve(window.VakyaCastVandanambuWebGL || null);
+        s.onerror = () => { vc139ScriptPromise = null; resolve(null); };
+        document.head.appendChild(s);
+      });
+      return vc139ScriptPromise;
+    }
+
+    function destroyVandanambuWebGL(container) {
+      if (!container) return;
+      const entry = vc139Controllers.get(container);
+      if (entry) {
+        try { entry.ctrl.destroy(); } catch (_) {}
+        try {
+          if (entry.fsEl && entry.fsEl.isConnected) {
+            const bgLayer = entry.fsEl.querySelector(':scope > .fs-backdrop-layer');
+            if (bgLayer) bgLayer.style.visibility = '';
+            const inner = entry.fsEl.querySelector('.fs-inner-stage');
+            if (inner) inner.style.opacity = '';
+          }
+        } catch (_) {}
+        vc139Controllers.delete(container);
+      }
+    }
+
+    function syncVandanambuWebGL(container, isFullOverlay) {
+      if (!container) return;
+      const fsEl = container.querySelector('.fs-wrapper[data-fs-root="1"][data-vc-139-webgl="1"]');
+      const isStageView = Boolean(typeof IS_STAGE_MODE !== 'undefined' ? IS_STAGE_MODE : /[?&]mode=stage\b/i.test(window.location?.search || ''));
+      const isOverlayView = Boolean(typeof IS_OVERLAY_MODE !== 'undefined' ? IS_OVERLAY_MODE : /[?&]mode=overlay\b/i.test(window.location?.search || ''));
+      const shouldRun = Boolean(fsEl && fsEl.classList.contains('fs-visible') && !isStageView && (!isOverlayView || isFullOverlay));
+      if (!shouldRun) {
+        destroyVandanambuWebGL(container);
+        return;
+      }
+      const slideIdx = Math.max(0, Math.min(12, parseInt(fsEl.getAttribute('data-vc-139-slide') || '0', 10) || 0));
+      const energyVal = fsEl.getAttribute('data-vc-139-energy') || 'calm';
+      const clearVal = fsEl.getAttribute('data-vc-139-clear') === '1';
+      const existing = vc139Controllers.get(container);
+      if (existing && existing.fsEl === fsEl) {
+        if (existing.slideIdx !== slideIdx) {
+          existing.slideIdx = slideIdx;
+          existing.ctrl.setSlide(slideIdx);
+        }
+        if (existing.ctrl.setEnergy) existing.ctrl.setEnergy(energyVal);
+        if (existing.ctrl.setClearText) existing.ctrl.setClearText(clearVal);
+        const inner = fsEl.querySelector('.fs-inner-stage');
+        if (inner) inner.style.opacity = '0';
+        return;
+      }
+      destroyVandanambuWebGL(container);
+      loadVandanambuWebGLScript().then((api) => {
+        const liveFs = container.querySelector('.fs-wrapper[data-fs-root="1"][data-vc-139-webgl="1"]');
+        if (!api || !api.mount) {
+          // Graceful fallback if Bridge is offline on file:///: show crisp HTML lyrics!
+          if (liveFs) {
+            const innerFb = liveFs.querySelector('.fs-inner-stage');
+            if (innerFb) innerFb.style.opacity = '1';
+          }
+          return;
+        }
+        if (!liveFs || !liveFs.isConnected || !liveFs.classList.contains('fs-visible')) return;
+        const curExisting = vc139Controllers.get(container);
+        const curSlide = Math.max(0, Math.min(12, parseInt(liveFs.getAttribute('data-vc-139-slide') || '0', 10) || 0));
+        const curEnergy = liveFs.getAttribute('data-vc-139-energy') || 'calm';
+        const curClear = liveFs.getAttribute('data-vc-139-clear') === '1';
+        if (curExisting && curExisting.fsEl === liveFs) {
+          if (curExisting.slideIdx !== curSlide) {
+            curExisting.slideIdx = curSlide;
+            curExisting.ctrl.setSlide(curSlide);
+          }
+          if (curExisting.ctrl.setEnergy) curExisting.ctrl.setEnergy(curEnergy);
+          if (curExisting.ctrl.setClearText) curExisting.ctrl.setClearText(curClear);
+          return;
+        }
+        destroyVandanambuWebGL(container);
+        // Dispose redundant DOM video inside liveFs so GPU only decodes inside WebGL!
+        if (window.VakyaCastV2?.videoDeck) window.VakyaCastV2.videoDeck.disposeAllVideosIn(liveFs);
+        const bgLayer = liveFs.querySelector(':scope > .fs-backdrop-layer');
+        if (bgLayer) bgLayer.style.visibility = 'hidden';
+        const inner = liveFs.querySelector('.fs-inner-stage');
+        if (inner) inner.style.opacity = '0';
+        const ctrl = api.mount(liveFs, { isPreview: !isFullOverlay, baseUrl: resolveVandanambuBaseUrl() });
+        if (ctrl) {
+          ctrl.setSlide(curSlide);
+          if (ctrl.setEnergy) ctrl.setEnergy(curEnergy);
+          if (ctrl.setClearText) ctrl.setClearText(curClear);
+          vc139Controllers.set(container, { fsEl: liveFs, ctrl, slideIdx: curSlide });
+        }
+      });
     }
 
     function syncPreviewVirtualStageScale() {
